@@ -1,6 +1,6 @@
 # CallMeBot Whatsapp
 
-Beta Home Assistant App **0.1.6**, in the same repository as Blocks for HA. Original UGSo implementation, inspired by the functionality of [ioBroker.whatsapp-cmb](https://github.com/ioBroker/ioBroker.whatsapp-cmb). No ioBroker runtime required. Sending also works without crypto.randomUUID, including HTTP Ingress.
+Beta Home Assistant App **0.1.7**, in the same repository as Blocks for HA. Original UGSo implementation, inspired by the functionality of [ioBroker.whatsapp-cmb](https://github.com/ioBroker/ioBroker.whatsapp-cmb). No ioBroker runtime required. Sending also works without crypto.randomUUID, including HTTP Ingress.
 
 Blocks for HA 0.1.59 can select saved profiles by name. The app publishes a retained catalog of IDs, names and the default profile on `ugso/callmebot/profiles`, plus an HA MQTT discovery sensor. Blocks reads this sensor through its HA connection. Update/restart both apps and keep HA MQTT discovery enabled. The catalog never contains numbers, messages or keys. Profile names are visible in HA and MQTT; use suitable display names.
 
@@ -38,3 +38,21 @@ Automatic HA broker selection remains the existing default. Disable it to config
 Existing profiles.json, recipient keys, MQTT topics and entity IDs remain unchanged. History uses /data/history.json; explicitly saved MQTT settings use /data/mqtt.json. No automatic configuration rewrite. All new UI labels support DE/EN/FR.
 
 Beta is displayed in the UI and description. HA has no native beta stage, so the valid experimental configuration stage remains. [HA configuration](https://developers.home-assistant.io/docs/apps/configuration/).
+
+## Kompakter Kopfbereich ab 0.1.7
+
+App-Icon, Name, Versions-/Beta-Hinweis und Beschreibung stehen links in einer eigenen eingerahmten Kopffläche. Rechts ersetzen Auto/DE/EN/FR die Sprach-Dropdownliste; Auto/Hell/Dunkel ersetzen die Design-Dropdownliste. Die bisherigen Farbpaletten bleiben erhalten. Sprache und Design verwenden dieselben gespeicherten Browserpräferenzen wie zuvor.
+
+Lokale Oberflächentests prüfen das Wiederherstellen der Präferenzen sowie Sprach-/Designwechsel mit ungespeicherten Empfänger-, Nachrichten-, Sicherungspasswort- und MQTT-Eingaben. Dabei wird kein Schreib- oder Versandauftrag ausgelöst. Die vorhandenen Backend- und Request-ID-Tests bestehen weiterhin. Profile, Zugangsdaten, MQTT-Topics und technische Kennungen bleiben unverändert.
+
+## Compact header from 0.1.7
+
+App icon, name, version/beta label and description sit on the left of a separate framed header. On the right, Auto/DE/EN/FR replace the language dropdown; Auto/Light/Dark replace the appearance dropdown. Existing color palettes are retained. Language and appearance use the same stored browser preferences as before.
+
+Local frontend tests check restored preferences and language/appearance changes with unsaved recipient, message, backup-password and MQTT fields. No write or send request is triggered. Existing backend and request-ID tests still pass. Profiles, credentials, MQTT topics and technical identifiers remain unchanged.
+
+## En-tête compact à partir de 0.1.7
+
+Icône, nom, version/mention bêta et description se trouvent à gauche d’un en-tête encadré distinct. À droite, Auto/DE/EN/FR remplacent la liste de langue ; Auto/Clair/Sombre remplacent la liste d’apparence. Les palettes existantes sont conservées. Langue et apparence utilisent les mêmes préférences enregistrées qu’auparavant.
+
+Les tests locaux vérifient les préférences restaurées et le changement de langue/apparence avec destinataire, message, mot de passe de sauvegarde et champs MQTT non enregistrés. Aucune écriture ni aucun envoi n’est déclenché. Les tests backend et d’identifiant de requête restent réussis. Profils, identifiants d’accès, topics MQTT et identifiants techniques restent inchangés.

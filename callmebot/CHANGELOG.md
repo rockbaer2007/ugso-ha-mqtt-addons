@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Compact framed header with app icon, title and description; existing color palettes retained.
+- Auto/DE/EN/FR language buttons and Auto/Light/Dark appearance buttons replace dropdowns.
+- Existing browser preferences, unsaved profile fields, keys, topics and stored data remain unchanged.
+
 ## 0.1.6
 
 - Beta designation in UI/docs; HA experimental stage retained because beta is not a supported stage.

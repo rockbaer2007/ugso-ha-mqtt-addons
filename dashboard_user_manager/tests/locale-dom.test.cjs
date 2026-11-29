@@ -7,6 +7,23 @@ const vm = require('node:vm');
 const app = fs.existsSync(path.resolve(__dirname,'../app')) ? path.resolve(__dirname,'../app') : path.resolve(__dirname,'../dashboard_user_manager/app');
 const read = name => fs.readFileSync(path.join(app,name),'utf8');
 
+test('saved language preference restores its pressed button; Auto returns to the HA language without writes',async()=>{
+  const dom=new JSDOM(read('static/index.html'),{url:'https://offline.invalid/',runScripts:'outside-only'}),w=dom.window;
+  try {
+    w.localStorage.setItem('dashboard-users-language','fr');
+    const ha=w.document.createElement('home-assistant');ha.hass={language:'de'};w.document.body.append(ha);
+    w.fetch=async route=>{assert.equal(route,'locales.json');return {ok:true,json:async()=>JSON.parse(read('locales.json'))};};
+    vm.runInContext(read('static/i18n.js'),dom.getInternalVMContext());
+    await vm.runInContext('I18n.init()',dom.getInternalVMContext());
+    assert.equal(w.document.documentElement.lang,'fr');assert.equal(w.document.querySelector('[data-language="fr"]').getAttribute('aria-pressed'),'true');
+    assert.equal(w.document.querySelector('select#language'),null);
+    w.document.querySelector('[data-language="auto"]').click();
+    assert.equal(w.document.documentElement.lang,'de');assert.equal(w.localStorage.getItem('dashboard-users-language'),'auto');
+    assert.equal(w.document.querySelectorAll('[data-language][aria-pressed="true"]').length,1);
+    assert.equal(w.document.querySelector('[data-language="auto"]').getAttribute('aria-pressed'),'true');
+  } finally {w.close();}
+});
+
 test('real save success uses one current-language template despite an English API reply and follows later language changes', async () => {
   for (const start of ['de','en','fr']) for (const changed of [2,0]) {
     const dom=new JSDOM(read('static/index.html'),{url:'https://offline.invalid/',runScripts:'outside-only'});
@@ -33,7 +50,7 @@ test('real save success uses one current-language template despite an English AP
       const expected={de:changed?'Benutzersichtbarkeit gespeichert und zurückgelesen. 2 Ansichten geändert.':'Keine Änderung nötig.',en:changed?'User visibility saved and verified by reading it back. 2 views changed.':'No change needed.',fr:changed?'Visibilité des utilisateurs enregistrée et vérifiée par relecture. 2 vues modifiées.':'Aucune modification nécessaire.'};
       const check=lang=>{assert.equal(w.document.getElementById('status').textContent,expected[lang]);assert.equal(w.document.getElementById('status').className,'success');assert.equal(w.document.getElementById('save').disabled,true);};
       check(start);
-      for(const lang of ['de','en','fr']){const select=w.document.getElementById('language');select.value=lang;select.dispatchEvent(new w.Event('change'));check(lang);}
+      for(const lang of ['de','en','fr']){const button=w.document.querySelector(`[data-language="${lang}"]`);button.click();check(lang);assert.equal(button.getAttribute('aria-pressed'),'true');}
       assert.equal(calls.filter(([,o])=>o.method==='POST').length,2);
       assert.ok(w.document.getElementById('views').textContent.includes('Original 0'));
     } finally {w.close();}
@@ -59,7 +76,8 @@ test('real frontend automatically renders DE/EN/FR and preserves unsaved cells d
       const cell=w.document.querySelector('#views input');assert.ok(cell&&!cell.disabled);
       cell.click(); assert.equal(w.document.querySelector('#views input').checked,true);
       assert.equal(w.document.getElementById('save').disabled,false);
-      const select=w.document.getElementById('language');select.value=lang==='fr'?'en':'fr';select.dispatchEvent(new w.Event('change'));
+      const target=lang==='fr'?'en':'fr';w.document.querySelector(`[data-language="${target}"]`).click();
+      assert.equal(w.localStorage.getItem('dashboard-users-language'),target);
       assert.equal(w.document.querySelector('#views input').checked,true);
       assert.equal(w.document.getElementById('save').disabled,false);
       assert.ok(w.document.getElementById('columns').textContent.includes('Mein Originalname'));

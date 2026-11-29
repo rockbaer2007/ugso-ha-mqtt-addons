@@ -4,7 +4,7 @@ Benutzer als Checkbox-Spalten, Ansichten als Zeilen: im Spaltenkopf gemeinsam au
 
 Nur für Administratoren über Home Assistant Ingress. Kein zusätzlicher LAN-Port, keine manuelle Token-Eingabe. YAML- und automatisch erzeugte Dashboards sind nur lesbar. Tabsichtbarkeit ist keine Zugriffssperre für direkte URLs.
 
-**0.1.11 · DE / EN / FR · MIT · stabil / stable**. Eigenes Icon in HA-App-Kachel und Oberfläche. Automatisch nach HA-Sprache, Browser-Fallback und Englisch für nicht unterstützte Sprachen. Optional oben DE/EN/FR wählen. Sprachwechsel erhält ungespeicherte Auswahl und eigene Namen. U = Benutzer, A = Administrator. Nur Dashboards mit Ansichten, getrennte Ladefehler und gespeicherte Dashboard-Vorauswahl per Checkbox. Die migrierte Übersicht erscheint einmal; die frühere Vorauswahl bleibt erhalten. [Deutsche Dokumentation](https://opensource.ugso-software.de/projects/dashboard-user-manager/).
+**0.1.12 · DE / EN / FR · MIT · stabil / stable**. Eigenes Icon in HA-App-Kachel und Oberfläche. Automatisch nach HA-Sprache, Browser-Fallback und Englisch für nicht unterstützte Sprachen. Optional oben DE/EN/FR wählen. Sprachwechsel erhält ungespeicherte Auswahl und eigene Namen. U = Benutzer, A = Administrator. Nur Dashboards mit Ansichten, getrennte Ladefehler und gespeicherte Dashboard-Vorauswahl per Checkbox. Die migrierte Übersicht erscheint einmal; die frühere Vorauswahl bleibt erhalten. [Deutsche Dokumentation](https://opensource.ugso-software.de/projects/dashboard-user-manager/).
 
 0.1.11: Checkbox-Tabelle mit eigener begrenzter Höhe vertikal und horizontal scrollen, per Touch oder Tastatur. Kompaktere Köpfe auf niedrigen Displays. EN: Scroll the bounded checkbox table vertically and horizontally using touch or keyboard; shorter headers on low displays. FR : Tableau de cases à cocher de hauteur limitée, défilement vertical et horizontal au toucher ou au clavier ; en-têtes compacts sur écrans bas.
 
@@ -27,3 +27,21 @@ Dashboard selection: only dashboards with views, separate load errors, saved bro
 EN: App recovery including twelve existing private backups and full HA backup restoration passed on the test system, preserving existing data. Experimental label removed; save logic and permissions unchanged. A hard cut immediately after an HA write has automated fault coverage only.
 
 FR : Restauration de l’application avec ses douze sauvegardes privées et restauration HA complète vérifiées sur le système de test, données existantes conservées. Mention expérimentale retirée ; logique d’enregistrement et droits inchangés. La coupure juste après l’écriture HA reste couverte par les tests automatisés.
+
+## Kopfbereich und Sprachbuttons ab 0.1.12
+
+Der Kopfbereich ist als eigene kompakte Fläche eingerahmt: App-Icon, Titel und Beschreibung links, Neu laden und Sprachbuttons rechts. Die bestehende helle/dunkle Farbpalette und die 90-vw-/90-vh-Arbeitsfläche bleiben erhalten. Auto/DE/EN/FR ersetzen die Sprachauswahl per Dropdown. Die bisher gespeicherte Sprache bleibt gültig; Auto folgt weiterhin Home Assistant mit Browser-Fallback.
+
+Lokal wurden 33 Python- und 20 Node-Prüfungen bestanden, einschließlich Sprachwechsel mit ungespeicherten Zuordnungen, Wiederherstellung der Sprachpräferenz und Rückkehr zu Auto. Die Prüfungen verwenden simulierte HA-Antworten; Sprachbuttons schreiben keine Dashboard-Daten.
+
+## Header and language buttons from 0.1.12
+
+The header is a separate compact framed area: app icon, title and description on the left, Reload and language buttons on the right. The existing light/dark palette and 90-vw/90-vh workspace remain unchanged. Auto/DE/EN/FR replace the language dropdown. The previous saved language remains valid; Auto still follows Home Assistant with browser fallback.
+
+33 Python and 20 Node checks passed locally, including language changes with unsaved assignments, restored language preferences and returning to Auto. Checks use simulated HA responses; language buttons do not write dashboard data.
+
+## En-tête et boutons de langue à partir de 0.1.12
+
+L’en-tête forme une zone compacte encadrée : icône, titre et description à gauche, Recharger et boutons de langue à droite. La palette claire/sombre et la zone de travail 90-vw/90-vh sont conservées. Auto/DE/EN/FR remplacent la liste de langue. Le choix enregistré reste valable ; Auto suit toujours Home Assistant avec repli sur le navigateur.
+
+33 tests Python et 20 tests Node ont réussi localement, dont le changement de langue avec affectations non enregistrées, le choix de langue restauré et le retour à Auto. Les réponses HA sont simulées ; les boutons de langue n’écrivent aucune donnée de tableau de bord.

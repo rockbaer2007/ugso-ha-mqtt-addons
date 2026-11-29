@@ -16,14 +16,18 @@ const I18n = {
     this.language = this.detect(); document.documentElement.lang = this.language; document.title = this.t('Dashboard-Benutzer');
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = this.t(el.dataset.i18n);
     for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label',this.t(el.dataset.i18nAria));
+    for (const button of document.querySelectorAll('[data-language]')) button.setAttribute('aria-pressed',String(button.dataset.language===this.preference));
     for (const fn of this.listeners) fn();
   },
   async init() {
     try { this.preference = localStorage.getItem('dashboard-users-language') || 'auto'; } catch { /* Private storage may be unavailable. */ }
     if (!['auto','de','en','fr'].includes(this.preference)) this.preference = 'auto';
     const response = await fetch('locales.json', {cache:'no-store'}); if (!response.ok) throw new Error('Translations unavailable'); this.messages = await response.json();
-    const select = document.getElementById('language'); select.value = this.preference;
-    select.addEventListener('change', () => {this.preference = select.value; try {localStorage.setItem('dashboard-users-language',this.preference);} catch {} this.apply();});
+    for (const button of document.querySelectorAll('[data-language]')) button.addEventListener('click', () => {
+      this.preference = button.dataset.language;
+      try {localStorage.setItem('dashboard-users-language',this.preference);} catch { /* Keep the choice for this session. */ }
+      this.apply();
+    });
     this.apply();
     // HA exposes its current UI language on the same-origin parent element.
     // Read only that property; never inspect its connection or credentials.

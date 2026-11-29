@@ -1,3 +1,9 @@
+# 0.1.12
+
+- Abgeteilter kompakter Kopfbereich mit App-Icon, Titel und Beschreibung; bestehende Farbpalette erhalten.
+- Sprachbuttons Auto/DE/EN/FR statt Dropdown; gespeicherte Sprachauswahl und automatische HA-Sprache bleiben erhalten.
+- Sprachwechsel erhält ungespeicherte Benutzerzuordnungen und löst keine Speicherung aus.
+
 # 0.1.11
 
 - Checkbox-Tabelle als begrenzte Scrollfläche mit ausdrücklich vertikalem und horizontalem Scrollen, Touch-Gesten und Tastaturbedienung.

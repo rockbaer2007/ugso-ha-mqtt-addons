@@ -20,4 +20,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --test callmebot/tests/request-id.test.mjs
+      - run: npm ci --prefix dashboard_user_manager --ignore-scripts
+      - run: node --test callmebot/tests/header.test.cjs
       - run: docker build -t ugso-callmebot:test callmebot
