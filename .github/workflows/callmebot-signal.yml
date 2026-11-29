@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install -r callmebot_signal/requirements.txt
       - run: python -m unittest discover -s callmebot_signal/tests -v
       - uses: actions/setup-node@v4
         with:
