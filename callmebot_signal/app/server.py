@@ -38,7 +38,7 @@ def handler(gateway):
 
         def do_GET(self):
             if self.path == "/health" and self.client_address[0] == "127.0.0.1":
-                return self.reply(200, {"ok": True, "version": "0.1.3"})
+                return self.reply(200, {"ok": True, "version": "0.1.4"})
             if not self.allowed():
                 return self.reply(403, {"error": "forbidden"})
             path = urlsplit(self.path).path
@@ -98,7 +98,7 @@ def main():
         gateway.mqtt_error = True
     threading.Thread(target=gateway.worker, daemon=True).start()
     host = "0.0.0.0" if os.environ.get("CALLMEBOT_INGRESS") == "1" else "127.0.0.1"
-    print("CallMeBot Signal 0.1.3 started", flush=True)
+    print("CallMeBot Signal 0.1.4 started", flush=True)
     ThreadingHTTPServer((host, int(os.environ.get("CALLMEBOT_PORT", "4183"))), handler(gateway)).serve_forever()
 
 

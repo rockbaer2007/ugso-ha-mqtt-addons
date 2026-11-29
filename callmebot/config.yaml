@@ -1,8 +1,8 @@
 name: CallMeBot Whatsapp
-version: "0.1.7"
+version: "0.1.8"
 slug: callmebot
 description: "Beta: WhatsApp-Textnachrichten über CallMeBot mit Empfängerprofilen und MQTT"
-stage: experimental
+stage: stable
 url: https://opensource.ugso-software.de/projects/callmebot/
 arch: [amd64, aarch64]
 startup: application

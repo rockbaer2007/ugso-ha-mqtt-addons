@@ -1,6 +1,6 @@
 # CallMeBot Signal
 
-Beta Home Assistant app **0.1.3**, in the same repository as CallMeBot Whatsapp and Blocks for HA. Original UGSo implementation inspired by [ioBroker.signal-cmb](https://github.com/derAlff/ioBroker.signal-cmb). No ioBroker runtime required.
+Beta Home Assistant app **0.1.4**, in the same repository as CallMeBot Whatsapp and Blocks for HA. Original UGSo implementation inspired by [ioBroker.signal-cmb](https://github.com/derAlff/ioBroker.signal-cmb). No ioBroker runtime required.
 
 DE/EN/FR Ingress UI, recipient profiles with international phone numbers or Signal UUIDs, separate Signal API keys and MQTT namespace. Matching **Signal · CallMeBot** block and profile picker in Blocks for HA **0.1.50**. WhatsApp profiles/keys are not reused.
 
@@ -32,7 +32,7 @@ Automatic HA broker selection remains the existing default. Disable it to config
 
 Existing profiles.json, recipient keys, MQTT topics and entity IDs remain unchanged. History uses /data/history.json; explicitly saved MQTT settings use /data/mqtt.json. No automatic configuration rewrite. All new UI labels support DE/EN/FR.
 
-Beta is displayed in the UI and description. HA has no native beta stage, so the valid experimental configuration stage remains. [HA configuration](https://developers.home-assistant.io/docs/apps/configuration/).
+The HA catalog no longer marks this app as experimental (stage: stable). The separate Beta label in the interface and description remains.
 
 ## Kompakter Kopfbereich ab 0.1.3
 

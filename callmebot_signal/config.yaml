@@ -1,8 +1,8 @@
 name: CallMeBot Signal
-version: "0.1.3"
+version: "0.1.4"
 slug: callmebot_signal
 description: "Beta: Signal-Textnachrichten über CallMeBot mit Empfängerprofilen und MQTT"
-stage: experimental
+stage: stable
 url: https://opensource.ugso-software.de/projects/callmebot-signal/
 arch: [amd64, aarch64]
 startup: application

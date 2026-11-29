@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8
+
+- Remove the experimental flag in the Home Assistant catalog (stage: stable); retain the separate Beta label.
+- Existing profiles, preferences and MQTT configuration remain unchanged.
+
 ## 0.1.7
 
 - Compact framed header with app icon, title and description; existing color palettes retained.
