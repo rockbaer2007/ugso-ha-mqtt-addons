@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.141** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.141) · [English](README.en.md)
+**Version 0.1.142** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.142) · [English](README.en.md)
+
+## Neu in 0.1.142
+
+Der eigene Eintrag **Bausteinübersicht** neben der Projektliste öffnet das Nachschlagewerk für **215 Blocks-JS- und 179 Blocks-A-Bausteine**. Nach Kategorie oder Name, Funktion und Baustein-ID suchen, zwischen den Editoren wechseln und aktuelle Bausteinbilder per Klick vergrößern. Beschreibungen, Ein-/Ausgangstyp und Zahnrad-Hinweis stehen direkt darunter; Import-/Kompatibilitätsblöcke sind gesondert gruppiert. Vollständig DE/EN/FR.
+
+Die Bilder entstehen aus den mitgelieferten Blockly-Definitionen mit sicheren Beispieldaten. Die Übersicht führt keine Aktionen aus und liest keine HA-Entitäten. Der Editor bleibt beim Öffnen unverändert erhalten, einschließlich ungespeicherter Entwürfe. **Lokal geprüft:** 150 Node- und 18 Server-Tests; alle 394 Bilder im Browser erfolgreich geladen. [Anleitung DE/EN/FR](docs/block-catalog.md) · [Prüfbericht](TESTREPORT-0.1.142.md).
 
 ## Neu in 0.1.141
 
@@ -12,7 +18,7 @@ Blocks JS und JS/TS: eigene virtuelle Datenpunkte mit Name, Typ, Einheit, Startw
 
 **Auf .193 geprüft:** Am 1. Dezember 2026 nach Sicherung mit dem veröffentlichten Paket: Datenpunkte 33.25, true und „halb“, Wiederherstellung von 33.25 nach App-Neustart statt Startwert 0.5, zwei Kalendertermine und ein Titelfilter-Treffer. Benachrichtigungsfehler wird abgefangen, der Ablauf läuft weiter. Dort fehlt ein Companion-Dienst; Smartphone-Zustellung/Klicks sind nicht live geprüft. Einstellungen und alle gespeicherten Projekte erhalten. Neues Beispiel gestoppt, ohne Autostart.
 
-Die Datenpunkte sind appverwaltete HA-Zustände, keine registrierten Integrationssensoren. Wiederherstellung beim nächsten Definieren im Projekt; App-Daten mitsichern. Benachrichtigungen benötigen einen eingerichteten Companion-Dienst und passende WRITE-/EVENT-Freigaben. Kalenderabfragen benötigen READ. Eine eigene Bausteinübersicht mit Bildern und Beschreibungen ist in der [Roadmap](ROADMAP.md) vorgemerkt.
+Die Datenpunkte sind appverwaltete HA-Zustände, keine registrierten Integrationssensoren. Wiederherstellung beim nächsten Definieren im Projekt; App-Daten mitsichern. Benachrichtigungen benötigen einen eingerichteten Companion-Dienst und passende WRITE-/EVENT-Freigaben. Kalenderabfragen benötigen READ. Die Bausteinübersicht ist seit 0.1.142 verfügbar.
 
 ## Neu in 0.1.140
 

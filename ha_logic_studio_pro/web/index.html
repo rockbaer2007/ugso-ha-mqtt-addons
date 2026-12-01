@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HA Logic Studio Pro</title>
-  <link rel="stylesheet" href="./pro.css?v=0.1.141">
+  <link rel="stylesheet" href="./pro.css?v=0.1.142">
   <link rel="stylesheet" href="./vendor/yaml-flow.css?v=0.1.88">
 </head>
 <body>
@@ -21,6 +21,7 @@
           <input id="yaml-file" type="file" accept=".yaml,.yml,text/yaml" hidden>
         </div>
       </header>
+      <nav class="studio-references" aria-label="Nachschlagewerk"><button id="open-block-catalog" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v16M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span>Bausteinübersicht</span></button></nav>
       <input id="project-search" type="search" aria-label="Projekte suchen" placeholder="Projekte suchen …" hidden>
       <nav id="projects"></nav>
       <p id="project-message" role="status" hidden></p>
@@ -113,6 +114,7 @@
       <button value="confirm">Öffnen</button>
     </form>
   </dialog>
-  <script type="module" src="./pro.js?v=0.1.141"></script>
+  <dialog id="block-catalog-dialog" aria-labelledby="block-catalog-heading"><header><h2 id="block-catalog-heading">Bausteinübersicht</h2><button type="button" data-catalog-close>Schließen</button></header><iframe id="block-catalog-frame" title="Bausteinübersicht" src="about:blank"></iframe></dialog>
+  <script type="module" src="./pro.js?v=0.1.142"></script>
 </body>
 </html>

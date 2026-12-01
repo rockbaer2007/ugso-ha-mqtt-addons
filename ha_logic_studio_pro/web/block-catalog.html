@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bausteinübersicht · Logic Studio Pro</title>
+  <link rel="stylesheet" href="./pro.css?v=0.1.142">
+  <link rel="stylesheet" href="./block-catalog.css?v=0.1.142">
+</head>
+<body class="block-catalog-page">
+  <main id="block-catalog" data-rendering="true">
+    <header class="catalog-head">
+      <div><h1 id="catalog-title"></h1><p id="catalog-intro"></p></div>
+      <div id="catalog-languages" role="group"></div>
+    </header>
+    <form class="catalog-filters" onsubmit="return false">
+      <label><span id="catalog-mode-label"></span><select id="catalog-mode"><option value="js">Blocks JS</option><option value="yaml">Blocks A</option></select></label>
+      <label><span id="catalog-category-label"></span><select id="catalog-category"></select></label>
+      <label class="catalog-search"><span id="catalog-search-label"></span><input id="catalog-search" type="search" maxlength="200"></label>
+      <button id="catalog-reset" type="button"></button>
+    </form>
+    <p id="catalog-note" class="catalog-note"></p>
+    <div class="catalog-result-bar"><p id="catalog-count" role="status" aria-live="polite"></p><nav id="catalog-pagination"><button id="catalog-prev" type="button"></button><button id="catalog-next" type="button"></button></nav></div>
+    <div id="catalog-results" aria-busy="true"></div>
+    <p id="catalog-error" role="alert" hidden></p>
+  </main>
+  <div id="catalog-render-host" aria-hidden="true"></div>
+  <dialog id="catalog-image-dialog" aria-labelledby="catalog-image-title"><header><h2 id="catalog-image-title"></h2><button id="catalog-image-close" type="button"></button></header><div class="catalog-full-image"><img id="catalog-full-image" alt=""></div></dialog>
+  <script type="module" src="./block-catalog.js?v=0.1.142"></script>
+</body>
+</html>

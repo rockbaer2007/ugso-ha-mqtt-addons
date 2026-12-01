@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.142 – 01.12.2026
+
+- Eigener Eintrag Bausteinübersicht neben den Projekten: 215 Blocks JS und 179 Blocks A nach Kategorie, mit Suche nach Name/Funktion/ID.
+- Aktuelle Blockly-Bilder aus isolierten Arbeitsflächen, Bildvergrößerung, Funktionsbeschreibung, Wert-/Anweisungstyp und Zahnrad-Hinweis in DE/EN/FR. Import-/Kompatibilitätsblöcke gesondert gruppiert.
+- Keine HA-Abfragen oder ausgeführten Aktionen; vorhandene Projekte, Einstellungen und auch ungespeicherte Editorentwürfe bleiben erhalten.
+- 150 Node- und 18 Server-Tests erfolgreich, einschließlich vollständiger Kataloge in drei Sprachen, Nachrichtenherkunft und Erhalt ungespeicherter Entwürfe. Alle 394 Bausteinbilder im Browser geprüft.
+
 ## 0.1.141 – 01.12.2026
 
 - System: vier neue Blocks-JS-Bausteine zum Definieren, Setzen und Lesen eigener virtueller Datenpunkte und ihrer HA-Entitäts-ID. Zahl/Text/Logikwert, Anzeigename, Einheit, Startwert und optionale dauerhafte Speicherung; eigener Benutzer-/Projektnamensraum, keine Übernahme fremder Sensoren.

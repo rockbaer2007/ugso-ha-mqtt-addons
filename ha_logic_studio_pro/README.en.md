@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.141** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.141) · [Deutsch](README.md)
+**Version 0.1.142** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.142) · [Deutsch](README.md)
+
+## New in 0.1.142
+
+The dedicated **Block catalog** entry beside the project list opens a reference for **215 Blocks JS and 179 Blocks A blocks**. Filter by category or search by name, function and block ID, switch editors and click current block images to enlarge them. Descriptions, value/statement type and gear hints appear below; import/compatibility blocks form a separate category. Fully available in DE/EN/FR.
+
+Images use the shipped Blockly definitions with safe example data. The reference executes no actions and reads no HA entities. Opening it preserves the mounted editor, including unsaved drafts. **Locally verified:** 150 Node and 18 server tests; all 394 images loaded successfully in the browser. [Guide DE/EN/FR](docs/block-catalog.md) · [Test report](TESTREPORT-0.1.142.md).
 
 ## New in 0.1.141
 
@@ -12,7 +18,7 @@ Blocks JS and JS/TS: project-owned virtual data points with name, type, unit, in
 
 **Verified on .193:** After backup on 1 December 2026, the released package passed checks for data points 33.25, true and “halb”, restoring 33.25 after an app restart instead of initial 0.5, two calendar events and one title-filter match. Notification errors are handled and execution continues. No Companion service exists there; phone delivery/clicks were not live-tested. Settings and all saved projects are preserved. The new example remains stopped with autostart disabled.
 
-Data points are app-managed HA states, not registered integration sensors. Values restore on the next project definition; back up app data. Notifications require a configured Companion service and WRITE/EVENT permissions. Calendar queries require READ. A dedicated block catalog with images and descriptions is recorded in the [roadmap](ROADMAP.md).
+Data points are app-managed HA states, not registered integration sensors. Values restore on the next project definition; back up app data. Notifications require a configured Companion service and WRITE/EVENT permissions. Calendar queries require READ. The block catalog is available since 0.1.142.
 
 ## New in 0.1.140
 

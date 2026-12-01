@@ -2,6 +2,14 @@
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #0e1726; color: #e4edf9; }
 body { margin: 0; }
+.studio-references { padding:.35rem .65rem .65rem; border-bottom:1px solid #304258; }
+.studio-references button { display:flex; align-items:center; gap:.55rem; width:100%; text-align:left; }
+.studio-references svg { width:1.2rem; height:1.2rem; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round; }
+#block-catalog-dialog { width:min(96vw,100rem); max-width:96vw; height:94dvh; padding:0; border:1px solid #435571; border-radius:.6rem; }
+#block-catalog-dialog[open] { display:flex; flex-direction:column; }
+#block-catalog-dialog>header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem .8rem; border-bottom:1px solid #304258; }
+#block-catalog-heading { margin:0; font-size:1.1rem; }
+#block-catalog-frame { display:block; flex:1; min-height:0; width:100%; border:0; }
 button, input, select, textarea { font: inherit; color: inherit; background: #1a283b; border: 1px solid #435571; border-radius: .4rem; padding: .48rem .65rem; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }

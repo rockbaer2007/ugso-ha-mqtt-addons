@@ -1,6 +1,8 @@
 import {messages as flowMessages} from './locales.js';
 
 const messages = {
+  'Bausteinübersicht': ['Block catalog', 'Catalogue des blocs'],
+  'Nachschlagewerk': ['Reference', 'Référence'],
   'Protokoll leeren': ['Clear log', 'Vider le journal'],
   'Vorheriger Stand läuft · Speichern → Runtime neu starten': ['Previous version running · Save → Restart runtime', 'Version précédente active · Enregistrer → Redémarrer le runtime'],
   'Alles speichern': ['Save all', 'Tout enregistrer'],
