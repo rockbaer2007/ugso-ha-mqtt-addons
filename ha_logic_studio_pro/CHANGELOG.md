@@ -1,5 +1,13 @@
 # HA Logic Studio Pro
 
+## 0.1.141 – 01.12.2026
+
+- System: vier neue Blocks-JS-Bausteine zum Definieren, Setzen und Lesen eigener virtueller Datenpunkte und ihrer HA-Entitäts-ID. Zahl/Text/Logikwert, Anzeigename, Einheit, Startwert und optionale dauerhafte Speicherung; eigener Benutzer-/Projektnamensraum, keine Übernahme fremder Sensoren.
+- Sendto: Companion-Benachrichtigungen mit Zahnrad für ein bis drei Antwortzweige, eindeutigen Antwort-IDs, Zeitlimit-/Fehlerzweig und Ergebnisbaustein. Bestehende WRITE-/EVENT-Freigaben erforderlich, keine automatische Rechteerweiterung.
+- Datum und Zeit: lesende Kalenderabfrage mit HA-Auswahl, Start/Ende, Titelfilter und Ergebnisliste oder Fehlertext. Zeitstempel/ISO-Zeiten, ganztägige Daten erhalten, begrenzte Abfragen ohne stilles Kürzen.
+- Entsprechende APIs für JS/TS, explizite Simulation ohne echte Zustellung/Terminzugriff und vollständige Beschriftungen/Hilfe DE/EN/FR. Bestehende Projekte, Optionen und Blocks A unverändert.
+- Lokale Tests und Prüfbericht 0.1.141. Eigene Bausteinübersicht mit Bildern/Funktionsbeschreibung als Folgeschritt vorgemerkt.
+
 ## 0.1.140 – 01.12.2026
 
 - Blocks JS und JS/TS: Aktion ausführen und auf den aktuellen HA-Zielzustand warten, mit Erfolgs- und Zeitlimit-/Fehlerzweig. Beobachtete Entität separat wählbar; READ und WRITE bleiben getrennt. Keine Wiederholung, keine zusätzlichen Freigaben.

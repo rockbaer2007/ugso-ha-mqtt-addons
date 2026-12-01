@@ -13,6 +13,10 @@ type StudioSchedule =
 type StudioScheduleEvent = {type: 'schedule'; index: number | string; time: string; weekday: string} | undefined;
 type StudioHistoryPoint = {ts: number; val: string | number};
 type StudioWaitResult = {ok: boolean; reason: 'success' | 'timeout' | 'action_error' | 'disconnected'; error?: string};
+type StudioDataPointOptions = {name:string;unit?:string;persist?:boolean} &
+  ({type:'number';initial:number}|{type:'string';initial:string}|{type:'boolean';initial:boolean});
+type StudioNotificationResult = {reason:'response'|'timeout'|'error'|'disconnected';action?:string;error?:string};
+type StudioCalendarEvent = {summary:string;start:string;end:string;allDay:boolean;description:string;location:string};
 
 declare const ha: {
   log(message: string): void;
@@ -43,6 +47,15 @@ declare const ha: {
   onEvent(name: string, callback: StudioCallback<unknown>): void;
   fireEvent(name: string, data?: StudioData): Promise<void>;
   notify(entity: string, message: string, title?: string): Promise<void>;
+  /** Own project namespace; WRITE permission required. Restores saved values on definition. */
+  defineDataPoint(key:string,options:StudioDataPointOptions):Promise<string>;
+  setDataPoint(key:string,value:number|string|boolean):Promise<number|string|boolean>;
+  getDataPoint(key:string):number|string|boolean;
+  dataPointEntity(key:string):string;
+  /** Companion service WRITE and mobile_app_notification_action EVENT required. 1–3 buttons. */
+  notifyWithActions(service:string,options:{title?:string;message:string;buttons:{key:string;title:string}[];timeoutMs?:number}):Promise<StudioNotificationResult>;
+  /** Read-only calendar query; explicit timezone for strings, or epoch milliseconds. */
+  calendarEvents(entity:string,start:StudioDate,end:StudioDate,titleContains?:string):Promise<StudioCalendarEvent[]>;
   publishMqtt(topic: string, message: string, retain?: boolean): Promise<void>;
   history(entity: string, start: number | Date, end: number | Date, mode: string, step: number, count: number,
     callback: StudioCallback<StudioHistoryPoint[]>): void;

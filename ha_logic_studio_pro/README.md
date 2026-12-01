@@ -2,7 +2,15 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.140** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.140) · [English](README.en.md)
+**Version 0.1.141** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.141) · [English](README.en.md)
+
+## Neu in 0.1.141
+
+Blocks JS und JS/TS: eigene virtuelle Datenpunkte mit Name, Typ, Einheit, Startwert und dauerhafter Speicherung; Companion-Benachrichtigungen mit ein bis drei Antwortzweigen über Zahnrad; lesende Kalenderabfragen mit Zeitraum und Titelfilter. Acht neue Bausteine in System, Sendto und Datum und Zeit. Bestehende Projekte und Freigaben bleiben erhalten; Blocks A nutzt seine nativen HA-Funktionen.
+
+**Lokal geprüft:** 141 Node- und 18 Server-Tests erfolgreich, einschließlich echter QuickJS-Ausführung, Wiederherstellung gespeicherter Dezimalwerte, Antwortzuordnung, Zahnrad-Umordnung mit verbundenen Aktionen und Kalenderfilter. [Anleitung DE/EN/FR](docs/project-services.md) · [Prüfbericht](TESTREPORT-0.1.141.md).
+
+Die Datenpunkte sind appverwaltete HA-Zustände, keine registrierten Integrationssensoren. Wiederherstellung beim nächsten Definieren im Projekt; App-Daten mitsichern. Benachrichtigungen benötigen einen eingerichteten Companion-Dienst und passende WRITE-/EVENT-Freigaben. Kalenderabfragen benötigen READ. Eine eigene Bausteinübersicht mit Bildern und Beschreibungen ist in der [Roadmap](ROADMAP.md) vorgemerkt.
 
 ## Neu in 0.1.140
 

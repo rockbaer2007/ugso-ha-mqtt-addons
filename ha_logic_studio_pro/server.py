@@ -392,6 +392,9 @@ class ScriptRuntime:
             with tempfile.TemporaryFile() as input_file:
                 payload = {'source': source, 'language': language, 'homeAssistant': home_assistant,
                            'libraries': libraries or []}
+                if language != 'flow' and self.memory_root:
+                    owner = hashlib.sha256(json.dumps([user, project_id], ensure_ascii=False).encode()).hexdigest()
+                    payload['projectData'] = {'owner': owner, 'file': str(self.memory_root.parent / 'project-data' / (owner + '.json'))}
                 if language == 'flow' and json.loads(source).get('retainMemory') is True and self.memory_root:
                     digest = hashlib.sha256(json.dumps([user, project_id], ensure_ascii=False).encode()).hexdigest()
                     payload['memoryFile'] = str(self.memory_root / (digest + '.json'))

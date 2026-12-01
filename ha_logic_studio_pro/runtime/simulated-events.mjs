@@ -54,8 +54,16 @@ export const simulatedEvents = String.raw`
       throw new Error('Invalid REST command.');
     }
   };
+  const simulatedDataPoints=new Map();
+  const simulatedDataPoint=key=>{if(!simulatedDataPoints.has(key))throw Error('Define data point first');return simulatedDataPoints.get(key);};
   const ha = Object.freeze({
     ...api,
+    async defineDataPoint(key,options) {const point=JSON.parse(api.projectService('dataDefine',JSON.stringify([key,options])));simulatedDataPoints.set(key,point);return point.entity_id;},
+    async setDataPoint(key,value) {const point=JSON.parse(api.projectService('dataSet',JSON.stringify([key,value])));simulatedDataPoints.set(key,point);return point.value;},
+    getDataPoint: key=>simulatedDataPoint(key).value,
+    dataPointEntity: key=>simulatedDataPoint(key).entity_id,
+    calendarEvents: async(entity,start,end,title='')=>JSON.parse(api.projectService('calendarEvents',JSON.stringify([entity,start instanceof Date?start.getTime():start,end instanceof Date?end.getTime():end,title]))),
+    notifyWithActions: async(service,options)=>JSON.parse(api.projectService('notifyWithActions',JSON.stringify([service,options]))),
     setSensorState: async (entity, value) => { api.setSensorState(entity, value); toolSnapshots.delete(entity); return api.readState(entity); },
     setState: async (...args) => api.setState(...args),
     setNumber: async (...args) => api.setNumber(...args),

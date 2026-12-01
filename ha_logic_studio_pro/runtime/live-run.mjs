@@ -6,13 +6,15 @@ import {importedSystem} from './imported-system.mjs';
 import {scriptRequests} from './script-requests.mjs';
 import {prepareSource} from './source-errors.mjs';
 import {stateToolsSource} from './state-tools.mjs';
+import {createProjectData} from './project-data.mjs';
 
 function report(type, text = '', line) {
   process.stdout.write(JSON.stringify({type, text: text.slice(0, 1000), line}) + '\n');
 }
 
 try {
-  const {source, language, homeAssistant, libraries} = JSON.parse(await readInput());
+  const {source, language, homeAssistant, libraries, projectData} = JSON.parse(await readInput());
+  const dataPoints = projectData && homeAssistant ? await createProjectData({...projectData,config:homeAssistant}) : null;
   const project = await prepareSource(source, language, libraries);
   const engine = await getQuickJS();
   const runtime = engine.newRuntime();
@@ -141,6 +143,20 @@ try {
         .then(response => dispatch({type: 'httpGet', id, response}), fail)
         .finally(() => { httpRequests--; });
     } else if (operation === 'event') ha.subscribe(args[0]);
+    else if (['dataDefine','dataSet','dataGet','calendarEvents','notifyWithActions'].includes(operation)) {
+      const [id,...data] = args;
+      if (httpRequests >= 4) throw Error('At most four project service requests');
+      if (operation.startsWith('data') && !dataPoints) throw Error('Project data storage unavailable');
+      httpRequests++;
+      Promise.resolve().then(async () => {
+        if (operation === 'calendarEvents') return ha.calendarEvents(...data);
+        if (operation === 'notifyWithActions') return ha.notifyWithActions(...data);
+        const result = await (operation === 'dataDefine' ? dataPoints.define(...data) : operation === 'dataSet' ? dataPoints.set(...data) : dataPoints.get(...data));
+        if (result.state) ha.confirmManagedState(result.state);
+        return {entity_id:result.entity_id,value:result.value};
+      }).then(state => dispatch({type:'sensorWrite',id,state}),error => dispatch({type:'sensorWrite',id,error:String(error.message ?? error)}))
+        .finally(()=>{httpRequests--;});
+    }
     else if (['sensorState', 'action', 'actionChecked', 'publishMqtt', 'notify', 'fireEvent'].includes(operation)) {
       const [id, ...data] = args;
       const request = operation === 'sensorState' ? ha.setSensorState(...data) :
@@ -204,6 +220,8 @@ try {
         catch (error) { sensorCallbacks.delete(id); reject(error); }
       });
       const callAction = (action, entity, data = {}) => requestWrite('action', action, entity, data);
+      const localDataPoints = new Map();
+      const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
       const stateTools = createStateTools({read: state,
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
@@ -222,6 +240,16 @@ try {
         publishMqtt: (topic, message, retain = false) => requestWrite('publishMqtt', topic, message, retain),
         notify: (entity, message, title = '') => requestWrite('notify', entity, message, title),
         fireEvent: (name, data = {}) => requestWrite('fireEvent', name, data),
+        async defineDataPoint(key,options) {
+          const point = await requestWrite('dataDefine',key,options);localDataPoints.set(key,point);return point.entity_id;
+        },
+        async setDataPoint(key,value) {
+          const point = await requestWrite('dataSet',key,value);localDataPoints.set(key,point);return point.value;
+        },
+        getDataPoint: key => dataPoint(key).value,
+        dataPointEntity: key => dataPoint(key).entity_id,
+        calendarEvents: (entity,start,end,title = '') => requestWrite('calendarEvents',entity,start instanceof Date?start.getTime():start,end instanceof Date?end.getTime():end,title),
+        notifyWithActions: (service,options) => requestWrite('notifyWithActions',service,options),
         interval: (n,d,fn) => timer(n,d,fn,true),
         cancelTimer: (name, repeat) => (repeat === undefined || timers.get(name)?.repeat === repeat) && timers.delete(name),
         timerReference: (name, repeat) => timers.get(name)?.repeat === repeat ? name : null,

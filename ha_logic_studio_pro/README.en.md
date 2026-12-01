@@ -2,7 +2,15 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.140** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.140) · [Deutsch](README.md)
+**Version 0.1.141** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.141) · [Deutsch](README.md)
+
+## New in 0.1.141
+
+Blocks JS and JS/TS: project-owned virtual data points with name, type, unit, initial value and persistence; Companion notifications with one to three response branches configured through a gear; read-only calendar queries with time range and title filter. Eight new blocks in System, Sendto and Date and time. Existing projects and permissions are preserved; Blocks A retains native HA features.
+
+**Locally verified:** 141 Node tests and 18 server tests passed, including real QuickJS execution, restored decimal values, response correlation, gear reordering with connected actions and calendar filtering. [Guide DE/EN/FR](docs/project-services.md) · [Test report](TESTREPORT-0.1.141.md).
+
+Data points are app-managed HA states, not registered integration sensors. Values restore on the next project definition; back up app data. Notifications require a configured Companion service and WRITE/EVENT permissions. Calendar queries require READ. A dedicated block catalog with images and descriptions is recorded in the [roadmap](ROADMAP.md).
 
 ## New in 0.1.140
 

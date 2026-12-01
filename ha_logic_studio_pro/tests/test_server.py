@@ -12,6 +12,24 @@ from server import RUNTIME_LOG_MAX_BYTES, ScriptRuntime, LogicServer, ProjectSto
 
 
 class BlocksAutostartTests(unittest.TestCase):
+    def test_project_data_paths_are_host_selected_and_isolated_by_owner_and_project(self):
+        with TemporaryDirectory() as directory:
+            runtime = ScriptRuntime(Path(directory) / 'logs')
+            runtime.memory_root = Path(directory) / 'fbd-memory'
+            payloads = []
+            def spawn_process(*args, **kwargs):
+                payloads.append(json.load(kwargs['stdin']))
+                return Mock(poll=Mock(return_value=None))
+            with patch('subprocess.Popen', side_effect=spawn_process), patch('threading.Thread'):
+                for user, project in [('owner', '42'), ('owner', '43'), ('other', '42')]:
+                    runtime.control(user, project, 'start', source='ha.log("test");', language='javascript')
+            paths = [Path(p['projectData']['file']) for p in payloads]
+            self.assertEqual(len(set(paths)), 3)
+            for path, payload in zip(paths, payloads):
+                self.assertEqual(path.parent, Path(directory) / 'project-data')
+                self.assertEqual(path.stem, payload['projectData']['owner'])
+                self.assertRegex(path.stem, r'^[a-f0-9]{64}$')
+
     def project(self, enabled=True):
         return {'name': 'Autostart test', 'type': 'blocks-js', 'autostart': enabled,
                 'workspace': {'blocks': {'languageVersion': 0, 'blocks': [

@@ -1,0 +1,14 @@
+import ts from 'typescript';
+import {readFile,writeFile} from 'node:fs/promises';
+const path=process.argv[2]??'web/vendor/pro-blocks.js',source=await readFile(path,'utf8');
+const tree=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),nodes=[];
+function walk(node){nodes.push(node);ts.forEachChild(node,walk);}walk(tree);
+const one=rows=>{if(rows.length!==1)throw Error('Ambiguous project-services anchor');return rows[0];};
+const register=one(nodes.filter(n=>ts.isCallExpression(n)&&n.expression.getText(tree)==='registerStateTools'));
+const toolbox=one(nodes.filter(n=>ts.isCallExpression(n)&&n.expression.getText(tree)==='addStateToolsToolbox'));
+const exports=one(tree.statements.filter(ts.isExportDeclaration));
+const edits=source.includes('registerProjectServices')?[]:[[0,'import {registerProjectServices,addProjectServicesToolbox} from "../project-services-blocks.js";\n'],[exports.getStart(tree),`registerProjectServices(${register.arguments.slice(0,5).map(n=>n.getText(tree)).join(',')});`],[toolbox.end,`;addProjectServicesToolbox(${toolbox.arguments.map(n=>n.getText(tree)).join(',')})`]];
+const asyncTypes=one(nodes.filter(n=>ts.isArrayLiteralExpression(n)&&n.elements[0]?.text==='ha_js_pause'&&n.elements.some(x=>x.text==='ha_js_action_wait')));
+for(const name of ['ha_js_data_define','ha_js_data_set','ha_js_notify_actions','ha_js_calendar_query'])if(!asyncTypes.elements.some(x=>x.text===name))edits.push([asyncTypes.end-1,','+JSON.stringify(name)]);
+let result=source;for(const [at,text]of edits.sort((a,b)=>b[0]-a[0]))result=result.slice(0,at)+text+result.slice(at);
+await writeFile(path,result);console.log('Project-services blocks installed.');

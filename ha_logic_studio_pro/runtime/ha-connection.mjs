@@ -1,6 +1,7 @@
 import {historyRange, historyRows} from './history.mjs';
 import {runtimePermissions} from './permissions.mjs';
 import {createSensorStateWriter} from './sensor-state.mjs';
+import {createNotificationRequests, readCalendar} from './ha-project-services.mjs';
 
 const endpoint = 'ws://supervisor/core/websocket';
 const entityPattern = /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/;
@@ -156,7 +157,7 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
       snapshot: () => new Map(states),
       confirmState(entity, before, confirmed) {
         // Never replace a newer state_changed event with an older HTTP response.
-        if (allowed.has(entity) && states.get(entity) === before) states.set(entity, confirmed);
+        if (allowed.has(entity) && (states.get(entity) ?? null) === before) states.set(entity, confirmed);
       },
       start: () => { live = true; },
       state(entity) {
@@ -228,6 +229,7 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
           subscriptions.set(type, request);
           return request.catch(error => { if (!closed) throw error; });
         }
+        return subscriptions.get(type);
       },
       call(action, entity, data) {
         const request = send(actionCommand(action, entity, data, writeTargets));
@@ -237,6 +239,10 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
       // Same target/action validation; the checked-wait block owns its error branch.
       callRecoverable(action, entity, data) {
         return send(actionCommand(action, entity, data, writeTargets));
+      },
+      mobileNotify(service,data) {
+        if (!/^notify\.mobile_app_[a-z0-9_]+$/.test(service) || !writeTargets.has(service) || !permittedEvents.has('mobile_app_notification_action')) throw Error('Notification permission required');
+        return send({type:'call_service',domain:'notify',service:service.slice(7),service_data:data});
       },
       sendto(operation, args) {
         const request = send(sendtoCommand(operation, args, sendtoPermissions));
@@ -255,8 +261,20 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
   const subscriptions = new Set();
   const {readable: entities, events: permittedEvents} = runtimePermissions(config);
   let current, previous, started = false, reconnecting = false;
-  const open = () => openHomeAssistant(config, dispatch, fail, lost, Socket);
+  const notifications = createNotificationRequests(config, {
+    subscribe: async type => {
+      if (!current) throw Error('HA disconnected');
+      subscriptions.add(type);
+      await current.subscribe(type);
+    },
+    send: (service,data) => {
+      if (!current) throw Error('HA disconnected');
+      return current.mobileNotify(service,data);
+    },
+  });
+  const open = () => openHomeAssistant(config, event => { notifications.dispatch(event);dispatch(event); }, fail, lost, Socket);
   async function lost(error) {
+    notifications.disconnect();
     if (current) previous = current.snapshot();
     current = undefined;
     if (reconnecting) return;
@@ -324,6 +342,14 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       return confirmed.state;
     },
     sendto(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.sendto(...args); },
+    notifyWithActions: notifications.notify,
+    calendarEvents: (...args) => readCalendar(config,...args),
+    confirmManagedState(confirmed) {
+      if (!current) throw Error('HA disconnected');
+      const before=current.state(confirmed.entity_id);
+      if (before?.last_updated && confirmed.last_updated && Date.parse(before.last_updated)>Date.parse(confirmed.last_updated)) return;
+      current.confirmState(confirmed.entity_id,before,confirmed);
+    },
     async scriptResponse(action, data) {
       if (!current) throw new Error('HA-Verbindung getrennt.');
       return current.scriptResponse(action, data);

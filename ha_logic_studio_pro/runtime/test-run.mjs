@@ -6,6 +6,8 @@ import {historyRange, historyRows} from './history.mjs';
 import {prepareSource} from './source-errors.mjs';
 import {sensorStateValue} from './sensor-state.mjs';
 import {actionCommand} from './ha-connection.mjs';
+import {dataPointSpec,dataPointValue} from './project-data.mjs';
+import {calendarQuery,notificationOptions} from './ha-project-services.mjs';
 
 const maxSource = 64_000;
 const maxTrace = 100;
@@ -30,6 +32,7 @@ export async function testRun(source, language = 'javascript', timeZone, start =
     try {
       const trace = [];
       const states = {...demoStates};
+      const points = new Map();
       const attributes = {'light.flur': {brightness: 128}, 'sensor.demo_temperature': {unit_of_measurement: '°C'}};
       const record = entry => {
         if (trace.length >= maxTrace) throw new Error('Maximal 100 Protokolleinträge je Testlauf.');
@@ -49,6 +52,28 @@ export async function testRun(source, language = 'javascript', timeZone, start =
       const api = vm.newObject();
       try {
         const methods = {
+          projectService(operation,payload) {
+            const kind=stringArg(operation,32),args=JSON.parse(stringArg(payload,16000));
+            let result;
+            if(kind==='dataDefine') {
+              const [key,options]=args,spec=dataPointSpec(key,options),old=points.get(key);
+              if(old&&(old.type!==spec.type||old.persist!==spec.persist))throw Error('Stored data point type/mode differs');
+              if(!old&&points.size>=32)throw Error('At most 32 data points');
+              const point={...spec,value:old?old.value:spec.initial,entity_id:'sensor.logic_studio_simulated_'+key};points.set(key,point);
+              result={entity_id:point.entity_id,value:point.value};
+            } else if(kind==='dataSet') {
+              const point=points.get(args[0]);if(!point)throw Error('Define data point first');
+              point.value=dataPointValue(point.type,args[1]);result={entity_id:point.entity_id,value:point.value};
+            } else if(kind==='calendarEvents') {
+              const query=calendarQuery(...args);
+              result=[{summary:'Studio test',start:query.start,end:query.end,allDay:false,description:'Simulated calendar event',location:''}]
+                .filter(row=>row.summary.toLowerCase().includes(query.title.toLowerCase()));
+            } else if(kind==='notifyWithActions') {
+              const spec=notificationOptions(...args);result={reason:'response',action:spec.buttons[0].key};
+            } else throw Error('Unknown simulated project service');
+            record({type:'simulated-project-service',operation:kind,result,simulated:true});
+            return vm.newString(JSON.stringify(result));
+          },
           simulateCheckedAction(action, entity, data) {
             const target = identifier(entity), command = identifier(action);
             const values = JSON.parse(stringArg(data, 8192));
