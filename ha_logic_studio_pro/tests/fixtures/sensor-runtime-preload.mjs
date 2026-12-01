@@ -8,6 +8,9 @@ globalThis.WebSocket = class extends EventTarget {
   receive(data) { this.dispatchEvent(new MessageEvent('message', {data: JSON.stringify(data)})); }
   send(text) {
     const command = JSON.parse(text);
+    const startChanges = process.env.UGSO_TEST_WAIT_FOR_READY === '1'
+      ? command.type === 'fire_event' && command.event_type === 'logic_studio_test_ready'
+      : command.type === 'subscribe_events' && command.event_type === 'state_changed';
     if (command.type === 'call_service') {
       setTimeout(() => {
         const id = command.target.entity_id, old_state = entities.get(id);
@@ -22,7 +25,7 @@ globalThis.WebSocket = class extends EventTarget {
     if (command.type === 'get_config') result = {time_zone: 'Europe/Berlin'};
     if (command.type === 'get_states') result = [...entities.values()];
     queueMicrotask(() => this.receive(command.type === 'auth' ? {type: 'auth_ok'} : {type: 'result', id: command.id, success: true, result}));
-    if (command.type === 'subscribe_events' && command.event_type === 'state_changed') {
+    if (startChanges) {
       for (const [delay, state] of [[120, 'on'], [400, 'off'], [700, 'on']]) setTimeout(() => {
         const old_state = entities.get('switch.wecker_relay');
         const new_state = {...old_state, state}; entities.set(new_state.entity_id, new_state);

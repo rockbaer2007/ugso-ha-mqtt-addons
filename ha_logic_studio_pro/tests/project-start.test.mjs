@@ -79,8 +79,12 @@ test('disabled startup does not generate an initialization write', () => {
 function live(source) {
   return new Promise((resolve,reject)=>{
     const child=spawn(process.execPath,['--import',new URL('./fixtures/sensor-runtime-preload.mjs',import.meta.url).href,
-      fileURLToPath(new URL('../runtime/live-run.mjs',import.meta.url))],{stdio:['pipe','pipe','pipe']});
-    child.stdin.end(JSON.stringify({source,language:'javascript',homeAssistant:{token:'offline-test',readAll:true,writeAll:true}}));
+      fileURLToPath(new URL('../runtime/live-run.mjs',import.meta.url))],
+      {env:{...process.env,UGSO_TEST_WAIT_FOR_READY:'1'},stdio:['pipe','pipe','pipe']});
+    // Release mock transitions only after guest initialization and subscriptions.
+    // CI may load QuickJS later than a fixed timer started during HA connection.
+    child.stdin.end(JSON.stringify({source:source+'\nawait ha.fireEvent("logic_studio_test_ready");',language:'javascript',
+      homeAssistant:{token:'offline-test',readAll:true,writeAll:true,events:['logic_studio_test_ready']}}));
     const messages=[];let output='',errors='';
     const deadline=setTimeout(()=>{child.kill();reject(Error(JSON.stringify(messages)+errors));},7000);
     child.stderr.on('data',x=>{errors+=x;});
