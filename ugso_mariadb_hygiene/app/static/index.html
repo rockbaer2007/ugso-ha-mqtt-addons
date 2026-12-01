@@ -2129,10 +2129,11 @@ function zeigeLauf(s) {
     box.innerHTML = `<div><span class="spinner"></span><b>${JOBNAME[j.art] || j.art} läuft</b>${schritt} seit ${dauerText(lief)} – erwartet ca. ${dauerText(erwartet)}.
       Die Seite aktualisiert sich danach von selbst; „Analyse starten“ ist solange gesperrt.</div>
       <div class="balken ${lief > erwartet ? "offen" : ""}"><i style="width:${lief > erwartet ? "" : anteil + "%"}"></i></div>
-      <div class="sub">${folge} Es wird nur gelesen.</div>`;
+      <div class="sub">${j.pause_s ? "Entlastungspause (30 Sekunden); die Hauptanalyse wird automatisch fortgesetzt." : folge} Es wird nur gelesen.</div>`;
     box.hidden = false;
   } else if (s.letzter_job?.abgebrochen) {
-    box.innerHTML = `<div><b>Analyse angehalten:</b> ${esc(s.fehler || "")}</div><div class="sub">Gespeicherte Attributblöcke können manuell fortgesetzt werden.</div>`;
+    const titel = s.letzter_job.analyse_fertig ? "Hauptanalyse abgeschlossen; Attributanalyse angehalten:" : "Analyse angehalten:";
+    box.innerHTML = `<div><b>${titel}</b> ${esc(s.fehler || "")}</div><div class="sub">Gespeicherte Prüfpunkte bleiben erhalten. Nach bewusstem Abbruch oder SQL-Fehler manuell fortsetzen.</div>`;
     box.hidden = false;
   } else if (s.fehler) {
     box.classList.add("fehlerbox");

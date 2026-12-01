@@ -1,5 +1,5 @@
 name: UGSo MariaDB Hygiene Manager
-version: "0.1.14"
+version: "0.1.15"
 slug: ugso_mariadb_hygiene
 description: >-
   Vorhaltezeiten pro Entität (Kurzzeit samt Attributen, Langzeit) und je Event-Typ für die Recorder-Datenbank.

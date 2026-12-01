@@ -12,7 +12,22 @@ original [MIT license and copyright](LICENSE) are retained.
 
 [Deutsch](README.de.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.14 — bounded main analysis
+## Version 0.1.15 — automatic main-analysis continuation
+
+The paged MariaDB main analysis now continues automatically after an interruptible
+30-second rest every three minutes. The same job stays active; no extra click is
+needed. Five-second SQL limits, small pages and inter-query pauses remain active.
+SQL errors and deliberate cancellation are never automatically retried.
+
+A final deadline check no longer misreports a successfully published result as
+stopped. The separate heavy attribute analysis receives its own three-minute
+budget and still requires explicit permission. If it stops, the interface clearly
+distinguishes the completed main analysis from the stopped attribute phase.
+SQLite is unchanged. The update preserves settings, rules and Recorder data.
+
+[Test evidence and limitations](docs/RELEASE_0.1.15.md).
+
+### Previous version 0.1.14 — bounded main analysis
 
 MariaDB main analysis now reads primary-key pages of at most 5,000 rows for states,
 both statistics tables and events instead of grouping entire tables in one query.
@@ -74,7 +89,9 @@ The database-analysis measurements below used 0.1.11.
 
 Startup/nightly analysis and heavy attribute analysis default to off. MariaDB
 analysis statements have a five-second limit, adaptive pauses of 0.5–30 seconds,
-and a cooperative three-minute run budget with cancellation. Attribute reads use
+and automatic main-analysis continuation after a 30-second rest every three
+minutes. The separate attribute analysis retains a cooperative three-minute
+budget with cancellation. Attribute reads use
 500-state primary-key pages and 100-entity pages; saved checkpoints allow manual
 resume, including paused local aggregation/output. Complete caches are published
 only when finished. PyMySQL connection cleanup was corrected.

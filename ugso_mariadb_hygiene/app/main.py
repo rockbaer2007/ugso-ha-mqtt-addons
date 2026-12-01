@@ -227,6 +227,8 @@ def _beide_sync():
     """Punkt 90 (0.4.5): Knopf „Analyse starten“ der Web-GUI – erst die Analyse, direkt danach die Attribut-Analyse (ein Job)."""
     _LOG.info("Analyse und Attribut-Analyse: Schritt 1/2 Analyse")
     erg = {"analyse": _analyse_sync()}
+    if Z.job is not None:
+        Z.job['analyse_fertig'] = True
     if not optionen().get('attribut_analyse_freigegeben', False):
         erg['attribute'] = {'uebersprungen': True, 'grund': 'Attributanalyse nicht freigegeben'}
         return erg
@@ -273,7 +275,10 @@ async def starte_job(art, fn=None, zusatz=None, danach=None):
             return funktion()
         with lastschutz.begrenzt(stop) as grenzen:
             ergebnis = funktion()
-            grenzen.pruefen()
+            # A successfully published result must not become a timeout error
+            # merely because final local bookkeeping crossed the deadline.
+            if stop.is_set():
+                raise lastschutz.AnalyseGestoppt('Analyse abgebrochen; abgeschlossene Ergebnisse bleiben erhalten.')
             return ergebnis
 
     async def lauf():
@@ -286,7 +291,9 @@ async def starte_job(art, fn=None, zusatz=None, danach=None):
                 _bericht_vorberechnen()
         except lastschutz.AnalyseGestoppt as e:
             Z.letzter_fehler = str(e)
-            Z.letzter_job = {"art": art, "ende": time.time(), "ok": False, "abgebrochen": True}
+            Z.letzter_job = {"art": art, "ende": time.time(), "ok": False, "abgebrochen": True,
+                            "analyse_fertig": bool((Z.job or {}).get('analyse_fertig')),
+                            "schritt": (Z.job or {}).get('schritt')}
             _LOG.info('%s: %s', art, e)
         except Exception as e:  # noqa: BLE001 – Fehler in der GUI anzeigen
             _LOG.exception("Job %s fehlgeschlagen", art)
@@ -339,7 +346,7 @@ if IM_ADDON and os.environ.get("DBH_ERLAUBT"):
 
 # Punkt 164 (0.5.4): Name und Version dieser App (vom Supervisor; ohne Supervisor aus DBH_APP_NAME/DBH_APP_VERSION) –
 # die Oberfläche zeigt damit, ob sie zur stabilen App oder zur Beta gehört
-APP = {"name": os.environ.get("DBH_APP_NAME", "UGSo MariaDB Hygiene Manager"), "version": os.environ.get("DBH_APP_VERSION", "0.1.14")}
+APP = {"name": os.environ.get("DBH_APP_NAME", "UGSo MariaDB Hygiene Manager"), "version": os.environ.get("DBH_APP_VERSION", "0.1.15")}
 SCHLUESSEL = {"wert": None}     # Zugang der Integration (Punkt 62), beim Start aus /data gelesen bzw. erzeugt
 
 
@@ -408,6 +415,8 @@ async def status(_request):
     job = dict(Z.job) if Z.job else None
     if job is not None:
         job['dauer_s'] = max(0, _monotonic() - getattr(Z, 'job_monoton', _monotonic()))
+        if analyse.FORTSCHRITT.get('pause_s'):
+            job['pause_s'] = analyse.FORTSCHRITT['pause_s']
     return web.json_response({"job": job, "letzter_job": Z.letzter_job, "fehler": Z.letzter_fehler,
                               "analyse": info, "attribute": attr, "optionen": datenbank.public_options(optionen()), "integration": integration,
                               "regeln_geaendert": Z.mtime(REGELN), "app": APP,

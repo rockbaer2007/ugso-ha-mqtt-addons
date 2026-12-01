@@ -12,7 +12,24 @@ die dieser Fork erhält. [MIT-Lizenz und Urheberrecht](LICENSE) bleiben erhalten
 
 [English](README.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.14 — Hauptanalyse in Paketen
+## Version 0.1.15 — Hauptanalyse automatisch fortsetzen
+
+Die paketweise MariaDB-Hauptanalyse läuft jetzt nach jeweils drei Minuten mit
+einer abbrechbaren Entlastungspause von 30 Sekunden automatisch weiter. Kein
+erneuter Klick nötig; derselbe Job bleibt aktiv. Das Fünf-Sekunden-SQL-Limit,
+kleine Pakete und Pausen zwischen Abfragen bleiben bestehen. SQL-Fehler und
+bewusster Abbruch lösen keine automatische Wiederholung aus.
+
+Ein erfolgreich gespeichertes Ergebnis wird durch einen abschließenden
+Zeitbudget-Test nicht mehr irrtümlich als „angehalten“ gemeldet. Die separate
+schwere Attributanalyse erhält ein eigenes Drei-Minuten-Budget und benötigt
+weiterhin ihre ausdrückliche Freigabe. Hält sie an, zeigt die Oberfläche
+„Hauptanalyse abgeschlossen; Attributanalyse angehalten“. SQLite bleibt unverändert.
+Einstellungen, Regeln und Recorderdaten werden durch das Update nicht geändert.
+
+[Prüfbericht und Einschränkungen](docs/RELEASE_0.1.15.md).
+
+### Vorherige Version 0.1.14 — Hauptanalyse in Paketen
 
 Die MariaDB-Hauptanalyse liest Zustände, beide Statistiktabellen und Ereignisse
 jetzt in Primärschlüssel-Paketen mit höchstens 5.000 Zeilen statt mit einer großen
@@ -75,7 +92,9 @@ aus. Die folgenden Analyse-Messwerte stammen aus 0.1.11.
 
 Start-/Nachtanalyse und schwere Attributanalyse sind standardmäßig aus.
 MariaDB-Analyseabfragen haben fünf Sekunden Zeitlimit, adaptive Pausen von
-0,5–30 Sekunden und ein kooperatives Laufbudget von drei Minuten mit Abbruch.
+0,5–30 Sekunden. Die Hauptanalyse setzt nach drei Minuten mit 30 Sekunden
+Entlastungspause automatisch fort; für die gesonderte Attributanalyse gilt
+weiterhin ein kooperatives Drei-Minuten-Budget mit Abbruch.
 Attribute werden in Primärschlüsselseiten mit 500 Zuständen und Seiten mit
 100 Entitäten gelesen. Gespeicherte Prüfpunkte erlauben manuelles Fortsetzen,
 auch bei der pausierten lokalen Aggregation/Ausgabe. Vollständige Caches werden

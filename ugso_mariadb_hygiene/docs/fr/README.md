@@ -12,7 +12,23 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 
 [English](../../README.md) · [Deutsch](../../README.de.md)
 
-## Version 0.1.14 — analyse principale par lots
+## Version 0.1.15 — poursuite automatique de l’analyse principale
+
+L’analyse principale MariaDB par lots reprend automatiquement après une pause
+de 30 secondes toutes les trois minutes. La pause reste annulable et la même
+tâche reste active. Aucun clic supplémentaire n’est nécessaire. Le délai SQL
+de cinq secondes, les petits lots et les pauses entre requêtes sont conservés.
+Une erreur SQL ou une annulation volontaire ne déclenche jamais de relance automatique.
+
+Un résultat enregistré avec succès n’est plus déclaré arrêté à cause du contrôle
+final du délai. L’analyse lourde des attributs conserve son autorisation distincte
+et reçoit son propre budget de trois minutes. Si elle s’arrête, l’interface
+distingue l’analyse principale terminée de cette seconde phase interrompue.
+SQLite, paramètres, règles et données Recorder sont conservés.
+
+[Vérifications et limites](../RELEASE_0.1.15.md).
+
+### Version précédente 0.1.14 — analyse principale par lots
 
 L’analyse MariaDB lit les états, les deux tables de statistiques et les événements
 par pages de clé primaire de 5 000 lignes au maximum, sans regroupement global.
@@ -78,7 +94,9 @@ autorisations désactivées. Les mesures d’analyse ci-dessous proviennent de 0
 
 Analyses au démarrage/la nuit et analyse lourde des attributs désactivées par défaut.
 Requêtes d’analyse MariaDB limitées à cinq secondes, pauses adaptatives de 0,5–30
-secondes et budget coopératif de trois minutes avec annulation. Lecture par pages
+secondes. L’analyse principale reprend automatiquement après une pause de
+30 secondes toutes les trois minutes. L’analyse distincte des attributs conserve
+son budget coopératif de trois minutes avec annulation. Lecture par pages
 de 500 états et 100 entités ; reprise manuelle avec points de contrôle, y compris
 l’agrégation et la sortie locales. Publication du cache complet uniquement à la fin.
 Fermeture de connexion PyMySQL corrigée.

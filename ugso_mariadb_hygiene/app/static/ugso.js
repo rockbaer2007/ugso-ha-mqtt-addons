@@ -41,7 +41,7 @@
   };
   const analysis = {
     unknown: 'Der Datenbanktyp ist noch nicht bekannt. Analysen können den Recorder belasten. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.',
-    mariadb: 'MariaDB: fünf Sekunden je SQL-Abfrage, Pausen zwischen Abfragen und drei Minuten Laufbudget. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.',
+    mariadb: 'MariaDB: fünf Sekunden je SQL-Abfrage. Hauptanalyse mit automatischer Fortsetzung nach 30 Sekunden Entlastungspause je drei Minuten. Attribute nur mit separater Freigabe und eigenem Drei-Minuten-Limit. Keine feste CPU-Obergrenze.',
     sqlite: 'SQLite: Die Recorder-Datei wird nur lesend geöffnet. Die MariaDB-Abfragezeitlimits und -Pausen gelten hier nicht. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.'
   };
   const attribute = {

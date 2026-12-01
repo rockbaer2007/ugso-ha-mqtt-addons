@@ -263,6 +263,8 @@ def _schritt_fertig(name, nr, dauer):
 @datenbank.feste_verbindung
 def analyse(*args, **kwargs):
     with ExitStack() as ressourcen:
+        if (args[0] if args else kwargs.get('db_pfad')) == 'mariadb':
+            ressourcen.enter_context(lastschutz.automatische_hauptanalyse(FORTSCHRITT))
         return _analyse(*args, **kwargs, ressourcen=ressourcen)
 
 

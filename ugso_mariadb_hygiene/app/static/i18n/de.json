@@ -1,4 +1,8 @@
 {
+  "Entlastungspause (30 Sekunden); die Hauptanalyse wird automatisch fortgesetzt.": "Entlastungspause (30 Sekunden); die Hauptanalyse wird automatisch fortgesetzt.",
+  "Hauptanalyse abgeschlossen; Attributanalyse angehalten:": "Hauptanalyse abgeschlossen; Attributanalyse angehalten:",
+  "Gespeicherte Prüfpunkte bleiben erhalten. Nach bewusstem Abbruch oder SQL-Fehler manuell fortsetzen.": "Gespeicherte Prüfpunkte bleiben erhalten. Nach bewusstem Abbruch oder SQL-Fehler manuell fortsetzen.",
+  "MariaDB: fünf Sekunden je SQL-Abfrage. Hauptanalyse mit automatischer Fortsetzung nach 30 Sekunden Entlastungspause je drei Minuten. Attribute nur mit separater Freigabe und eigenem Drei-Minuten-Limit. Keine feste CPU-Obergrenze.": "MariaDB: fünf Sekunden je SQL-Abfrage. Hauptanalyse mit automatischer Fortsetzung nach 30 Sekunden Entlastungspause je drei Minuten. Attribute nur mit separater Freigabe und eigenem Drei-Minuten-Limit. Keine feste CPU-Obergrenze.",
   "Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel": "Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel",
   "Bytes, Maximum": "Bytes, Maximum",
   "Bytes.": "Bytes.",

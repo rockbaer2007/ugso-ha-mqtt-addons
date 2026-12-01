@@ -1,0 +1,44 @@
+# 0.1.15 — automatische Hauptanalyse, 01.12.2026
+
+## Änderung
+
+Die paketweise MariaDB-Hauptanalyse behält denselben Hintergrundjob und alle
+Prüfpunkte. Nach drei Minuten folgt eine 30 Sekunden lange, abbrechbare
+Entlastungspause; danach arbeitet sie automatisch weiter. Es gibt keinen
+zweiten parallelen Lauf und keine automatische Wiederholung fehlgeschlagener
+SQL-Abfragen. Das Fünf-Sekunden-Abfragelimit und adaptive Abfragepausen bleiben
+aktiv. Keine feste CPU-Grenze oder Laufzeitgarantie.
+
+Die Hauptanalyse veröffentlicht ihren vollständigen Cache atomar. Ein letzter
+Zeitbudget-Test nach erfolgreicher Veröffentlichung entfällt. Eine nachfolgende
+schwere Attributanalyse erhält ein frisches Drei-Minuten-Budget, bleibt separat
+freigabepflichtig und setzt nicht automatisch fort. Ihre Unterbrechung wird als
+„Hauptanalyse abgeschlossen; Attributanalyse angehalten“ angezeigt. Benutzerabbruch
+und SQL-Zeitlimit bleiben echte Stopps mit erhaltenem Prüfpunkt. SQLite bleibt
+beim bisherigen Ablauf.
+
+## Lokale Prüfung
+
+- 124 Python-Tests mit echter isolierter MariaDB 11.4.5 auf Loopback, einschließlich
+  Dump/Wiederherstellung, erfolgreich und ohne übersprungene Tests.
+- Der reale paketweise MariaDB-Gesamtlauf überschreitet im Test mehrfach künstlich
+  verkürzte Zeitabschnitte. Ergebnisdaten stimmen anschließend mit unabhängiger
+  SQLite-Gruppierung überein; SQL-Antworten werden nicht simuliert.
+- Abbruch während der Pause, keine Wiederholung von SQL-Stopps, frisches
+  Folgebudget, verspätete erfolgreiche Rückgabe und getrennte Attribut-Unterbrechung
+  durch gezielte Regressionstests abgedeckt.
+- UI-Prüfung umfasst Pausenstatus, gesperrten zweiten Start, weiterhin verfügbaren
+  Abbruchknopf, erfolgreiche Abschlussanzeige und getrennte Attribut-Unterbrechung.
+- 19 UI-Tests erfolgreich, ohne übersprungene Tests, einschließlich vollständiger
+  künstlicher SQLite-HTTP-Vorschau und DE/EN/FR. Compileall und diff-check erfolgreich.
+  HA-Test wird vor Abschluss ergänzt.
+
+## Sicherung und Erhalt
+
+Quellarchiv und geprüftes Git-Bundle vor Änderungen unter
+`M:/backups/UGSo-before-0.1.15-20261201/`. Gleiche App-Identität im Sammelrepo;
+kein Migrationsschritt für Optionen, Anmeldung, Regeln oder vorhandene Caches.
+Keine Löschintegration erforderlich und keine Recorder-Löschung für diesen Test.
+
+Grundlegende Konzeption und Originalentwicklung: Andreas Felsch / Raketenschnecke,
+RS DB Hygiene Manager. UGSo erweitert und adaptiert diese Vorarbeit.

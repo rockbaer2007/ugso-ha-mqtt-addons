@@ -1,5 +1,11 @@
 # Changelog
 
+## UGSo 0.1.15 — automatische Hauptanalyse und korrekter Abschluss
+
+- Paketweise MariaDB-Hauptanalyse nach jeweils drei Minuten mit abbrechbarer 30-Sekunden-Entlastungspause automatisch fortsetzen. Derselbe Job bleibt aktiv; kein wiederholtes Starten. SQL-Zeitlimit und Abfragepausen erhalten, keine automatische Wiederholung bei SQL-Fehler oder Benutzerabbruch.
+- Kein abschließender Zeitbudget-Fehlalarm nach erfolgreichem Speichern. Separate schwere Attributanalyse mit eigenem Drei-Minuten-Budget; ihre Unterbrechung wird ausdrücklich von der abgeschlossenen Hauptanalyse unterschieden.
+- Pausenhinweis und Statusmeldungen DE/EN/FR. SQLite, Optionen, Anmeldung, Regeln und Löschfreigaben unverändert; keine Recorder-Löschung.
+
 ## UGSo 0.1.14 — Hauptanalyse ohne große Gruppierungsabfrage
 
 - MariaDB-Zustände, Statistik und Ereignisse in ID-Paketen mit höchstens 5.000 Zeilen lesen; Summen und Fortschritt gemeinsam in einem lokalen App-Prüfpunkt speichern. Bisheriger vollständiger Cache bleibt bis zum Abschluss erhalten.
