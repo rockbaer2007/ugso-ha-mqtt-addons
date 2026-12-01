@@ -10,6 +10,8 @@ Blocks JS und JS/TS: eigene virtuelle Datenpunkte mit Name, Typ, Einheit, Startw
 
 **Lokal geprüft:** 141 Node- und 18 Server-Tests erfolgreich, einschließlich echter QuickJS-Ausführung, Wiederherstellung gespeicherter Dezimalwerte, Antwortzuordnung, Zahnrad-Umordnung mit verbundenen Aktionen und Kalenderfilter. [Anleitung DE/EN/FR](docs/project-services.md) · [Prüfbericht](TESTREPORT-0.1.141.md).
 
+**Auf .193 geprüft:** Am 1. Dezember 2026 nach Sicherung mit dem veröffentlichten Paket: Datenpunkte 33.25, true und „halb“, Wiederherstellung von 33.25 nach App-Neustart statt Startwert 0.5, zwei Kalendertermine und ein Titelfilter-Treffer. Benachrichtigungsfehler wird abgefangen, der Ablauf läuft weiter. Dort fehlt ein Companion-Dienst; Smartphone-Zustellung/Klicks sind nicht live geprüft. Einstellungen und alle gespeicherten Projekte erhalten. Neues Beispiel gestoppt, ohne Autostart.
+
 Die Datenpunkte sind appverwaltete HA-Zustände, keine registrierten Integrationssensoren. Wiederherstellung beim nächsten Definieren im Projekt; App-Daten mitsichern. Benachrichtigungen benötigen einen eingerichteten Companion-Dienst und passende WRITE-/EVENT-Freigaben. Kalenderabfragen benötigen READ. Eine eigene Bausteinübersicht mit Bildern und Beschreibungen ist in der [Roadmap](ROADMAP.md) vorgemerkt.
 
 ## Neu in 0.1.140

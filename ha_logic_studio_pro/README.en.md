@@ -10,6 +10,8 @@ Blocks JS and JS/TS: project-owned virtual data points with name, type, unit, in
 
 **Locally verified:** 141 Node tests and 18 server tests passed, including real QuickJS execution, restored decimal values, response correlation, gear reordering with connected actions and calendar filtering. [Guide DE/EN/FR](docs/project-services.md) · [Test report](TESTREPORT-0.1.141.md).
 
+**Verified on .193:** After backup on 1 December 2026, the released package passed checks for data points 33.25, true and “halb”, restoring 33.25 after an app restart instead of initial 0.5, two calendar events and one title-filter match. Notification errors are handled and execution continues. No Companion service exists there; phone delivery/clicks were not live-tested. Settings and all saved projects are preserved. The new example remains stopped with autostart disabled.
+
 Data points are app-managed HA states, not registered integration sensors. Values restore on the next project definition; back up app data. Notifications require a configured Companion service and WRITE/EVENT permissions. Calendar queries require READ. A dedicated block catalog with images and descriptions is recorded in the [roadmap](ROADMAP.md).
 
 ## New in 0.1.140

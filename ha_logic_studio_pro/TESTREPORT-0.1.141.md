@@ -10,7 +10,9 @@ Keine Migration vorhandener Projekte oder Optionen, keine Freigaben erweitert.
 „Vor Logic Studio Pro 0.1.141 – 2026-12-01“, 359.27 MB, lokal abgeschlossen.
 HA-Einstellungen/Verlauf, Medien, Share, lokale Apps und alle Apps ausgewählt.
 Kein Wiederherstellungstest. App-Optionen zusätzlich privat gesichert.
-66 vorhandene Projekte vor Update gezählt.
+Vor Update 66 sichtbare Einträge gezählt, darunter ein eigener ungespeicherter
+Leerentwurf aus 0.1.140. Alle 65 gespeicherten Projekte erhalten; nach dem Test
+66 gespeicherte Projekte einschließlich des neuen eigenen Beispiels vorhanden.
 
 ## Lokale Prüfung
 
@@ -34,10 +36,26 @@ Kein Wiederherstellungstest. App-Optionen zusätzlich privat gesichert.
 
 ## HA-Prüfung
 
-Live-Prüfung des veröffentlichten Pakets auf .193 wird ergänzt.
-Eigener lokaler Kalender mit zwei Testterminen vorbereitet.
-Kein Companion-Benachrichtigungsdienst auf .193 eingerichtet; echte Smartphone-
-Zustellung kann dort nicht geprüft werden. Keine physischen Geräteaktionen.
+Am 1. Dezember 2026 das veröffentlichte ZIP auf .193 geprüft, SHA-256 vor
+Installation identisch. Installierte Version 0.1.141 in HA bestätigt.
+
+- Alle acht neuen Bausteine im eigenen Blocks-JS-Beispiel verbunden und gespeichert.
+- Neuer numerischer Punkt startet mit 0.5, Schreiben/Lesen bestätigt 33.25.
+  Boolean true und Text „halb“ korrekt, drei neue eigene HA-Zustände vorhanden.
+- Nach App-Neustart und erneutem manuellen Projektstart liefert die Definition
+  bereits 33.25; ursprünglicher Startwert 0.5 wird nicht erneut geschrieben.
+- Eigener lokaler Kalender: ganztägiger Feiertag und zeitgebundener Testtermin.
+  Die Abfrage liefert zwei Ereignisse, Titelfilter MUELL genau einen Treffer.
+- Nicht vorhandener Companion-Dienst liefert den Fehlerzweig mit Ergebnis
+  error; danach wird DONE ausgeführt. Kein Companion-Dienst auf .193 eingerichtet,
+  daher kein tatsächlicher Smartphone-Zustell-/Klicktest. Erfolgreiche Antworten,
+  Timeout und Zuordnung sind lokal mit isoliertem HA-Transport geprüft.
+- App-Optionen nach Neustart mit privater Sicherung identisch. Alle 64 bereits
+  vor 0.1.140 vorhandenen Projekte sowie dessen gespeichertes Beispiel erhalten;
+  kein vorhandenes Nutzerprojekt bearbeitet, gestartet oder gestoppt.
+- Neues Beispiel gestoppt, Autostart ausgeschaltet. Eigener Testkalender mit
+  zwei Terminen und drei Datenpunkte als nachvollziehbares Beispiel erhalten.
+  Keine physischen Geräteaktionen oder Löschungen vorhandener Daten.
 
 ## Grenzen
 
