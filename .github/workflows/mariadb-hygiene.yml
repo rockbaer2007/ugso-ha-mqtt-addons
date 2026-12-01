@@ -1,0 +1,74 @@
+name: UGSo MariaDB Hygiene Manager build
+
+# Punkt 381: Baut das App-Image auf echten Runnern für amd64 und aarch64 (kein QEMU) und prüft,
+# dass die App startet und antwortet. Ohne Supervisor, ohne Home Assistant, ohne Recorder-Datenbank.
+
+on:
+  push:
+    paths:
+      - "ugso_mariadb_hygiene/**"
+      - ".github/workflows/mariadb-hygiene.yml"
+  pull_request:
+    paths:
+      - "ugso_mariadb_hygiene/**"
+      - ".github/workflows/mariadb-hygiene.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            machine: x86_64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            machine: aarch64
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHINE: ${{ matrix.machine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: |
+          version="$(sed -n 's/^version: *"\(.*\)"/\1/p' ugso_mariadb_hygiene/config.yaml)"
+          docker build \
+            --build-arg BUILD_ARCH="$ARCH" \
+            --build-arg BUILD_VERSION="$version" \
+            -t dbh-ci ugso_mariadb_hygiene
+
+      - name: Check architecture and packages
+        run: |
+          test "$(docker run --rm --entrypoint uname dbh-ci -m)" = "$MACHINE"
+          docker run --rm --entrypoint python3 dbh-ci -c \
+            "import sys, sqlite3, aiohttp; print(sys.version.split()[0], 'sqlite', sqlite3.sqlite_version, 'aiohttp', aiohttp.__version__)"
+
+      - name: Compile all modules
+        run: docker run --rm --entrypoint python3 dbh-ci -m compileall -q /app
+
+      - name: Start app and query it
+        run: |
+          # Host-Netz: die App nimmt außerhalb des Supervisors nur Anfragen von 127.0.0.1 an
+          docker run -d --name dbh-ci --network host -e DBH_DATA=/tmp/dbh -e DBH_PORT=18099 --entrypoint sh dbh-ci \
+            -c "mkdir -p /tmp/dbh && cd /app && exec python3 main.py"
+          ok=""
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:18099/api/status; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs dbh-ci
+          test -n "$ok"
+          curl -fsS -o /dev/null http://127.0.0.1:18099/
+          test "$(docker inspect -f '{{.State.Running}}' dbh-ci)" = "true"
+
+      - name: Remove container
+        if: always()
+        run: docker rm -f dbh-ci || true

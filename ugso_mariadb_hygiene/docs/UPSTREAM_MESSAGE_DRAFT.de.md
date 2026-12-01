@@ -1,8 +1,8 @@
-# Nachricht an Raketenschnecke – Entwurf, noch nicht gesendet
+# Nachricht an Raketenschnecke – zur Veröffentlichung 0.1.13 freigegeben
 
 Ziel: neues Issue bei Raketenschnecke/rs-db-hygiene-manager, da dort keine
-GitHub Discussions aktiviert sind. Erst nach Freigabe und tatsächlicher
-Veröffentlichung senden; Links und Testergebnisse vorher abschließend prüfen.
+GitHub Discussions aktiviert sind. Freigabe vom 01.12.2026 liegt vor. Erst nach
+tatsächlicher Veröffentlichung senden; Links und Testergebnisse abschließend prüfen.
 
 ## Betreff
 
@@ -13,13 +13,17 @@ Danke für RS DB Hygiene Manager – MariaDB-Fork und lastschonendere Analyse
 Hallo Andreas,
 
 ich habe mir erlaubt, auf Basis deines RS DB Hygiene Managers eine Variante mit
-MariaDB-Unterstützung zu erstellen: **UGSo MariaDB Hygiene Manager**.
+MariaDB-Unterstützung zu erstellen: **UGSo MariaDB Hygiene Manager 0.1.13**.
 
 Vielen Dank für deine hervorragende Vorarbeit! Gerade das übersichtliche Cockpit,
 die Diagramme, Tabellen, Regeln und Prognosen sind eine sehr gute Grundlage.
 Dadurch ließ sich die Variante wesentlich leichter entwickeln. Diese Ansichten
 sind erhalten; die ursprüngliche MIT-Lizenz, dein Copyright und der Verweis auf
 dein Originalprojekt bleiben bestehen.
+
+In README und Doku DE/EN/FR steht ausdrücklich hervorgehoben: Die grundlegende
+Konzeption und Entwicklung stammen von dir; UGSo hat lediglich erweitert und
+angepasst. Es ist dein ursprüngliches Projekt als Fork, keine neue Eigenentwicklung.
 
 Der Anlass war mein HA-Recorder mit MariaDB. Beim Ausprobieren mit einer großen
 Datenbank zeigte sich außerdem, dass besonders die Attributanalyse deutlich Last
@@ -51,11 +55,12 @@ erzeugen kann. Die Anpassungen betreffen deshalb vor allem den neuen MariaDB-Pfa
   tatsächlichen Datenbanktyp angepasst. SQLite verspricht keine MariaDB-Limits
   oder fortsetzbaren MariaDB-Seiten. Hinweisstreifen und Hauptanalyse-Dialog sind
   anschließend auf SQLite-HA mit 0.1.12 in DE/EN/FR geprüft, ohne neuen Analysestart;
-  der Attributdialog ist lokal geprüft. Eine kleine englische Sprachkorrektur ist offen.
+  der Attributdialog ist lokal geprüft. Die englische Sprachkorrektur ist in 0.1.13
+  lokal mit einem Regressionstest für tatsächlich gerenderte Dialoge abgeschlossen.
 
 MariaDB ist auf zwei HA-2026.11.3-Systemen mit Schema 53 geprüft. Die lokale Suite
 hat 112 Python-Tests mit echter isolierter MariaDB bestanden, einschließlich
-Transaktionen und Dump-Wiederherstellung; alle 15 UI-/DOM-Tests sind ebenfalls
+Transaktionen und Dump-Wiederherstellung; alle 16 UI-/DOM-Tests sind ebenfalls
 erfolgreich. Ein ausdrücklich begrenzter HA-Test
 entfernte genau eine alte 5-Minuten-Testzeile; das ist keine vollständige Freigabe
 aller Löschszenarien. Der geerbte SQLite-Analysepfad bleibt auswählbar und ist nun
@@ -64,6 +69,11 @@ mit 97.208 Zuständen und 507 Entitäten sowie Tabellen, Diagramme und Sprachwec
 SQLite-Attributanalyse und echte SQLite-Löschläufe sind damit nicht qualifiziert.
 
 Fork: https://github.com/rockbaer2007/UGSo-mariadb-hygiene-manager
+
+Installation über das UGSo-Sammelrepo:
+https://github.com/rockbaer2007/ugso-ha-mqtt-addons/tree/master/ugso_mariadb_hygiene
+
+Doku: https://opensource.ugso-software.de/projects/mariadb-hygiene-manager/
 
 Falls einzelne Anpassungen auch für dein Original interessant sind, stelle ich
 sie gern getrennt zur Verfügung. Mit dieser Nachricht ist noch kein Pull Request

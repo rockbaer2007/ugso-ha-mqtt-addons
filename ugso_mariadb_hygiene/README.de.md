@@ -1,6 +1,8 @@
 # UGSo MariaDB Hygiene Manager
 
-**Veröffentlichung vorbereitet: Lesende SQLite-Live-Prüfung bestanden; Veröffentlichung und Nachricht an das Originalprojekt warten weiterhin auf Freigabe.**
+**Die grundlegende Konzeption und Entwicklung stammen von Andreas Felsch
+(Raketenschnecke), dem Autor von [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager).
+UGSo hat diese Arbeit erweitert und angepasst. Dies ist ein Fork, keine eigenständig entwickelte Neuentwicklung.**
 
 MariaDB-Unterstützung und eine dreisprachige UGSo-Oberfläche für den HA-Recorder.
 Fork von [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
@@ -10,14 +12,22 @@ die dieser Fork erhält. [MIT-Lizenz und Urheberrecht](LICENSE) bleiben erhalten
 
 [English](README.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.12
+## Version 0.1.13
+
+Korrigiert die erneute Übersetzung bereits übersetzter Textteile („Attributess“).
+Übersetzte Fragmente bleiben geschützt; das Original bleibt für den Sprachwechsel
+erhalten. Alle 112 Python- und 16 UI-Tests bestanden, einschließlich kompletter
+künstlicher SQLite-Oberfläche und Dialogprüfung beider Backends. Die Korrektur ist
+lokal geprüft; die letzte HA-Textprüfung lief mit 0.1.12.
+
+### Backendabhängige Hinweise seit 0.1.12
 
 Hinweisstreifen sowie Analyse-/Attributdialog passen sich in DE/EN/FR an den
 Datenbanktyp an. SQLite verspricht keine MariaDB-Abfragelimits oder fortsetzbaren
 Seiten; vor dem ersten Status bleibt der Hinweis neutral. Lokal alle 112 Python-
 und 15 UI-Tests bestanden. 0.1.12 ist auch auf .193 installiert: SQLite-Hinweis
 und Hauptanalyse-Startdialog in DE/EN/FR geprüft, ohne neue Analyse; alle Freigaben
-aus. Die folgenden Analyse-Messwerte stammen aus 0.1.11. Veröffentlichung weiter gesperrt.
+aus. Die folgenden Analyse-Messwerte stammen aus 0.1.11.
 
 - MariaDB ist die Vorgabe. Der geerbte SQLite-Analysepfad bleibt auswählbar.
   SQLite-Verbindung, Hauptanalyse, Tabellen, Diagramme und Sprachwechsel DE/EN/FR
@@ -61,10 +71,20 @@ Das [UGSo-HA-Apps-Sammelrepo](https://github.com/rockbaer2007/ugso-ha-mqtt-addon
 im HA-App-Store hinzufügen und UGSo MariaDB Hygiene Manager installieren.
 [Repository hinzufügen](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Frockbaer2007%2Fugso-ha-mqtt-addons)
 
+**Beim Wechsel von der lokalen App zur Sammelrepo-App werden Einstellungen nicht automatisch übernommen.**
 Eine vorhandene lokale Installation und die Sammelrepo-Installation sind getrennte
 Apps. Vorher sichern und Einstellungen bewusst übertragen; den funktionierenden
 Stand erst nach Prüfung der neuen Installation entfernen. Die separate
 Löschintegration ist für Analyse nicht nötig und wird nicht automatisch aktiviert.
+
+Zuerst die alte App sichern, in der neuen App dieselbe Recorder-Quelle und Anmeldung
+einrichten und Regeln über Export/Import übertragen. Analyse-Caches, Prüfpunkte und
+App-Protokolle werden nicht automatisch kopiert. Eine vollständige App-Datenübernahme
+muss gesondert geprüft werden; dieses Release enthält dafür keinen Migrationsassistenten.
+Die alte App samt Sicherung bis zum erfolgreichen Vergleich behalten. Normale Updates
+derselben installierten App erhalten ihre Einstellungen und Daten. Die Recorder-Historie
+bleibt in der vorhandenen MariaDB-/SQLite-Datenbank.
+[Dokumentation](https://opensource.ugso-software.de/projects/mariadb-hygiene-manager/).
 
 ## Oberfläche und Anzeigen
 

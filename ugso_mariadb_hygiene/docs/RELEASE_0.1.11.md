@@ -1,11 +1,10 @@
-# 0.1.11 / 0.1.12 – Release preparation / Veröffentlichungsvorbereitung
+# 0.1.11–0.1.13 – Release verification / Veröffentlichungsprüfung
 
-Stand: 01.12.2026. **Nicht veröffentlicht; keine Nachricht an Upstream gesendet.**
+Stand: 01.12.2026. **Veröffentlichung und Nachricht mit 0.1.13 ausdrücklich freigegeben.**
 Veröffentlichungsziel laut Nutzer: **UGSo-Sammelrepo `ugso-ha-mqtt-addons`**.
 Das separate Fork-Repo bleibt Quell-/Entwicklungsrepo.
-Nutzerauftrag: Veröffentlichung und Nachricht zurückhalten. Die lesende SQLite-
-Prüfung auf .193 ist inzwischen abgeschlossen; Veröffentlichung weiterhin nur
-nach erneuter Freigabe. Keine Löschfreigabe daraus ableiten.
+Der frühere Halteauftrag wurde nach SQLite-Lesetest und Übersetzungskorrektur
+ausdrücklich aufgehoben. Keine Lösch- oder weitere HA-Installationsfreigabe daraus ableiten.
 
 ## Datenbankumfang
 
@@ -65,11 +64,12 @@ Pausen und Abfragelimits sind keine nachgewiesene SQLite-Lastbegrenzung.
   und 15 UI-Tests inklusive echter lokaler MariaDB und künstlicher SQLite-HTTP-
   Vorschau bestanden. Benutzer hat auf .193 anschließend 0.1.12 installiert.
 - 0.1.12 live: SQLite-Hinweis und Hauptanalyse-Startdialog DE/EN/FR korrekt;
-  Dialoge abgebrochen, keine neue Analyse oder Freigabeänderung. Kleiner englischer
-  Übersetzungsfehler „Attributess“ offen, Attributdialog nur lokal geprüft.
+  Dialoge abgebrochen, keine neue Analyse oder Freigabeänderung. Englischer
+  Übersetzungsfehler „Attributess“ anschließend in lokalem 0.1.13 korrigiert;
+  alle 112 Python- und 16 UI-Tests bestanden. Attributdialog nur lokal geprüft.
   Die Datenbank-Analyse-Messwerte beziehen sich weiter auf 0.1.11.
 - README DE/EN/FR und Nachrichtentwurf sind auf den tatsächlichen SQLite-Lesetest
-  aktualisiert. Erneute Freigabe zur Veröffentlichung weiterhin erforderlich.
+  aktualisiert. Freigabe zur Veröffentlichung 0.1.13 liegt vor.
 - Danach Code/Tag/ZIP und Sammelrepo veröffentlichen, CI beobachten. Die neuen
   GitHub-Prüfungen sind vor dem Push noch nicht ausgeführt.
 - SQLite-HA-Löschprüfung und vollständige menschliche Sprachprüfung weiterhin

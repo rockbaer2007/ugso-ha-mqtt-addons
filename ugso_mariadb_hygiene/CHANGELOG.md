@@ -1,5 +1,12 @@
 # Changelog
 
+## UGSo 0.1.13 – Übersetzungskorrektur und Veröffentlichung im Sammelrepo
+
+- Bereits übersetzte Fragmente vor erneuter Ersetzung schützen: „Attributess“ im englischen Dialog korrigiert, Original für Sprachwechsel erhalten. Gerenderte Dialoge und beide Backends geprüft.
+- Alle 112 Python-Tests mit echter isolierter MariaDB und alle 16 UI-Tests inklusive kompletter künstlicher SQLite-HTTP-Vorschau bestanden. 0.1.13 lokal geprüft; HA-Analyseprüfung mit 0.1.11, neue HA-Hinweise mit 0.1.12.
+- Grundlegende Konzeption und Originalentwicklung ausdrücklich Andreas Felsch / Raketenschnecke zugeordnet. UGSo hat RS DB Hygiene Manager erweitert und angepasst; ursprüngliche MIT-Attribution erhalten.
+- Sammelrepo, ZIP und Doku DE/EN/FR. Wechsel von lokaler App zur Repo-App übernimmt Einstellungen/Regeln/App-Daten nicht automatisch; normale Updates derselben App erhalten sie.
+
 ## UGSo 0.1.12 – Passende Hinweise für SQLite und MariaDB
 
 - Hinweisstreifen verwendet den Datenbanktyp aus dem vorhandenen Status; bis dahin neutral. Kein zusätzlicher Abruf, keine Zugangsdaten ausgegeben.

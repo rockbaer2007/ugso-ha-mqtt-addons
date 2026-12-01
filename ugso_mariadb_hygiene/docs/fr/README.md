@@ -1,6 +1,8 @@
 # UGSo MariaDB Hygiene Manager
 
-**Publication préparée : test SQLite réel en lecture seule réussi ; publication et message au projet original toujours en attente d’approbation.**
+**La conception fondamentale et le développement original reviennent à Andreas Felsch
+(Raketenschnecke), auteur de [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager).
+UGSo a étendu et adapté son travail. Il s’agit d’un fork, pas d’une création indépendante.**
 
 Prise en charge MariaDB et interface UGSo en DE/EN/FR pour le Recorder de HA.
 Fork de [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
@@ -10,7 +12,15 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 
 [English](../../README.md) · [Deutsch](../../README.de.md)
 
-## Version 0.1.12
+## Version 0.1.13
+
+Corrige la traduction répétée de fragments déjà traduits (« Attributess »).
+Les traductions sont protégées et le texte original reste disponible pour changer
+de langue. Les 112 tests Python et 16 tests d’interface ont réussi, y compris
+l’interface SQLite artificielle complète et les dialogues des deux moteurs.
+Correction vérifiée localement ; dernière vérification des textes sur HA : 0.1.12.
+
+### Avis adaptés au moteur depuis 0.1.12
 
 Avis et confirmations d’analyse/attributs adaptés au type de base en DE/EN/FR.
 SQLite ne promet plus les limites de requêtes ni les pages MariaDB avec reprise ;
@@ -18,7 +28,6 @@ avant le premier statut, l’avis reste neutre. Les 112 tests Python et 15 tests
 d’interface ont réussi localement. 0.1.12 est aussi installé sur .193 : avis SQLite
 et confirmation de l’analyse principale vérifiés en DE/EN/FR, sans nouvelle analyse ;
 autorisations désactivées. Les mesures d’analyse ci-dessous proviennent de 0.1.11.
-Publication toujours suspendue.
 
 - MariaDB est le choix par défaut. Le chemin d’analyse SQLite hérité reste disponible.
   Connexion SQLite, analyse principale, tables, graphiques et commandes DE/EN/FR
@@ -61,10 +70,20 @@ Ajouter le [dépôt UGSo HA Apps](https://github.com/rockbaer2007/ugso-ha-mqtt-a
 au magasin d’applications Home Assistant puis installer cette application.
 [Ajouter le dépôt](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Frockbaer2007%2Fugso-ha-mqtt-addons)
 
+**Passer d’une application locale à celle du dépôt ne transfère pas automatiquement les paramètres.**
 Une installation locale et une installation depuis ce dépôt sont des applications
 distinctes. Sauvegarder et transférer les paramètres explicitement ; conserver
 l’installation fonctionnelle jusqu’à la vérification de la nouvelle. L’intégration
 de suppression n’est pas nécessaire pour analyser et n’est pas activée automatiquement.
+
+Sauvegarder l’ancienne application, configurer la même source Recorder et les
+identifiants dans la nouvelle, puis transférer les règles par export/import.
+Caches, points de reprise et journaux ne sont pas copiés automatiquement. Un transfert
+complet des données doit être vérifié séparément ; cette version ne fournit pas
+d’assistant de migration. Conserver l’ancienne application et sa sauvegarde jusqu’au
+contrôle de la nouvelle. Une mise à jour ordinaire de la même application conserve
+ses paramètres et données. L’historique Recorder reste dans la base MariaDB/SQLite.
+[Documentation](https://opensource.ugso-software.de/fr/projects/mariadb-hygiene-manager/).
 
 ## Affichage
 

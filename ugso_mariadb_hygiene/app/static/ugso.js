@@ -15,11 +15,20 @@
     if (cache.has(key)) return padded(cache.get(key));
     let result = dictionary[key];
     if (!result) {
-      result = key;
-      // Template fragments keep numeric values, technical IDs and names intact.
+      // Only match source text. Inserted translations must never be translated again.
+      let parts = [{ text: key, translated: false }];
       for (const [source, target] of fragments) {
-        if (result.includes(source)) result = result.split(source).join(target);
+        parts = parts.flatMap(part => {
+          if (part.translated || !part.text.includes(source)) return [part];
+          const pieces = part.text.split(source), output = [];
+          pieces.forEach((text, index) => {
+            if (index) output.push({ text: target, translated: true });
+            if (text) output.push({ text, translated: false });
+          });
+          return output;
+        });
       }
+      result = parts.map(part => part.text).join('');
     }
     if (cache.size > 10000) cache.clear();
     cache.set(key, result);
