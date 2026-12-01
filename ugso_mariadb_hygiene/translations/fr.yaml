@@ -1,0 +1,117 @@
+configuration:
+  analyse_automatisch:
+    name: Autoriser l’analyse automatique
+    description: Désactivée par défaut. Autorise les analyses au démarrage et la nuit ; peut charger le Recorder.
+  attribut_analyse_freigegeben:
+    name: Autoriser l’analyse lourde des attributs
+    description: Désactivée par défaut. Lit de nombreuses lignes du Recorder. Activer uniquement après vérification de la charge.
+  db_typ:
+    name: Type de base de données
+    description: MariaDB pour le serveur enregistreur ou SQLite pour un fichier local.
+      Les caches d'applications internes restent SQLite.
+  db_host:
+    name: hôte MariaDB
+    description: pour l'application officielle MariaDB, généralement core-mariadb.
+  db_port:
+    name: Port MariaDB
+    description: 3306 par défaut.
+  db_name:
+    name: Base de données de l'enregistreur
+    description: doit être la même base de données que celle utilisée par Home Assistant
+      comme enregistreur.
+  db_benutzer:
+    name: Utilisateur MariaDB en lecture seule
+    description: Utilisateur distinct disposant du droit SELECT sur la base Recorder.
+      Aucun droit d’écriture requis.
+  db_passwort:
+    name: Mot de passe de l’utilisateur en lecture seule
+    description: utilisé uniquement pour la connexion au serveur et non pour la sortie
+      vers l'interface Web.
+  db_tls_ca:
+    name: certificat TLS CA (facultatif)
+    description: chemin d'accès au fichier CA pour TLS avec vérification du certificat
+      et du nom d'hôte. Vide pour une connexion interne sans TLS.
+  db_pfad:
+    name: Chemin de la base de données de l'enregistreur
+    description: s'ouvre en lecture seule.
+  analyse_uhrzeit:
+    name: Heure de l'analyse nocturne
+    description: Format HH:MM. L'analyse ne fait que lire ; la course de nuit ne supprime
+      rien.
+  purge_keep_days:
+    name: purge_keep_days (par défaut)
+    description: '0 = Valeur de configuration.yaml (recommandé). Le fichier configuration.yaml
+      est prioritaire : une valeur personnalisée ne fonctionne que si elle est plus
+      petite et uniquement dans l''application, pas dans Home Assistant.'
+  loeschen_freigegeben:
+    name: Suppression activée (interrupteur principal)
+    description: Un cycle de suppression ne peut démarrer qu'après activation - dans
+      l'onglet "Supprimer" par simple pression sur un bouton ou depuis HA si "Automatique
+      activé" est également activé.
+  loeschen_max_zeilen:
+    name: nombre maximal de lignes supprimées par exécution
+    description: limite supérieure pour les lignes d'état par exécution de suppression ;
+      le reste suivra lors de la prochaine manche.
+  loeschen_max_zeilen_b:
+    name: Nombre maximal de lignes supprimées par exécution (statistiques et événements)
+    description: limite supérieure propre pour les statistiques sur 5 minutes, à long
+      terme et les événements (niveau B, via l'intégration RS DB Hygiene). Il s’applique
+      en complément du plafond étatique ; L'étape B s'exécute en premier.
+  loeschen_max_zeilen_attr:
+    name: nombre maximum d'états séparés par exécution (attributs)
+    description: Limite supérieure propre pour les règles d'attributs (attributs plus
+      courts que les états). Les États dont la référence à une ligne d'attribut est
+      supprimée sont comptés ; Seuls les états dont la ligne d'attribut devient alors
+      libre sont séparés. Les attributs fonctionnent selon les états.
+  protokoll_tage:
+    name: Conservation du journal de suppression (jours)
+    description: les exécutions plus anciennes seront supprimées ; 0 = illimité. Le
+      total mensuel de chaque entité est toujours retenu.
+  zuwachs_monate:
+    name: Stockage des données incrémentales (mois)
+    description: Il s'agit du nombre de mois pendant lesquels les valeurs quotidiennes
+      des courbes de croissance (nouvelles lignes par jour) sont enregistrées ; les
+      plus anciens sont retirés après chaque analyse. Les valeurs autorisées sont
+      de 1 à 240, par défaut 24. Les valeurs des jours supprimés ne peuvent pas être
+      restaurées.
+  bericht_abdeckung_gelb_pct:
+    name: 'Statusbericht: Schwelle Abdeckung (Prozent)'
+    description: le rapport d'état fait passer le feu jaune si moins de cette proportion
+      d'entités actives (en pourcentage) ont leur propre règle. Les valeurs autorisées
+      sont de 0 à 100, par défaut 80.
+  bericht_schreibrate_faktor:
+    name: 'Statusbericht: Schwelle Schreibratensprung (Faktor)'
+    description: Une entité est considérée comme un saut de taux d'écriture dans le
+      rapport d'état si elle écrit au moins autant de fois plus fréquemment que dans
+      la période précédente. Les valeurs autorisées sont de 1 à 100, par défaut 3.
+  bericht_zuwachs_prognose_pct:
+    name: 'Statusbericht: Schwelle Zuwachs gegen Prognose (Prozent)'
+    description: le rapport d'état fait passer le feu jaune si la croissance réelle
+      est supérieure à ce pourcentage de la croissance prévue. 100 à 1 000 sont autorisés,
+      la valeur par défaut est 120.
+  bericht_top_n_ohne_regel:
+    name: 'Statusbericht: Rangliste der stärksten Schreiber (Anzahl)'
+    description: Si une nouvelle entité sans sa propre règle appartient à ce nombre
+      d'écrivains les plus forts, le rapport d'état fait passer le feu de signalisation
+      en jaune. Les valeurs autorisées sont de 1 à 100, par défaut 10.
+  bericht_tote_muster_rot:
+    name: 'Statusbericht: Schwelle tote Muster (Anzahl)'
+    description: à partir de ce nombre de modèles de règles morts, le rapport d'état
+      fait passer le feu rouge. Les valeurs autorisées sont de 1 à 10 000, par défaut
+      1.
+  bericht_regelcheck_rot:
+    name: 'Statusbericht: Schwelle Regelcheck rot (Anzahl)'
+    description: A partir de ce nombre de constats de contrôles réguliers au niveau
+      rouge, le rapport d'état fait passer le feu rouge. Les valeurs autorisées sont
+      de 1 à 10 000, par défaut 1.
+  prognose_jahre:
+    name: Prognosezeitraum für Sensor und Statusbericht (Jahre)
+    description: Über so viele Jahre rechnen der Sensor „Prognose“ der Integration
+      und der Statusbericht die Prognose der Datenbankgröße (im Bericht auch die Ersparnis
+      der Empfehlungen). Erlaubt sind 0,5 bis 20, Vorgabe 1. Die Kacheln der App rechnen
+      weiter mit dem Feld „Prognosezeitraum“ oben in der App (im Browser gemerkt).
+  automatik_freigegeben:
+    name: Automatique activé
+    description: permet la suppression des courses depuis Home Assistant (bouton,
+      service ugso_mariadb_hygiene.loeschlauf_starten, automatisation) via l'intégration
+      RS DB Hygiene. De plus, « Suppression activée » doit être activé.

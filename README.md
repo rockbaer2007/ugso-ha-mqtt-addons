@@ -6,6 +6,8 @@ Dieses Repository kann in Home Assistant einmal als Add-on-Repository eingetrage
 
 ## Enthaltene Add-ons
 
+- **Lokal vorbereitet, noch nicht veröffentlicht:** [UGSo MariaDB Hygiene Manager](ugso_mariadb_hygiene/README.md), Fork von [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager). MariaDB-Analyse mit fortsetzbaren Attributseiten, Lastpausen und DE/EN/FR; Cockpit, Diagramme und Tabellen erhalten. SQLite-Lesepfad lokal geprüft, HA-Live-Prüfung noch offen. Veröffentlichung und Nachricht an das Originalprojekt warten auf erneute Nutzerfreigabe.
+
 - [Festtags-Card-Editor](festtags_card_editor/README.md): Weihnachtssteuerung mit Region-/Länderauswahl, fünf Zeitplänen, Festtagssensoren und einer Anzeige-Card. Eigene Bilder je Land und Festtag zuordnen; keine Bilder im Paket. [English](festtags_card_editor/docs/README.en.md).
 - [HA Logic Studio Pro](ha_logic_studio_pro/README.md) verbindet Funktionsplan, Rules, Blocks A, Blocks JS, JavaScript, TypeScript und HA-YAML mit einer serverseitigen Runtime für Home Assistant.
 

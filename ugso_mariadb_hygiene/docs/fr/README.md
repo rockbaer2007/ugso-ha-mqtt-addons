@@ -1,0 +1,93 @@
+# UGSo MariaDB Hygiene Manager
+
+**Publication préparée : publication et message au projet original en attente du test SQLite réel.**
+
+Prise en charge MariaDB et interface UGSo en DE/EN/FR pour le Recorder de HA.
+Fork de [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
+d’Andreas Felsch (Raketenschnecke). Son excellent travail fournit le cockpit,
+les graphiques, les règles et les vues détaillées conservés dans ce fork.
+La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
+
+[English](../../README.md) · [Deutsch](../../README.de.md)
+
+## Version 0.1.11
+
+- MariaDB est le choix par défaut. Le chemin d’analyse SQLite hérité reste disponible.
+  SQLite bénéficie de tests locaux ; le fonctionnement complet, en particulier la
+  suppression sur une véritable installation HA, n’est pas encore qualifié.
+  MariaDB constitue la cible vérifiée en conditions réelles.
+- Cockpit, indicateurs, graphiques, tables, règles, prévisualisations et prévisions
+  conservés ; interface UGSo compacte avec Auto / Clair / Sombre et DE/EN/FR.
+- Analyse en lecture seule, autorisation distincte des attributs, comptage sans
+  suppression, masquage des secrets et intégration de suppression séparée.
+- Une connexion réussie est distinguée d’un schéma Recorder absent ou incomplet.
+  Le contrôle ne crée aucune table et ne reconfigure pas Recorder.
+- 0.1.11 fonctionne sur les deux installations vérifiées avec MariaDB et schéma 53.
+  Paramètres conservés, connexion et DE/EN/FR vérifiés ; intégration désactivée à la
+  fin de ces tests. [Rapport actuel](../RELEASE_0.1.11.md).
+- Les 13 tables historiques du Raspberry ont été vérifiées avant/après la migration
+  administrative distincte. L’ancien fichier SQLite reste une copie antérieure.
+  Ce n’est **pas une migration automatique proposée par l’application**.
+  [Rapport de migration](../RECORDER_MIGRATION_177.md).
+
+## Maîtrise de la charge
+
+Analyses au démarrage/la nuit et analyse lourde des attributs désactivées par défaut.
+Requêtes d’analyse MariaDB limitées à cinq secondes, pauses adaptatives de 0,5–30
+secondes et budget coopératif de trois minutes avec annulation. Lecture par pages
+de 500 états et 100 entités ; reprise manuelle avec points de contrôle, y compris
+l’agrégation et la sortie locales. Publication du cache complet uniquement à la fin.
+Fermeture de connexion PyMySQL corrigée.
+
+Ces mécanismes ne constituent **pas un quota CPU**. Des pointes restent possibles.
+Lors d’une analyse supervisée volumineuse, les pics échantillonnés étaient de
+8,92 % pour l’application et 5,71 % pour MariaDB : mesures par application,
+pas la charge totale ni une garantie pour un autre matériel. L’analyse principale
+en lecture seule du Pi a duré 29,8 secondes.
+[Mesures détaillées](../OUTPUT_TESTS.md).
+
+## Installation
+
+Ajouter le [dépôt UGSo HA Apps](https://github.com/rockbaer2007/ugso-ha-mqtt-addons)
+au magasin d’applications Home Assistant puis installer cette application.
+[Ajouter le dépôt](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Frockbaer2007%2Fugso-ha-mqtt-addons)
+
+Une installation locale et une installation depuis ce dépôt sont des applications
+distinctes. Sauvegarder et transférer les paramètres explicitement ; conserver
+l’installation fonctionnelle jusqu’à la vérification de la nouvelle. L’intégration
+de suppression n’est pas nécessaire pour analyser et n’est pas activée automatiquement.
+
+## Affichage
+
+Le cockpit, les indicateurs, les relations entre tables, les diagrammes circulaires,
+les entités, les événements, les recommandations, les règles, les aperçus des
+suppressions, les journaux et les prévisions sont conservés. L’en-tête UGSo ajoute
+des accents turquoise, une interface en pleine largeur et les boutons Auto /
+Clair / Sombre et DE / EN / FR. Les préférences sont enregistrées.
+
+Les fichiers de langue sont fournis localement. EN/FR ont été traduits avec une
+assistance automatique ; les commandes principales et les paramètres techniques
+ont été vérifiés. Une relecture humaine exhaustive des textes d’aide reste à faire.
+Aucun service de traduction n’est contacté pendant le fonctionnement de l’application.
+
+## MariaDB et nettoyage
+
+Configurer le type, l’hôte, le port, le nom de la base et un utilisateur distinct
+disposant uniquement du droit SELECT. L’application MariaDB officielle utilise
+généralement `core-mariadb:3306`. Une autorité de certification facultative active
+TLS avec vérification du certificat et du nom d’hôte. Conserver l’URL Recorder existante.
+
+Les analyses sont en lecture seule. Le mot de passe n’est pas transmis à l’interface
+web ni inclus dans les erreurs de base de données. Les tailles des tables/index sont
+des estimations. Aucun OPTIMIZE TABLE automatique ni VACUUM MariaDB n’est exécuté.
+
+L’application et l’intégration utilisent le domaine distinct `ugso_mariadb_hygiene`.
+Les données et réglages RS existants ne sont pas remplacés ni importés. Les suppressions
+passent par la file du Recorder HA et vérifient le nom de la base et l’identifiant
+du serveur. Une nouvelle analyse est nécessaire après un changement de connexion.
+Les protections, limites, aperçus et contrôles de schéma sont conservés ; le schéma
+Recorder initialement autorisé reste le 53.
+
+Ne désactiver la purge HA qu’après validation de la sauvegarde et du remplacement.
+Les règles ne restaurent pas les données déjà supprimées. Voir les instructions de
+[test local](../LOCAL_TESTS.md) et le [README anglais](../../README.md).

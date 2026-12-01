@@ -1,0 +1,174 @@
+# Beispiel-Automation „RS DB Hygiene – Nachtlauf, Statusbericht und Alarm“ (Punkt 376) – zum Einfügen unter
+# Einstellungen → Automationen (YAML-Modus) oder in automations.yaml. Eine Automation für das Gerät „RS DB Hygiene“ mit drei Zweigen
+# (Auswahl über trigger_id):
+#   nachtlauf  03:00           Löschlauf, Purge, Repack, Analyse (bisherige Nachtlauf-Automation, vollständig enthalten)
+#   bericht    sonntags 07:00  Statusbericht zum Regelwerk (Aktion rs_db_hygiene.bericht_erstellen) und Versand per Mail
+#                              (nach Nachtlauf und Repack; wegen mode: queued erst, wenn der Nachtlauf-Zweig fertig ist)
+#   alarm      tote Regelmuster > 0 seit 24 h oder Ampel „rot“ seit 1 h → kurze Benachrichtigung
+#
+# Voraussetzungen
+#   - App und Integration RS DB Hygiene ≥ 0.6.2 (Integration nach dem Update: Home Assistant neu starten); fertige Mail ab App 0.6.3b3.
+#   - Für den Nachtlauf-Zweig: App-Optionen „Löschen freigegeben“ und „Automatik freigegeben“.
+#   - Mailversand: SMTP-Integration in HA einrichten (Einstellungen → Geräte & Dienste → Integration hinzufügen → SMTP). Je Empfänger
+#     entsteht eine notify-Entität; ihren Namen unten bei `notify.empfaenger` einsetzen (Platzhalter!).
+#     Quelle: https://www.home-assistant.io/integrations/smtp/
+#   - Aktion smtp.send_message (Felder title, message, html, attachments, priority; seit HA 2026.8):
+#     https://www.home-assistant.io/actions/smtp.send_message/
+#
+# Datenschutz: Die App selbst sendet nichts ins Netz; sie liefert den Bericht nur an die Integration (lokal). Die Mail verschickt HA über
+# Ihren SMTP-Server. Der Inhalt der Mail erreicht damit Ihren Mail-Anbieter. Deshalb steht `details: zahlen` (keine Entity-IDs, keine
+# Regelmuster, nur Zahlen und Regelnamen). Mit `details: ids` enthält die Antwort Entity-IDs und Muster – nur wählen, wenn Sie dem
+# Mail-Anbieter vertrauen.
+#
+# Antwort der Aktion: `response_variable: b` (https://www.home-assistant.io/docs/automation/action/). Ab App 0.6.3b3 setzt die App die
+# komplette Mail selbst zusammen (Feld `mail` mit `betreff`, `text`, `html`); die Automation versendet sie nur noch. Änderungen an
+# Inhalt und Aussehen kommen mit App-Updates, hier ist nichts mehr anzupassen. Der Bericht vergleicht mit dem Tagesstand, den die App
+# nach jeder Analyse selbst ablegt (14 Tage Verlauf, Basis = Stand von vor `zeitraum_tage` Tagen, bei sonntags 07:00 also der Stand
+# des Vorsonntags nach dessen Repack). `stichtag_setzen` ist nicht mehr nötig und hat keine Wirkung.
+# Der Bericht liegt nur in der Variable `b` dieses Laufs – nie in einem Sensor-Attribut (das landete sonst in der Recorder-Datenbank).
+#
+# Der Nachtlauf kann bis zu gut 3 Stunden dauern; `mode: queued` verhindert, dass Bericht oder Alarm in dieser Zeit verworfen werden.
+alias: RS DB Hygiene – Nachtlauf, Statusbericht und Alarm
+description: Nachtlauf (täglich 03:00), Statusmail zum Regelwerk (sonntags 07:00, nach dem Repack) und Alarm bei toten Regelmustern oder roter Ampel
+mode: queued
+max: 5
+triggers:
+  - trigger: time
+    at: "03:00:00"
+    id: nachtlauf
+  - trigger: time
+    at: "07:00:00"
+    id: bericht
+  - trigger: numeric_state
+    entity_id: sensor.rs_db_hygiene_tote_muster
+    above: 0
+    for: "24:00:00"
+    id: alarm
+  - trigger: state
+    entity_id: sensor.rs_db_hygiene_ampel
+    to: "rot"
+    for: "01:00:00"
+    id: alarm
+conditions: []
+actions:
+  - choose:
+      # ------------------------------------------------------------------ Zweig 1: Nachtlauf
+      - conditions:
+          - condition: trigger
+            id: nachtlauf
+        sequence:
+          # Ablauf: Analyse der App zur eingestellten Uhrzeit (Option analyse_uhrzeit, Vorgabe 00:05) → 03:00 Löschlauf → warten bis fertig → 10 min Pause →
+          #         recorder.purge (ersetzt auto_purge) → sonntags zusätzlich Repack (ersetzt auto_repack) → Analyse und Attribut-Analyse.
+          # Erst wenn dieser Zweig zuverlässig läuft: in configuration.yaml unter recorder: auto_purge: false und auto_repack: false
+          # setzen (mit Backup und ha core check), danach HA neu starten.
+          - if:
+              - condition: state
+                entity_id: sensor.rs_db_hygiene_status
+                state: bereit
+              - condition: numeric_state
+                entity_id: sensor.rs_db_hygiene_geplante_zeilen
+                above: 0
+            then:
+              - action: rs_db_hygiene.loeschlauf_starten
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: rs_db_hygiene_lauf_beendet
+                timeout: "03:00:00"
+                continue_on_timeout: true
+              - action: persistent_notification.create
+                data:
+                  title: RS DB Hygiene – Nachtlauf
+                  message: >-
+                    {% if wait.trigger %}Löschlauf {{ wait.trigger.event.data.status }}:
+                    {{ wait.trigger.event.data.geloescht }} Zeilen, {{ wait.trigger.event.data.attributzeilen or 0 }} Attributzeilen,
+                    {{ wait.trigger.event.data.dauer_s }} s.{% else %}Löschlauf nach 3 h nicht beendet.{% endif %}
+            else:
+              - action: persistent_notification.create
+                data:
+                  title: RS DB Hygiene – Nachtlauf
+                  message: >-
+                    Kein Löschlauf: Status {{ states('sensor.rs_db_hygiene_status') }}
+                    {{ state_attr('sensor.rs_db_hygiene_status', 'sperren') | join(' ') if state_attr('sensor.rs_db_hygiene_status', 'sperren') }}
+          - delay: "00:10:00"
+          # ersetzt auto_purge: alles älter als purge_keep_days (7300 = 20 Jahre; muss dem Wert in der configuration.yaml entsprechen)
+          - action: recorder.purge
+            data:
+              keep_days: 7300
+              repack: false
+          # ersetzt auto_repack: einmal pro Woche verdichten (VACUUM sperrt den Recorder einige Minuten)
+          - if:
+              - condition: time
+                weekday: sun
+            then:
+              - delay: "00:15:00"
+              - action: recorder.purge
+                data:
+                  keep_days: 7300
+                  repack: true
+          # Dateigröße, Bestand und Prognose der App nach Purge/Repack neu erfassen
+          - wait_template: "{{ is_state('sensor.rs_db_hygiene_status', 'bereit') }}"
+            timeout: "00:05:00"
+            continue_on_timeout: true
+          - action: rs_db_hygiene.analyse_starten
+          - delay: "00:01:00"      # Status muss auf „analyse“ gesprungen sein, bevor auf „bereit“ gewartet wird
+          - wait_template: "{{ is_state('sensor.rs_db_hygiene_status', 'bereit') }}"
+            timeout: "00:05:00"
+            continue_on_timeout: true
+          - action: rs_db_hygiene.attribut_analyse_starten
+
+      # ------------------------------------------------------------------ Zweig 2: wöchentlicher Statusbericht (sonntags 07:00)
+      - conditions:
+          - condition: trigger
+            id: bericht
+          - condition: time
+            weekday:
+              - sun
+        sequence:
+          # Nach dem Nachtlauf rechnet die App den Bericht im Hintergrund vor; die Aktion wartet höchstens 120 s. Deshalb erst warten,
+          # bis die App wieder bereit ist (Analysen fertig), und bei einem Fehler trotzdem weitermachen (Hinweis statt Bericht).
+          - wait_template: "{{ states('sensor.rs_db_hygiene_status') in ['bereit', 'nichts_zu_tun', 'gesperrt', 'fehler'] }}"
+            timeout: "01:00:00"
+            continue_on_timeout: true
+          - action: rs_db_hygiene.bericht_erstellen
+            continue_on_error: true
+            data:
+              zeitraum_tage: 7
+              top_n: 5
+              details: zahlen
+            response_variable: b
+          # Aktion fehlgeschlagen (App nicht erreichbar, Zeitüberschreitung): kurzer Hinweis statt Bericht, dann Ende dieses Laufs
+          - if:
+              - condition: template
+                value_template: "{{ b is not defined or b is none }}"
+            then:
+              - action: notify.send_message
+                target:
+                  entity_id: notify.empfaenger
+                data:
+                  title: "RS DB Hygiene – Statusbericht nicht erstellt"
+                  message: "Der Statusbericht konnte nicht erstellt werden. Bitte das Log der App und der Integration prüfen."
+              - stop: "Kein Statusbericht"
+          # Die App liefert die fertige Mail (ab 0.6.3b3); ältere App ohne Feld `mail`: Hinweis statt leerer Mail
+          - action: smtp.send_message
+            target:
+              entity_id: notify.empfaenger        # Platzhalter: notify-Entität der SMTP-Integration
+            data:
+              title: "{{ b.mail.betreff if b.mail is defined else 'RS DB Hygiene – Statusbericht (App zu alt)' }}"
+              message: "{{ b.mail.text if b.mail is defined else 'Die App liefert noch keine fertige Mail. Bitte die App auf 0.6.3b3 oder neuer aktualisieren.' }}"
+              html: "{{ b.mail.html if b.mail is defined else '' }}"
+
+      # ------------------------------------------------------------------ Zweig 3: Alarm (tote Regelmuster oder rote Ampel)
+      - conditions:
+          - condition: trigger
+            id: alarm
+        sequence:
+          - action: notify.send_message
+            target:
+              entity_id: notify.empfaenger        # Platzhalter: notify-Entität, z. B. der Companion-App oder der SMTP-Integration
+            data:
+              title: RS DB Hygiene – Alarm
+              message: >-
+                Tote Regelmuster: {{ states('sensor.rs_db_hygiene_tote_muster') }},
+                Regelcheck rot: {{ states('sensor.rs_db_hygiene_regelcheck_rot') }},
+                Ampel: {{ states('sensor.rs_db_hygiene_ampel') }}.
+                Details im Reiter Regeln der App.

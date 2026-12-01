@@ -1,0 +1,90 @@
+name: UGSo MariaDB Hygiene Manager
+version: "0.1.11"
+slug: ugso_mariadb_hygiene
+description: >-
+  Vorhaltezeiten pro Entität (Kurzzeit samt Attributen, Langzeit) und je Event-Typ für die Recorder-Datenbank.
+  Löschlauf manuell oder aus HA (Automatik), jeweils nur mit Hauptschalter: Kurzzeit-States per recorder.purge_entities, mit der Integration RS DB Hygiene auch 5-Min-Statistik, Langzeit und Events.
+url: https://github.com/rockbaer2007/UGSo-mariadb-hygiene-manager
+# Punkt 381: 64-Bit-ARM (Raspberry Pi 4/5, Apple Silicon, Green/Yellow) und x86-64; 32 Bit unterstützt HA nicht mehr
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: manual
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:database-cog
+panel_title: DB Hygiene
+homeassistant_api: true
+# Punkt 62: Anmeldung bei HA per Discovery (Dienst ugso_mariadb_hygiene) und Abfrage der eigenen Infos beim Supervisor
+hassio_api: true
+discovery:
+  - ugso_mariadb_hygiene
+# Nur lesend eingebunden. SQLite liest die WAL-Datenbank dann ohne Schreibzugriff auf -shm.
+map:
+  - homeassistant_config:ro
+options:
+  db_typ: mariadb
+  db_host: core-mariadb
+  db_port: 3306
+  db_name: homeassistant
+  db_benutzer: ""
+  db_passwort: ""
+  db_tls_ca: ""
+  db_pfad: /homeassistant/home-assistant_v2.db
+  analyse_uhrzeit: "00:05"
+  analyse_automatisch: false
+  attribut_analyse_freigegeben: false
+  purge_keep_days: 0
+  loeschen_freigegeben: false
+  loeschen_max_zeilen: 5000000
+  loeschen_max_zeilen_b: 2000000
+  loeschen_max_zeilen_attr: 2000000
+  protokoll_tage: 365
+  zuwachs_monate: 24
+  automatik_freigegeben: false
+schema:
+  db_typ: list(mariadb|sqlite)
+  db_host: str
+  db_port: port
+  db_name: str
+  db_benutzer: str
+  db_passwort: password
+  db_tls_ca: str?
+  db_pfad: str
+  analyse_uhrzeit: match(^([01][0-9]|2[0-3]):[0-5][0-9]$)
+  analyse_automatisch: bool?
+  attribut_analyse_freigegeben: bool?
+  # 0 = aus configuration.yaml lesen; ab 0.4.8 (Punkt 103) wirkt ein eigener Wert nur, wenn er kleiner ist
+  purge_keep_days: int(0,7300)
+  # Hauptschalter: ohne ihn ruft die App keinen Löschdienst auf
+  loeschen_freigegeben: bool
+  # Obergrenze gelöschter States-Zeilen pro Lauf
+  loeschen_max_zeilen: int(10000,50000000)
+  # Punkt 82: eigene Obergrenze für 5-Min-Statistik, Langzeit und Events (Stufe B), unabhängig von den States.
+  # Punkt 87: optional (?), sonst lehnt der Supervisor das Speichern alter Konfigurationen ohne diese Option ab;
+  # ohne Wert nimmt die App 2.000.000. Grundsatz: neue Optionen immer mit ? einführen.
+  loeschen_max_zeilen_b: int(10000,50000000)?
+  # Punkt 295: eigene Obergrenze für abgetrennte States (Attribute kürzer als die States) – zählte bis 0.5.6b28 auf loeschen_max_zeilen_b
+  loeschen_max_zeilen_attr: int(10000,50000000)?
+  # Aufbewahrung des Löschprotokolls in Tagen, 0 = unbegrenzt (die Monatssumme je Entität bleibt immer)
+  protokoll_tage: int(0,3650)
+  # Punkt 287: Speicherung der Zuwachsdaten (Charts „Zeilen pro Tag“) in Monaten, 1 bis 240; optional (?) wie jede neue Option
+  zuwachs_monate: int(1,240)?
+  # Punkt 376: Statusbericht: Ampel gelb, wenn weniger Prozent der aktiven Entitäten eine eigene Regel haben (Vorgabe 80)
+  bericht_abdeckung_gelb_pct: int(0,100)?
+  # Punkt 376: Statusbericht: Schreibratensprung ab diesem Faktor gegenüber dem Zeitraum davor (Vorgabe 3)
+  bericht_schreibrate_faktor: float(1,100)?
+  # Punkt 376: Statusbericht: Ampel gelb, wenn der Zuwachs diesen Prozentsatz der Prognose übersteigt (Vorgabe 120)
+  bericht_zuwachs_prognose_pct: int(100,1000)?
+  # Punkt 376: Statusbericht: neue Entitäten ohne Regel unter den so vielen stärksten Schreibern färben gelb (Vorgabe 10)
+  bericht_top_n_ohne_regel: int(1,100)?
+  # Punkt 376: Statusbericht: Ampel rot ab so vielen toten Regelmustern (Vorgabe 1)
+  bericht_tote_muster_rot: int(1,10000)?
+  # Punkte 376/303: Prognosezeitraum in Jahren für Statusbericht und Prognose-Sensor der Integration (Vorgabe 1)
+  prognose_jahre: float(0.5,20)?
+  # Punkt 376: Statusbericht: Ampel rot ab so vielen Regelcheck-Befunden der Stufe rot (Vorgabe 1)
+  bericht_regelcheck_rot: int(1,10000)?
+  # Läufe aus HA heraus (Knopf, Dienst, Automation) zulassen – zusätzlich zum Hauptschalter
+  automatik_freigegeben: bool

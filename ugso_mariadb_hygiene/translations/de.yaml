@@ -1,0 +1,79 @@
+configuration:
+  analyse_automatisch:
+    name: Automatische Analyse erlauben
+    description: Standardmäßig aus. Erlaubt Start- und Nachtanalysen; kann den Recorder belasten.
+  attribut_analyse_freigegeben:
+    name: Schwere Attributanalyse erlauben
+    description: Standardmäßig aus. Liest viele Recorder-Zeilen. Nur nach Prüfung der Systemlast einschalten.
+  db_typ:
+    name: Datenbanktyp
+    description: MariaDB für den Recorder-Server oder SQLite für eine lokale Datei. Interne App-Caches bleiben SQLite.
+  db_host:
+    name: MariaDB-Host
+    description: Bei der offiziellen MariaDB-App normalerweise core-mariadb.
+  db_port:
+    name: MariaDB-Port
+    description: Standard ist 3306.
+  db_name:
+    name: Recorder-Datenbank
+    description: Muss dieselbe Datenbank sein, die Home Assistant als Recorder verwendet.
+  db_benutzer:
+    name: MariaDB-Lesebenutzer
+    description: Eigener Benutzer mit SELECT-Rechten auf die Recorder-Datenbank. Keine Schreibrechte erforderlich.
+  db_passwort:
+    name: Passwort des Lesebenutzers
+    description: Wird nur für die Serververbindung verwendet und nicht an die Weboberfläche ausgegeben.
+  db_tls_ca:
+    name: TLS-CA-Zertifikat (optional)
+    description: Pfad zur CA-Datei für TLS mit Zertifikats- und Hostnamenprüfung. Leer für eine interne Verbindung ohne TLS.
+  db_pfad:
+    name: Pfad der Recorder-Datenbank
+    description: Wird nur lesend geöffnet.
+  analyse_uhrzeit:
+    name: Uhrzeit der nächtlichen Analyse
+    description: Format HH:MM. Die Analyse liest nur; der Nachtlauf löscht nichts.
+  purge_keep_days:
+    name: purge_keep_days (Vorgabe)
+    description: 0 = Wert aus der configuration.yaml (empfohlen). Die configuration.yaml hat Vorrang – ein eigener Wert wirkt nur, wenn er kleiner ist, und nur in der App, nicht in Home Assistant.
+  loeschen_freigegeben:
+    name: Löschen freigegeben (Hauptschalter)
+    description: Erst wenn eingeschaltet, kann ein Löschlauf starten – im Tab „Löschen“ auf Knopfdruck oder aus HA, wenn zusätzlich „Automatik freigegeben“ an ist.
+  loeschen_max_zeilen:
+    name: Höchstens gelöschte Zeilen pro Lauf
+    description: Obergrenze für States-Zeilen je Löschlauf; der Rest folgt im nächsten Lauf.
+  loeschen_max_zeilen_b:
+    name: Höchstens gelöschte Zeilen pro Lauf (Statistik und Events)
+    description: Eigene Obergrenze für 5-Min-Statistik, Langzeit und Events (Stufe B, über die Integration RS DB Hygiene). Sie gilt zusätzlich zur Obergrenze der States; Stufe B läuft zuerst.
+  loeschen_max_zeilen_attr:
+    name: Höchstens abgetrennte States pro Lauf (Attribute)
+    description: Eigene Obergrenze für Attribut-Regeln (Attribute kürzer als die States). Gezählt werden States, deren Verweis auf eine Attributzeile entfernt wird; abgetrennt werden nur States, deren Attributzeile danach frei wird. Die Attribute laufen nach den States.
+  protokoll_tage:
+    name: Aufbewahrung Löschprotokoll (Tage)
+    description: Ältere Läufe werden gelöscht; 0 = unbegrenzt. Die Monatssumme je Entität bleibt immer erhalten.
+  zuwachs_monate:
+    name: Speicherung Zuwachsdaten (Monate)
+    description: So viele Monate bleiben die Tageswerte der Zuwachs-Charts (neue Zeilen pro Tag) gespeichert; ältere werden nach jeder Analyse entfernt. Erlaubt sind 1 bis 240, Vorgabe 24. Die Werte für gelöschte Tage lassen sich nicht wiederherstellen.
+  bericht_abdeckung_gelb_pct:
+    name: "Statusbericht: Schwelle Abdeckung (Prozent)"
+    description: Der Statusbericht färbt die Ampel gelb, wenn weniger als dieser Anteil der aktiven Entitäten (in Prozent) eine eigene Regel hat. Erlaubt sind 0 bis 100, Vorgabe 80.
+  bericht_schreibrate_faktor:
+    name: "Statusbericht: Schwelle Schreibratensprung (Faktor)"
+    description: Eine Entität gilt im Statusbericht als Schreibratensprung, wenn sie mindestens so viel mal häufiger schreibt wie im Zeitraum davor. Erlaubt sind 1 bis 100, Vorgabe 3.
+  bericht_zuwachs_prognose_pct:
+    name: "Statusbericht: Schwelle Zuwachs gegen Prognose (Prozent)"
+    description: Der Statusbericht färbt die Ampel gelb, wenn der tatsächliche Zuwachs über diesem Prozentsatz des prognostizierten Zuwachses liegt. Erlaubt sind 100 bis 1000, Vorgabe 120.
+  bericht_top_n_ohne_regel:
+    name: "Statusbericht: Rangliste der stärksten Schreiber (Anzahl)"
+    description: Gehört eine neue Entität ohne eigene Regel zu dieser Anzahl der stärksten Schreiber, färbt der Statusbericht die Ampel gelb. Erlaubt sind 1 bis 100, Vorgabe 10.
+  bericht_tote_muster_rot:
+    name: "Statusbericht: Schwelle tote Muster (Anzahl)"
+    description: Ab dieser Anzahl toter Regelmuster färbt der Statusbericht die Ampel rot. Erlaubt sind 1 bis 10000, Vorgabe 1.
+  bericht_regelcheck_rot:
+    name: "Statusbericht: Schwelle Regelcheck rot (Anzahl)"
+    description: Ab dieser Anzahl Regelcheck-Befunde der Stufe rot färbt der Statusbericht die Ampel rot. Erlaubt sind 1 bis 10000, Vorgabe 1.
+  prognose_jahre:
+    name: "Prognosezeitraum für Sensor und Statusbericht (Jahre)"
+    description: "Über so viele Jahre rechnen der Sensor „Prognose“ der Integration und der Statusbericht die Prognose der Datenbankgröße (im Bericht auch die Ersparnis der Empfehlungen). Erlaubt sind 0,5 bis 20, Vorgabe 1. Die Kacheln der App rechnen weiter mit dem Feld „Prognosezeitraum“ oben in der App (im Browser gemerkt)."
+  automatik_freigegeben:
+    name: Automatik freigegeben
+    description: Erlaubt Löschläufe aus Home Assistant heraus (Knopf, Dienst ugso_mariadb_hygiene.loeschlauf_starten, Automation) über die Integration RS DB Hygiene. Zusätzlich muss „Löschen freigegeben“ an sein.

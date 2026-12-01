@@ -1,0 +1,110 @@
+configuration:
+  analyse_automatisch:
+    name: Allow automatic analysis
+    description: Off by default. Allows startup and nightly analysis; may put load on Recorder.
+  attribut_analyse_freigegeben:
+    name: Allow heavy attribute analysis
+    description: Off by default. Reads many Recorder rows. Enable only after checking system load.
+  db_typ:
+    name: Database type
+    description: MariaDB for the recorder server or SQLite for a local file. Internal
+      app caches remain SQLite.
+  db_host:
+    name: MariaDB host
+    description: For the official MariaDB app, usually core-mariadb.
+  db_port:
+    name: MariaDB port
+    description: Default is 3306.
+  db_name:
+    name: Recorder database
+    description: Must be the same database that Home Assistant uses as a recorder.
+  db_benutzer:
+    name: MariaDB read-only user
+    description: Separate user with SELECT privileges on the Recorder database. No
+      write privileges required.
+  db_passwort:
+    name: Read-only user password
+    description: Used only for server connection and not output to the web interface.
+  db_tls_ca:
+    name: TLS CA certificate (optional)
+    description: Path to CA file for TLS with certificate and hostname verification.
+      Blank for an internal connection without TLS.
+  db_pfad:
+    name: Recorder database path
+    description: Opens as read only.
+  analyse_uhrzeit:
+    name: Time of nightly analysis
+    description: Format HH:MM. The analysis only reads; the night run doesn't delete
+      anything.
+  purge_keep_days:
+    name: purge_keep_days (default)
+    description: 0 = Value from configuration.yaml (recommended). The configuration.yaml
+      takes precedence - a custom value only works if it is smaller and only in the
+      app, not in Home Assistant.
+  loeschen_freigegeben:
+    name: Deletion enabled (main switch)
+    description: A deletion run can only start when switched on - in the "Delete"
+      tab at the push of a button or from HA if "Automatic enabled" is also on.
+  loeschen_max_zeilen:
+    name: Maximum rows deleted per run
+    description: Upper limit for states lines per delete run; the rest will follow
+      in the next run.
+  loeschen_max_zeilen_b:
+    name: Maximum deleted rows per run (statistics and events)
+    description: Own upper limit for 5-min statistics, long-term and events (level
+      B, via the RS DB Hygiene integration). It applies in addition to the state cap;
+      Stage B runs first.
+  loeschen_max_zeilen_attr:
+    name: Maximum separated states per run (attributes)
+    description: Own upper limit for attribute rules (attributes shorter than the
+      states). States whose reference to an attribute line is removed are counted;
+      Only states whose attribute line then becomes free are separated. The attributes
+      run according to the states.
+  protokoll_tage:
+    name: Retention of deletion log (days)
+    description: Older runs will be deleted; 0 = unlimited. The monthly total for
+      each entity is always retained.
+  zuwachs_monate:
+    name: Storage of incremental data (months)
+    description: This is how many months the daily values of the growth charts (new
+      lines per day) are saved; older ones are removed after each analysis. Allowed
+      are 1 to 240, default 24. The values ​​for deleted days cannot be restored.
+  bericht_abdeckung_gelb_pct:
+    name: 'Statusbericht: Schwelle Abdeckung (Prozent)'
+    description: The status report turns the traffic light yellow if fewer than this
+      proportion of active entities (in percent) have their own rule. Allowed are
+      0 to 100, default 80.
+  bericht_schreibrate_faktor:
+    name: 'Statusbericht: Schwelle Schreibratensprung (Faktor)'
+    description: An entity is considered a write rate jump in the status report if
+      it writes at least as many times more frequently than in the previous period.
+      Allowed are 1 to 100, default 3.
+  bericht_zuwachs_prognose_pct:
+    name: 'Statusbericht: Schwelle Zuwachs gegen Prognose (Prozent)'
+    description: The status report turns the traffic light yellow if the actual growth
+      is above this percentage of the forecast growth. 100 to 1000 are allowed, default
+      is 120.
+  bericht_top_n_ohne_regel:
+    name: 'Statusbericht: Rangliste der stärksten Schreiber (Anzahl)'
+    description: If a new entity without its own rule belongs to this number of strongest
+      writers, the status report turns the traffic light yellow. Allowed are 1 to
+      100, default 10.
+  bericht_tote_muster_rot:
+    name: 'Statusbericht: Schwelle tote Muster (Anzahl)'
+    description: From this number of dead rule patterns, the status report turns the
+      traffic light red. Allowed are 1 to 10000, default 1.
+  bericht_regelcheck_rot:
+    name: 'Statusbericht: Schwelle Regelcheck rot (Anzahl)'
+    description: From this number of regular check findings at level red, the status
+      report turns the traffic light red. Allowed are 1 to 10000, default 1.
+  prognose_jahre:
+    name: Prognosezeitraum für Sensor und Statusbericht (Jahre)
+    description: Über so viele Jahre rechnen der Sensor „Prognose“ der Integration
+      und der Statusbericht die Prognose der Datenbankgröße (im Bericht auch die Ersparnis
+      der Empfehlungen). Erlaubt sind 0,5 bis 20, Vorgabe 1. Die Kacheln der App rechnen
+      weiter mit dem Feld „Prognosezeitraum“ oben in der App (im Browser gemerkt).
+  automatik_freigegeben:
+    name: Automatic enabled
+    description: Allows deletion runs from Home Assistant (button, service ugso_mariadb_hygiene.loeschlauf_starten,
+      automation) via the RS DB Hygiene integration. In addition, “Delete enabled”
+      must be on.

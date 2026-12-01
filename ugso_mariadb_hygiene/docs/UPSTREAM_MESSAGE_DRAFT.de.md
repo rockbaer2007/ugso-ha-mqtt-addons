@@ -1,0 +1,68 @@
+# Nachricht an Raketenschnecke – Entwurf, noch nicht gesendet
+
+Ziel: neues Issue bei Raketenschnecke/rs-db-hygiene-manager, da dort keine
+GitHub Discussions aktiviert sind. Erst nach Freigabe und tatsächlicher
+Veröffentlichung senden; Links und Testergebnisse vorher abschließend prüfen.
+
+## Betreff
+
+Danke für RS DB Hygiene Manager – MariaDB-Fork und lastschonendere Analyse
+
+## Nachricht
+
+Hallo Andreas,
+
+ich habe mir erlaubt, auf Basis deines RS DB Hygiene Managers eine Variante mit
+MariaDB-Unterstützung zu erstellen: **UGSo MariaDB Hygiene Manager**.
+
+Vielen Dank für deine hervorragende Vorarbeit! Gerade das übersichtliche Cockpit,
+die Diagramme, Tabellen, Regeln und Prognosen sind eine sehr gute Grundlage.
+Dadurch ließ sich die Variante wesentlich leichter entwickeln. Diese Ansichten
+sind erhalten; die ursprüngliche MIT-Lizenz, dein Copyright und der Verweis auf
+dein Originalprojekt bleiben bestehen.
+
+Der Anlass war mein HA-Recorder mit MariaDB. Beim Ausprobieren mit einer großen
+Datenbank zeigte sich außerdem, dass besonders die Attributanalyse deutlich Last
+erzeugen kann. Die Anpassungen betreffen deshalb vor allem den neuen MariaDB-Pfad:
+
+- Lesender MariaDB-Adapter mit gestreamten Ergebnissen, SQL-/Datentypanpassungen,
+  Recorder-Schema-Prüfung und geschätzten Tabellen-/Indexgrößen. Eine erfolgreiche
+  Anmeldung an einer leeren Datenbank wird vom fehlenden Recorder-Schema unterschieden.
+- Start-/Nachtanalyse standardmäßig aus; Attributanalyse separat freizugeben.
+  MariaDB-Analyseabfragen haben ein Fünf-Sekunden-Zeitlimit und adaptive Pausen
+  zwischen 0,5 und 30 Sekunden. Ein kooperatives Drei-Minuten-Laufbudget und ein
+  Abbruchknopf verhindern weitere Abfragen nach dem Stop.
+- Attributlesung in Primärschlüsselseiten mit maximal 500 Zuständen und 100
+  Entitäten; gespeicherte Prüfpunkte für manuelles Fortsetzen. Auch lokale
+  Aggregation und Cache-Ausgabe laufen in pausierten Seiten. Vollständige Caches
+  werden erst nach Abschluss ersetzt; der PyMySQL-Verbindungsabschluss ist korrigiert.
+- Das ist keine feste CPU-Grenze. Einzelabfragen können weiterhin Lastspitzen
+  verursachen. Die beaufsichtigte große Attributprüfung ergab in Stichproben
+  maximal 8,92 % App-CPU und 5,71 % MariaDB-CPU; das sind keine Gesamtlastwerte
+  und keine Zusicherung für andere Hardware.
+- Löschanbindung über die Recorder-Warteschlange und Recorder-Verbindung, begrenzte
+  Transaktionspakete, Datenbank-/Server-Abgleich, Schutz gemeinsam verwendeter
+  Daten und Aktualisierung der Recorder-Caches. Reine Zählvorschau ohne Löschung;
+  eigene Freigaben und getrennte Integrations-/App-Kennung.
+- Kompakte UGSo-Oberfläche mit Sprachbuttons DE/EN/FR und Hell/Dunkel/Automatik.
+  Die übersichtlichen Anzeigen des Originals bleiben erhalten. EN/FR sind
+  maschinell unterstützt; eine vollständige menschliche Sprachprüfung steht aus.
+
+MariaDB ist auf zwei HA-2026.11.3-Systemen mit Schema 53 geprüft. Die lokale Suite
+hat 112 Python-Tests mit echter isolierter MariaDB bestanden, einschließlich
+Transaktionen und Dump-Wiederherstellung; alle 14 UI-/DOM-Tests sind ebenfalls
+erfolgreich. Ein ausdrücklich begrenzter HA-Test
+entfernte genau eine alte 5-Minuten-Testzeile; das ist keine vollständige Freigabe
+aller Löschszenarien. Der geerbte SQLite-Analysepfad bleibt auswählbar und ist lokal
+geprüft; die ergänzende SQLite-Live-Prüfung steht vor Veröffentlichung noch aus.
+
+Fork: https://github.com/rockbaer2007/UGSo-mariadb-hygiene-manager
+
+Falls einzelne Anpassungen auch für dein Original interessant sind, stelle ich
+sie gern getrennt zur Verfügung. Mit dieser Nachricht ist noch kein Pull Request
+oder die Erwartung verbunden, dass du den MariaDB-Pfad übernehmen musst.
+
+Noch einmal vielen Dank für die wirklich gute Grundlage!
+
+Viele Grüße
+Uwe / UGSo
