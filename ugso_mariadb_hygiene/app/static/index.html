@@ -841,7 +841,7 @@ table.ana-t.fest thead tr.titelzeile th { position: relative; padding-right: 14p
   </div>
 </header>
 <div id="ugsoLocaleError" role="alert" hidden>Sprachdatei konnte nicht geladen werden / Translation unavailable / Traduction indisponible</div>
-<div class="ugso-notice">MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.</div>
+<div id="databaseNotice" class="ugso-notice" data-no-i18n>Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.</div>
 <details class="ugso-about"><summary>Über / Lizenzen</summary><p>UGSo MariaDB Hygiene Manager basiert auf <a href="https://github.com/Raketenschnecke/rs-db-hygiene-manager" target="_blank" rel="noopener noreferrer">RS DB Hygiene Manager</a> von Andreas Felsch (MIT). Eigene MariaDB-Erweiterung und UGSo-Oberfläche. Kein Zugriff auf HA-Testsysteme aus dieser lokalen Vorschau.</p></details>
 <div class="sub kopf-fehler" id="stand"></div>
 <!-- Punkt 164 (0.5.4): Verbindungswächter -->
@@ -2016,6 +2016,7 @@ const alterText = ts => {
 async function ladeStatus() {
   try {
     const s = await api("status"); S.status = s; zeigeChips();   // Punkt 272
+    window.UGSo?.setDatabaseType(s.optionen?.db_typ);
     setzeVerbindung(true);
     zeigeKennung(s.app);
     // Punkt 85: kein Infotext zu purge_keep_days mehr im Kopf – nur noch eine Warnung im Banner, wenn etwas nicht passt
@@ -7531,7 +7532,7 @@ async function starteJob(art) {
 // Punkt 90 (0.4.5): ein Knopf für beide Analysen (die Knöpfe der Integration in HA bleiben getrennt)
 $("#btnAnalyse").onclick = async () => {
   const d = standDaten(S.status || {});
-  const dauer = " MariaDB: fünf Sekunden je SQL-Abfrage, Pausen zwischen Abfragen und drei Minuten Laufbudget. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.";
+  const dauer = " " + window.UGSo.analysisStartText();
   // Punkt 125: der bisherige Stand-Text aus dem Kopf steht jetzt hier
   const stand = d ? `\n\nBisheriger Stand:\n${d.tip}` : "";
   if (await frage("Analyse starten", `Liest Kennzahlen ein. Die schwere Attributanalyse ist standardmäßig gesperrt.${dauer}${stand}\n\nStarten?`, "Starten"))
@@ -7548,7 +7549,7 @@ $("#btnAnalyseStop").onclick = async () => {
 };
 
 $("#btnAttribut").onclick = async () => {
-  if (await frage("Attribute starten / fortsetzen", "Liest höchstens 500 States je SQL-Block. Fertige Blöcke werden lokal gespeichert; kein automatischer Neustart nach Abbruch. Starten?", "Starten"))
+  if (await frage("Attribute starten / fortsetzen", window.UGSo.attributeStartText(), "Starten"))
     starteJob("attribute");
 };
 

@@ -1,4 +1,11 @@
 {
+  "Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.",
+  "MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.",
+  "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.": "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.",
+  "Der Datenbanktyp ist noch nicht bekannt. Analysen können den Recorder belasten. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.": "Der Datenbanktyp ist noch nicht bekannt. Analysen können den Recorder belasten. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.",
+  "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Die MariaDB-Abfragezeitlimits und -Pausen gelten hier nicht. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.": "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Die MariaDB-Abfragezeitlimits und -Pausen gelten hier nicht. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.",
+  "Der Datenbanktyp ist noch nicht bekannt. Die schwere Attributanalyse kann den Recorder belasten. Starten?": "Der Datenbanktyp ist noch nicht bekannt. Die schwere Attributanalyse kann den Recorder belasten. Starten?",
+  "SQLite: Liest die Attribute der Recorder-Datei. Die fortsetzbaren MariaDB-Seiten gelten hier nicht. Dies kann den Recorder belasten. Starten?": "SQLite: Liest die Attribute der Recorder-Datei. Die fortsetzbaren MariaDB-Seiten gelten hier nicht. Dies kann den Recorder belasten. Starten?",
   "Abbruch angefordert": "Abbruch angefordert",
   "Analyse angehalten:": "Analyse angehalten:",
   "Gespeicherte Attributblöcke können manuell fortgesetzt werden.": "Gespeicherte Attributblöcke können manuell fortgesetzt werden.",

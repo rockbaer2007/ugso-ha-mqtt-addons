@@ -25,7 +25,35 @@
     cache.set(key, result);
     return padded(result);
   };
-  window.UGSo = { t: translate, get locale() { return locale; } };
+  const notice = {
+    unknown: 'Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.',
+    mariadb: 'MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.',
+    sqlite: 'SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.'
+  };
+  const analysis = {
+    unknown: 'Der Datenbanktyp ist noch nicht bekannt. Analysen können den Recorder belasten. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.',
+    mariadb: 'MariaDB: fünf Sekunden je SQL-Abfrage, Pausen zwischen Abfragen und drei Minuten Laufbudget. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.',
+    sqlite: 'SQLite: Die Recorder-Datei wird nur lesend geöffnet. Die MariaDB-Abfragezeitlimits und -Pausen gelten hier nicht. Attribute nur mit separater Freigabe. Keine feste CPU-Obergrenze.'
+  };
+  const attribute = {
+    unknown: 'Der Datenbanktyp ist noch nicht bekannt. Die schwere Attributanalyse kann den Recorder belasten. Starten?',
+    mariadb: 'Liest höchstens 500 States je SQL-Block. Fertige Blöcke werden lokal gespeichert; kein automatischer Neustart nach Abbruch. Starten?',
+    sqlite: 'SQLite: Liest die Attribute der Recorder-Datei. Die fortsetzbaren MariaDB-Seiten gelten hier nicht. Dies kann den Recorder belasten. Starten?'
+  };
+  let databaseType = 'unknown';
+  function renderDatabaseNotice() {
+    const element = document.querySelector('#databaseNotice');
+    if (element) element.textContent = translate(notice[databaseType]);
+  }
+  window.UGSo = {
+    t: translate, get locale() { return locale; },
+    setDatabaseType(value) {
+      databaseType = value === 'mariadb' || value === 'sqlite' ? value : 'unknown';
+      renderDatabaseNotice();
+    },
+    analysisStartText: () => analysis[databaseType],
+    attributeStartText: () => attribute[databaseType]
+  };
   const skip = el => !el || !!el.closest('script,style,code,pre,textarea,[data-no-i18n],.mono,.entity-id');
   function paint() {
     queued = false;
@@ -68,6 +96,7 @@
     save('locale', locale);
     document.querySelectorAll('[data-locale]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.locale === locale)));
     paint();
+    renderDatabaseNotice();
   }
   function theme(value) {
     if (!['auto', 'light', 'dark'].includes(value)) value = 'auto';

@@ -10,7 +10,13 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 
 [English](../../README.md) · [Deutsch](../../README.de.md)
 
-## Version 0.1.11
+## Version 0.1.12
+
+Avis et confirmations d’analyse/attributs adaptés au type de base en DE/EN/FR.
+SQLite ne promet plus les limites de requêtes ni les pages MariaDB avec reprise ;
+avant le premier statut, l’avis reste neutre. Les 112 tests Python et 15 tests
+d’interface ont réussi localement. Mise à jour préparée localement ; les tests
+réels HA décrits ci-dessous utilisaient 0.1.11.
 
 - MariaDB est le choix par défaut. Le chemin d’analyse SQLite hérité reste disponible.
   Connexion SQLite, analyse principale, tables, graphiques et commandes DE/EN/FR

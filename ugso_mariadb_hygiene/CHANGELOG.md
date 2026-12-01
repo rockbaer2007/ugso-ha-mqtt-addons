@@ -1,5 +1,12 @@
 # Changelog
 
+## UGSo 0.1.12 – Passende Hinweise für SQLite und MariaDB
+
+- Hinweisstreifen verwendet den Datenbanktyp aus dem vorhandenen Status; bis dahin neutral. Kein zusätzlicher Abruf, keine Zugangsdaten ausgegeben.
+- SQLite-Startdialog verspricht keine MariaDB-Abfragezeitlimits/-Pausen; SQLite-Attributdialog keine fortsetzbaren MariaDB-Seiten. MariaDB-Hinweise bleiben erhalten. DE/EN/FR und Backend-/Sprachwechsel geprüft.
+- Alle 112 Python-Tests mit echter isolierter MariaDB und alle 15 UI-Tests mit künstlicher SQLite-HTTP-Vorschau bestanden. Einstellungen, Datenbankzugriffe und Cache-Formate unverändert.
+- Nur lokal vorbereitet; .193 bleibt auf der live geprüften 0.1.11. Veröffentlichung und Nachricht weiter zurückgestellt.
+
 ## UGSo 0.1.11 – Anmeldung und fehlendes Recorder-Schema unterscheiden
 
 - Veröffentlichung für das UGSo-Sammelrepo lokal vorbereitet und auf Nutzerwunsch bis zur SQLite-Live-Prüfung sowie erneuten Freigabe zurückgestellt. Nachricht an das Originalprojekt nur als Entwurf.

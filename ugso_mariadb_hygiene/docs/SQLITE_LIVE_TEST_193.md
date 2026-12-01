@@ -29,7 +29,8 @@ installierte App nach Einrichtung selbst gestartet. Keine Veröffentlichung.
   befüllten SQLite-Statistiken oder deren Löschintegration.
 - Im SQLite-Modus bleibt der allgemeine Hinweisstreifen fälschlich mit „MariaDB“
   beschriftet. Der Startdialog erläutert MariaDB-Limits, die nicht als SQLite-
-  Lastgarantie gelten. Vor Veröffentlichung backendabhängig formulieren.
+  Lastgarantie gelten. In lokalem 0.1.12 backendabhängig korrigiert und getestet;
+  0.1.12 noch nicht auf .193 eingespielt.
 - Gelbe Recorder-Einrichtungsmeldung folgt der unveränderten HA-Standardaufbewahrung.
   Für einen lesenden Test wurde weder die Aufbewahrung verlängert noch HA-Purge
   ausgeschaltet. App-Status/Größenanzeigen in GB runden die kleine Datei auf 0,0 GB.

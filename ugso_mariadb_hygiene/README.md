@@ -10,7 +10,12 @@ original [MIT license and copyright](LICENSE) are retained.
 
 [Deutsch](README.de.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.11
+## Version 0.1.12
+
+Backend-specific notice and analysis/attribute confirmation texts in DE/EN/FR.
+SQLite no longer implies MariaDB query limits or resumable pages; before status
+loads, the notice stays neutral. All 112 Python and 15 UI tests passed locally.
+This update is prepared locally; the HA live checks below used 0.1.11.
 
 - MariaDB is the default backend. The inherited SQLite analysis path remains selectable.
   SQLite connection, main analysis, tables, charts and DE/EN/FR controls were also

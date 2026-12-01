@@ -47,10 +47,13 @@ erzeugen kann. Die Anpassungen betreffen deshalb vor allem den neuen MariaDB-Pfa
 - Kompakte UGSo-Oberfläche mit Sprachbuttons DE/EN/FR und Hell/Dunkel/Automatik.
   Die übersichtlichen Anzeigen des Originals bleiben erhalten. EN/FR sind
   maschinell unterstützt; eine vollständige menschliche Sprachprüfung steht aus.
+- Mit lokalem 0.1.12 sind auch die Hinweis-/Analyse-/Attributdialogtexte an den
+  tatsächlichen Datenbanktyp angepasst. SQLite verspricht keine MariaDB-Limits
+  oder fortsetzbaren MariaDB-Seiten. Dieses Textupdate ist noch nicht auf HA geprüft.
 
 MariaDB ist auf zwei HA-2026.11.3-Systemen mit Schema 53 geprüft. Die lokale Suite
 hat 112 Python-Tests mit echter isolierter MariaDB bestanden, einschließlich
-Transaktionen und Dump-Wiederherstellung; alle 14 UI-/DOM-Tests sind ebenfalls
+Transaktionen und Dump-Wiederherstellung; alle 15 UI-/DOM-Tests sind ebenfalls
 erfolgreich. Ein ausdrücklich begrenzter HA-Test
 entfernte genau eine alte 5-Minuten-Testzeile; das ist keine vollständige Freigabe
 aller Löschszenarien. Der geerbte SQLite-Analysepfad bleibt auswählbar und ist nun

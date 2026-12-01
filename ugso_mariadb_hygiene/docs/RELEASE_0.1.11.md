@@ -1,4 +1,4 @@
-# 0.1.11 – Release preparation / Veröffentlichungsvorbereitung
+# 0.1.11 / 0.1.12 – Release preparation / Veröffentlichungsvorbereitung
 
 Stand: 01.12.2026. **Nicht veröffentlicht; keine Nachricht an Upstream gesendet.**
 Veröffentlichungsziel laut Nutzer: **UGSo-Sammelrepo `ugso-ha-mqtt-addons`**.
@@ -59,8 +59,13 @@ Pausen und Abfragelimits sind keine nachgewiesene SQLite-Lastbegrenzung.
 
 ## Vor Veröffentlichung offen
 
-- Backendabhängige Hinweis-/Startdialogtexte korrigieren: SQLite darf weder
-  pauschal als MariaDB beschriftet werden noch deren Lastgrenzen versprechen.
+- Erledigt in lokalem 0.1.12: Hinweisstreifen, Analyse-/Attributdialog passen
+  zu SQLite/MariaDB, neutral bei unbekanntem Typ. Keine Änderung von Freigaben,
+  Datenbankzugriffen oder Einstellungen. DE/EN/FR geprüft; alle 112 Python-
+  und 15 UI-Tests inklusive echter lokaler MariaDB und künstlicher SQLite-HTTP-
+  Vorschau bestanden. Nicht auf HA eingespielt; .193 weiterhin 0.1.11.
+- Optionaler Live-Nachtest der korrigierten Texte mit 0.1.12 separat einplanen;
+  die bisherigen Datenbank-Live-Nachweise beziehen sich auf 0.1.11.
 - README DE/EN/FR und Nachrichtentwurf sind auf den tatsächlichen SQLite-Lesetest
   aktualisiert. Erneute Freigabe zur Veröffentlichung weiterhin erforderlich.
 - Danach Code/Tag/ZIP und Sammelrepo veröffentlichen, CI beobachten. Die neuen
