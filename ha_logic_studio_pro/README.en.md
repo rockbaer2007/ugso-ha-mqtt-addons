@@ -10,6 +10,23 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 **Blocks A:** Put the block in the native automation's trigger input and actions in its normal action input. It exports `homeassistant` / `start`, firing when HA starts. Blocks A has no independent Studio Play runtime. App restarts, opening the editor and automation reloads do not fire it. Save and enable the automation in HA. Existing projects and permissions are preserved. [Test report](TESTREPORT-0.1.139.md).
 
+### Practical test and entity values · 1 December 2026
+
+The user successfully tested **When project starts** in the “teich fake” project: the current switch value is evaluated at startup and the associated sensors receive the intended values. In the shown setup, the pump check sets `150` for true and `0` for false; the lamp check sets `16` or `0`, respectively. The user confirmed that it works correctly. This is a user-reported practical test, not an additional automated test.
+
+Home Assistant reports switch states as `on` and `off`. The Blocks JS blocks expose them differently:
+
+| Block | Switch on | Switch off | Matching comparison |
+| --- | --- | --- | --- |
+| **Value of entity** | `true` | `false` | true / false |
+| **State of entity** | `"on"` | `"off"` | text on / off |
+
+Logic Studio performs the conversion; the entity itself is unchanged. “Convert to boolean” is unnecessary for this switch value but may remain. Do not compare a boolean value with the text `on` or `off`. This mapping applies to these switch states, not to all sensor values.
+
+Place initialization checks and actions inside **When project starts**. After editing, **Save → Stop → Play**. **Run when the app starts** enables saved app autostart. Use a separate change trigger for later switch changes. Debug inside a branch runs only when its condition matches; debug after the complete If/Else block reads after the confirmed sensor write.
+
+**Controlled test on .193:** On 1 December 2026, after backup, version 0.1.139 passed checks for initialization once, sensor value `33.25` before debug, later value changes without reinitialization, editor reload, Stop/Play and app restart with saved autostart. Afterwards the test sensor and its attributes were restored, the example stopped and its autostart disabled. Existing projects and app options were preserved. 94 Node tests and 17 server tests passed. Blocks A: YAML output checked; no actual HA startup for this test.
+
 ## New in 0.1.138
 
 **Blocks JS** now also offers **Run when the app starts**. Enable it once in the desired project and **Save**: after an app restart or update, the saved Blockly workspace is regenerated without an open browser and started with the existing runtime permissions. Play alone does not enable autostart. Existing projects without the option remain disabled; function-plan, JS and TS autostart is preserved. Invalid blocks produce a visible startup error. 88 Node tests and 17 server tests passed, including persisted autostart, a new server instance and the error case. No HA update for this version. [Test report](TESTREPORT-0.1.138.md).

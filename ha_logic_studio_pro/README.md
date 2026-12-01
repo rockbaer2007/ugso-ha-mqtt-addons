@@ -10,6 +10,23 @@ Unter **Trigger** steht **Beim Projektstart**. In Blocks JS läuft der Inhalt ge
 
 **Blocks A:** Den Baustein in **Wenn** der nativen Automation einsetzen, Aktionen wie gewohnt in **Dann**. Er erzeugt `homeassistant` / `start`, läuft also bei HA-Start. Blocks A hat keinen eigenen Studio-Play-Start. App-Neustart, Editor-Öffnen oder Automations-Neuladen lösen ihn nicht aus. Die Automation muss in HA gespeichert und aktiviert sein. Bestehende Projekte und Freigaben werden nicht verändert. [Prüfbericht](TESTREPORT-0.1.139.md).
 
+### Praxistest und Entitätswerte · 1. Dezember 2026
+
+Der Nutzer hat **Beim Projektstart** im Projekt „teich fake“ erfolgreich geprüft: Der aktuelle Schalterwert wird beim Start ausgewertet und die zugehörigen Sensoren erhalten die vorgesehenen Werte. Im gezeigten Aufbau setzt die Pumpenprüfung bei wahr `150`, bei falsch `0`; die Lampenprüfung setzt entsprechend `16` oder `0`. Der Nutzer bestätigte: „funktioniert sauber“. Dies ist ein Nutzer-Praxistest, kein zusätzlicher automatisierter Test.
+
+Home Assistant liefert für Schalter die Zustände `on` und `off`. Die Blocks-JS-Bausteine unterscheiden sich:
+
+| Baustein | Ergebnis bei eingeschaltetem Schalter | Ergebnis bei ausgeschaltetem Schalter | Passender Vergleich |
+| --- | --- | --- | --- |
+| **Wert von Entität** | `true` (wahr) | `false` (falsch) | wahr / falsch |
+| **Zustand von Entität** | `"on"` | `"off"` | Text on / off |
+
+Die Umwandlung erfolgt in Logic Studio, nicht in der Entität. „Nach Logikwert“ ist bei diesem Schalterwert nicht nötig, darf aber bleiben. Einen booleschen Wert nicht mit dem Text `on` oder `off` vergleichen. Diese Zuordnung gilt für die genannten Schalterzustände, nicht pauschal für alle Sensorwerte.
+
+Für die Initialisierung die Prüfungen und Aktionen in **Beim Projektstart** einhängen. Nach Änderungen **Speichern → Stoppen → Play**. Die Option **Beim Start der App ausführen** aktiviert den gespeicherten App-Autostart. Spätere Schalteränderungen benötigen einen separaten Änderungsauslöser. Debug im Zweig läuft nur, wenn dessen Bedingung erfüllt ist; Debug unter dem gesamten Falls-/Sonst-Block liest nach der bestätigten Sensor-Ausgabe.
+
+**Kontrollierter Test auf .193:** Am 1. Dezember 2026 nach Sicherung mit 0.1.139 geprüft: einmalige Initialisierung, Sensorwert `33.25` vor Debug, späterer Wertwechsel ohne erneute Initialisierung, Editor-Neuladen, Stop/Play und App-Neustart mit gespeichertem Autostart. Danach Testsensor samt Attributen wiederhergestellt, Beispiel gestoppt und dessen Autostart ausgeschaltet. Bestehende Projekte und App-Optionen erhalten. 94 Node- und 17 Server-Tests erfolgreich. Blocks A: YAML-Ausgabe geprüft; kein tatsächlicher HA-Start für diesen Test.
+
 ## Neu in 0.1.138
 
 Auch **Blocks JS** bietet jetzt **Beim Start der App ausführen**. Im gewünschten Projekt einmal aktivieren und **Speichern**: Nach App-Neustart oder Update wird der gespeicherte Blockly-Arbeitsbereich ohne offenen Browser erneut übersetzt und mit den bisherigen Runtime-Freigaben gestartet. Play allein aktiviert den Autostart nicht. Bestehende Projekte ohne gesetzte Option bleiben ausgeschaltet; Funktionsplan-, JS- und TS-Autostart bleiben erhalten. Ungültige Blöcke erzeugen einen sichtbaren Startfehler. 88 Node- und 17 Server-Tests erfolgreich, einschließlich gespeichertem Autostart, erneutem Serverstart und Fehlerfall. Kein HA-Update für diese Version. [Prüfbericht](TESTREPORT-0.1.138.md).
