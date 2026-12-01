@@ -1,6 +1,6 @@
 # UGSo MariaDB Hygiene Manager
 
-**Publication préparée : publication et message au projet original en attente du test SQLite réel.**
+**Publication préparée : test SQLite réel en lecture seule réussi ; publication et message au projet original toujours en attente d’approbation.**
 
 Prise en charge MariaDB et interface UGSo en DE/EN/FR pour le Recorder de HA.
 Fork de [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
@@ -13,9 +13,10 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 ## Version 0.1.11
 
 - MariaDB est le choix par défaut. Le chemin d’analyse SQLite hérité reste disponible.
-  SQLite bénéficie de tests locaux ; le fonctionnement complet, en particulier la
-  suppression sur une véritable installation HA, n’est pas encore qualifié.
-  MariaDB constitue la cible vérifiée en conditions réelles.
+  Connexion SQLite, analyse principale, tables, graphiques et commandes DE/EN/FR
+  également vérifiés sur HA 2026.11.3 : 97 208 états, 507 entités, analyse de 0,4 seconde.
+  L’analyse des attributs SQLite et la suppression réelle ne sont pas qualifiées.
+  [Test SQLite réel](../SQLITE_LIVE_TEST_193.md).
 - Cockpit, indicateurs, graphiques, tables, règles, prévisualisations et prévisions
   conservés ; interface UGSo compacte avec Auto / Clair / Sombre et DE/EN/FR.
 - Analyse en lecture seule, autorisation distincte des attributs, comptage sans

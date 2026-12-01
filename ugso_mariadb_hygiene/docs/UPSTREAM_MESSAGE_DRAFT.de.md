@@ -53,8 +53,10 @@ hat 112 Python-Tests mit echter isolierter MariaDB bestanden, einschließlich
 Transaktionen und Dump-Wiederherstellung; alle 14 UI-/DOM-Tests sind ebenfalls
 erfolgreich. Ein ausdrücklich begrenzter HA-Test
 entfernte genau eine alte 5-Minuten-Testzeile; das ist keine vollständige Freigabe
-aller Löschszenarien. Der geerbte SQLite-Analysepfad bleibt auswählbar und ist lokal
-geprüft; die ergänzende SQLite-Live-Prüfung steht vor Veröffentlichung noch aus.
+aller Löschszenarien. Der geerbte SQLite-Analysepfad bleibt auswählbar und ist nun
+auch auf echtem HA lesend geprüft: Verbindung/Schema 53, Hauptanalyse in 0,4 Sekunden
+mit 97.208 Zuständen und 507 Entitäten sowie Tabellen, Diagramme und Sprachwechsel.
+SQLite-Attributanalyse und echte SQLite-Löschläufe sind damit nicht qualifiziert.
 
 Fork: https://github.com/rockbaer2007/UGSo-mariadb-hygiene-manager
 

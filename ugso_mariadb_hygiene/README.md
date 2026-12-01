@@ -1,6 +1,6 @@
 # UGSo MariaDB Hygiene Manager
 
-**Release preparation: publication and the upstream message are on hold pending the SQLite live check.**
+**Release preparation: SQLite read-only live check passed; publication and the upstream message remain on hold pending approval.**
 
 MariaDB support and a multilingual UGSo interface for the Home Assistant Recorder.
 Fork of [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
@@ -13,8 +13,10 @@ original [MIT license and copyright](LICENSE) are retained.
 ## Version 0.1.11
 
 - MariaDB is the default backend. The inherited SQLite analysis path remains selectable.
-  SQLite analysis has local regression coverage; complete SQLite operation, especially
-  deletion on a real HA installation, is not yet qualified. MariaDB is the live-tested focus.
+  SQLite connection, main analysis, tables, charts and DE/EN/FR controls were also
+  verified on HA 2026.11.3: 97,208 states, 507 entities, 0.4-second main analysis.
+  SQLite attribute analysis and deletion on real HA are not yet qualified.
+  [SQLite live check](docs/SQLITE_LIVE_TEST_193.md).
 - Preserved cockpit, summary tiles, charts, entity/event tables, rules, previews and
   forecasts; compact UGSo interface with Auto / Light / Dark and DE / EN / FR.
 - Read-only database analysis, separate attribute permission, count-only preview,

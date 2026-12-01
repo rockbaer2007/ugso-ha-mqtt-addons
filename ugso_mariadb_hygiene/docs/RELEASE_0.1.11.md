@@ -3,9 +3,9 @@
 Stand: 01.12.2026. **Nicht veröffentlicht; keine Nachricht an Upstream gesendet.**
 Veröffentlichungsziel laut Nutzer: **UGSo-Sammelrepo `ugso-ha-mqtt-addons`**.
 Das separate Fork-Repo bleibt Quell-/Entwicklungsrepo.
-Nutzerauftrag: Veröffentlichung und Nachricht zurückhalten, SQLite auf .193 zuerst
-prüfen, sobald der Nutzer diese Instanz als bereit meldet. Kein weiterer HA-Zugriff
-oder Löschlauf durch diese lokale Vorbereitung.
+Nutzerauftrag: Veröffentlichung und Nachricht zurückhalten. Die lesende SQLite-
+Prüfung auf .193 ist inzwischen abgeschlossen; Veröffentlichung weiterhin nur
+nach erneuter Freigabe. Keine Löschfreigabe daraus ableiten.
 
 ## Datenbankumfang
 
@@ -34,6 +34,12 @@ Pausen und Abfragelimits sind keine nachgewiesene SQLite-Lastbegrenzung.
 
 ## Tatsächlicher HA-Prüfstand
 
+- SQLite auf .193 erfolgreich geprüft: Verbindung/Schema 53, Hauptanalyse in
+  0,4 Sekunden, 97.208 Zustände, 507 Entitäten und 7.378 Ereignisse. Tabellen,
+  Diagramme und Sprachwechsel geprüft, Deutsch wiederhergestellt. Vollsicherung
+  1ce26637, Recorder-Konfiguration erhalten, Freigaben aus, keine Löschintegration.
+  [Prüfung und Grenzen](SQLITE_LIVE_TEST_193.md).
+
 - MariaDB auf zwei HA-2026.11.3-Installationen, Schema 53; App 0.1.11 startet und
   Verbindung sowie Oberfläche DE/EN/FR funktionieren. Einstellungen erhalten.
 - Update auf .197 vorab mit App-Sicherung 99e37247 und zusätzlicher PC-Dateikopie
@@ -53,11 +59,10 @@ Pausen und Abfragelimits sind keine nachgewiesene SQLite-Lastbegrenzung.
 
 ## Vor Veröffentlichung offen
 
-- .193: auf Bereitschaftsmeldung warten; frisch sichern, tatsächlichen SQLite-
-  Recorder und kompatibles Schema prüfen. Zunächst nur Verbindung, Analyse und
-  Oberfläche; keine Löschfreigaben oder Löschläufe automatisch aktivieren.
-- Nach dieser Prüfung README DE/EN/FR, diesen Bericht und Nachrichtentwurf auf den
-  tatsächlich erreichten Umfang aktualisieren; erneute Freigabe zur Veröffentlichung.
+- Backendabhängige Hinweis-/Startdialogtexte korrigieren: SQLite darf weder
+  pauschal als MariaDB beschriftet werden noch deren Lastgrenzen versprechen.
+- README DE/EN/FR und Nachrichtentwurf sind auf den tatsächlichen SQLite-Lesetest
+  aktualisiert. Erneute Freigabe zur Veröffentlichung weiterhin erforderlich.
 - Danach Code/Tag/ZIP und Sammelrepo veröffentlichen, CI beobachten. Die neuen
   GitHub-Prüfungen sind vor dem Push noch nicht ausgeführt.
 - SQLite-HA-Löschprüfung und vollständige menschliche Sprachprüfung weiterhin

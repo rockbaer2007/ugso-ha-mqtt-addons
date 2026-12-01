@@ -1,6 +1,6 @@
 # UGSo MariaDB Hygiene Manager
 
-**Veröffentlichung vorbereitet: Veröffentlichung und Nachricht an das Originalprojekt warten auf die SQLite-Live-Prüfung.**
+**Veröffentlichung vorbereitet: Lesende SQLite-Live-Prüfung bestanden; Veröffentlichung und Nachricht an das Originalprojekt warten weiterhin auf Freigabe.**
 
 MariaDB-Unterstützung und eine dreisprachige UGSo-Oberfläche für den HA-Recorder.
 Fork von [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager)
@@ -13,9 +13,10 @@ die dieser Fork erhält. [MIT-Lizenz und Urheberrecht](LICENSE) bleiben erhalten
 ## Version 0.1.11
 
 - MariaDB ist die Vorgabe. Der geerbte SQLite-Analysepfad bleibt auswählbar.
-  SQLite-Analyse ist lokal mit Regressionstests geprüft; der vollständige Betrieb,
-  insbesondere Löschen auf einer echten HA-Instanz, ist noch nicht qualifiziert.
-  MariaDB ist der live geprüfte Schwerpunkt.
+  SQLite-Verbindung, Hauptanalyse, Tabellen, Diagramme und Sprachwechsel DE/EN/FR
+  sind auch auf HA 2026.11.3 geprüft: 97.208 Zustände, 507 Entitäten, 0,4 Sekunden
+  Hauptanalyse. SQLite-Attributanalyse und Löschung auf echtem HA sind nicht qualifiziert.
+  [SQLite-Live-Prüfung](docs/SQLITE_LIVE_TEST_193.md).
 - Cockpit, Kennzahlen, Diagramme, Entitäten-/Eventtabellen, Regeln, Vorschauen und
   Prognosen erhalten; kompakte UGSo-Oberfläche mit Auto / Hell / Dunkel und DE/EN/FR.
 - Lesende Datenbankanalyse, eigene Attributfreigabe, reine Zählvorschau,
