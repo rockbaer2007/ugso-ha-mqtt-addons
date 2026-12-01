@@ -10,6 +10,8 @@ Der eigene Eintrag **Bausteinübersicht** neben der Projektliste öffnet das Nac
 
 Die Bilder entstehen aus den mitgelieferten Blockly-Definitionen mit sicheren Beispieldaten. Die Übersicht führt keine Aktionen aus und liest keine HA-Entitäten. Der Editor bleibt beim Öffnen unverändert erhalten, einschließlich ungespeicherter Entwürfe. **Lokal geprüft:** 150 Node- und 18 Server-Tests; alle 394 Bilder im Browser erfolgreich geladen. [Anleitung DE/EN/FR](docs/block-catalog.md) · [Prüfbericht](TESTREPORT-0.1.142.md).
 
+**Auf .193 geprüft:** Am 1. Dezember 2026 nach HA- und separater App-/Optionssicherung mit dem veröffentlichten 0.1.142-ZIP aktualisiert. Alle 394 Bilder auch im HA-Ingress geladen; Suche, Kategorien, DE/EN/FR und Vergrößerung erfolgreich. Ein ungespeicherter Testentwurf blieb beim Öffnen/Schließen erhalten und wurde danach verworfen. Alle 66 gespeicherten Projekte und App-Optionen unverändert; App läuft. GitHub-Prüfung inklusive Docker-Build erfolgreich.
+
 ## Neu in 0.1.141
 
 Blocks JS und JS/TS: eigene virtuelle Datenpunkte mit Name, Typ, Einheit, Startwert und dauerhafter Speicherung; Companion-Benachrichtigungen mit ein bis drei Antwortzweigen über Zahnrad; lesende Kalenderabfragen mit Zeitraum und Titelfilter. Acht neue Bausteine in System, Sendto und Datum und Zeit. Bestehende Projekte und Freigaben bleiben erhalten; Blocks A nutzt seine nativen HA-Funktionen.

@@ -10,6 +10,8 @@ The dedicated **Block catalog** entry beside the project list opens a reference 
 
 Images use the shipped Blockly definitions with safe example data. The reference executes no actions and reads no HA entities. Opening it preserves the mounted editor, including unsaved drafts. **Locally verified:** 150 Node and 18 server tests; all 394 images loaded successfully in the browser. [Guide DE/EN/FR](docs/block-catalog.md) · [Test report](TESTREPORT-0.1.142.md).
 
+**Verified on .193:** Updated from the published 0.1.142 ZIP on 1 December 2026 after HA and separate app/options backups. All 394 images also loaded through HA ingress; search, categories, DE/EN/FR and enlargement passed. An unsaved test draft survived opening/closing and was then discarded. All 66 saved projects and app options unchanged; app running. GitHub checks including Docker build passed.
+
 ## New in 0.1.141
 
 Blocks JS and JS/TS: project-owned virtual data points with name, type, unit, initial value and persistence; Companion notifications with one to three response branches configured through a gear; read-only calendar queries with time range and title filter. Eight new blocks in System, Sendto and Date and time. Existing projects and permissions are preserved; Blocks A retains native HA features.
