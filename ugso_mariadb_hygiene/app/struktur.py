@@ -100,7 +100,12 @@ def _spalten(ha, zeilen):
         else:
             field_size = _feldgroesse
         summen = ", ".join("SUM(" + " + ".join(field_size(c) for c in cols) + ")" for _, cols in auswahl)
-        grenze = ha.execute(f"SELECT MAX({pk}) FROM {tab}").fetchone()[0] - STICHPROBE
+        # MariaDB payload columns can be large; bound this optional sample too.
+        sample = 500 if getattr(ha, 'dialect', None) == 'mariadb' else STICHPROBE
+        maximum = ha.execute(f"SELECT MAX({pk}) FROM {tab}").fetchone()[0]
+        if maximum is None:
+            continue
+        grenze = maximum - sample
         row = ha.execute(f"SELECT COUNT(*), {summen} FROM {tab} WHERE {pk} > ?", (grenze,)).fetchone()
         if not row[0]:
             continue
@@ -120,7 +125,7 @@ def _planer(ha):
     return {t: n for t, n in zeilen if n}
 
 
-def erfasse(ha, ziel_pfad, zeilen=None, extra=None, monate=None):
+def erfasse(ha, ziel_pfad, zeilen=None, extra=None, monate=None, hauptdaten=None):
     """Stand der Datenbank erfassen und in ziel_pfad fortschreiben. ha: lesende Verbindung zur HA-Datenbank.
 
     zeilen: bereits bekannte Zeilenzahlen (z. B. aus der Analyse); fehlende Tabellen werden gezählt.
@@ -144,14 +149,20 @@ def erfasse(ha, ziel_pfad, zeilen=None, extra=None, monate=None):
         dom = (eid or "").split(".", 1)[0]
         domains[dom] = domains.get(dom, 0) + 1
     d["domains"] = sorted(domains.items(), key=lambda x: -x[1])
-    d["event_typen"] = ha.execute(
+    d["event_typen"] = hauptdaten['event_typen'] if hauptdaten is not None else ha.execute(
         "SELECT t.event_type, COUNT(e.event_id) n FROM event_types t LEFT JOIN events e ON e.event_type_id = t.event_type_id "
         "GROUP BY t.event_type_id, t.event_type ORDER BY n DESC").fetchall()
     d["einheiten"] = ha.execute("SELECT COALESCE(unit_of_measurement, ''), COUNT(*) FROM statistics_meta GROUP BY 1 "
                                 "ORDER BY 2 DESC LIMIT 6").fetchall()
     d["mit_sum"] = ha.execute("SELECT COUNT(*) FROM statistics_meta WHERE has_sum").fetchone()[0]
     d["quellen"] = ha.execute("SELECT source, COUNT(*) FROM statistics_meta GROUP BY 1 ORDER BY 2 DESC").fetchall()
-    d["attr_laenge"] = list(ha.execute("SELECT AVG(LENGTH(shared_attrs)), MAX(LENGTH(shared_attrs)) FROM state_attributes").fetchone())
+    if maria:
+        d["attr_laenge"] = list(ha.execute('''SELECT AVG(n), MAX(n) FROM
+            (SELECT LENGTH(shared_attrs) n FROM state_attributes
+             ORDER BY attributes_id DESC LIMIT 500) a''').fetchone())
+        d["attr_laenge_geschaetzt"] = True
+    else:
+        d["attr_laenge"] = list(ha.execute("SELECT AVG(LENGTH(shared_attrs)), MAX(LENGTH(shared_attrs)) FROM state_attributes").fetchone())
     d["schema"] = ha.execute("SELECT schema_version, changed FROM schema_changes ORDER BY change_id").fetchall()
     d["recorder_unsauber"] = ha.execute("SELECT COUNT(*) FROM recorder_runs WHERE closed_incorrect").fetchone()[0]
     d["max_state_id"] = ha.execute("SELECT MAX(state_id) FROM states").fetchone()[0]

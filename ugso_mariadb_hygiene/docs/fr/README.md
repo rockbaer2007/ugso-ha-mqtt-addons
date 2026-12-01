@@ -12,7 +12,33 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 
 [English](../../README.md) · [Deutsch](../../README.de.md)
 
-## Version 0.1.13
+## Version 0.1.14 — analyse principale par lots
+
+L’analyse MariaDB lit les états, les deux tables de statistiques et les événements
+par pages de clé primaire de 5 000 lignes au maximum, sans regroupement global.
+Chaque page et ses agrégats sont enregistrés ensemble dans un point de reprise
+local à l’application. Après un arrêt ou le budget de trois minutes, **Démarrer
+l’analyse** reprend le parcours incomplet. Aucune relance immédiate automatique.
+Une page interrompue par le délai SQL n’est pas comptée ; le prochain démarrage
+explicite utilise des pages plus petites.
+
+Le délai SQL de cinq secondes et les pauses restent actifs. Seul un résultat
+complet remplace le cache précédent. Les nouvelles lignes dépassant les limites
+d’ID initiales attendent le parcours suivant ; ce n’est pas un instantané
+transactionnel du Recorder actif. Après achèvement, changement de cible ou
+24 heures, un nouveau parcours commence. Le chemin SQLite est conservé.
+Les longueurs d’attributs de la vue MariaDB sont explicitement un échantillon
+d’au plus 500 lignes récentes, en octets.
+
+La mise à jour de la même application du dépôt conserve les options, identifiants,
+règles et données. Aucune installation d’intégration de suppression ni suppression
+dans le Recorder n’est nécessaire.
+Vérification locale : 119 tests Python et 17 tests d’interface réussis. Une analyse
+MariaDB isolée avec 280 000 lignes artificielles supplémentaires a terminé en
+75,55 secondes avec le délai SQL de cinq secondes actif.
+[Résultats et limites](../RELEASE_0.1.14.md).
+
+### Version précédente 0.1.13
 
 Corrige la traduction répétée de fragments déjà traduits (« Attributess »).
 Les traductions sont protégées et le texte original reste disponible pour changer

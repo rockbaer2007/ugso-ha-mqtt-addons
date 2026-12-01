@@ -16,11 +16,13 @@ import sqlite3
 import datenbank
 import time
 import urllib.request
-from contextlib import closing
+from contextlib import closing, ExitStack
 
 import bestand
 import struktur
 import zuwachs
+import haupt_scan
+import lastschutz
 
 _LOG = logging.getLogger("analyse")
 TAG = 86400
@@ -259,8 +261,13 @@ def _schritt_fertig(name, nr, dauer):
 
 
 @datenbank.feste_verbindung
-def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days, herkunft=None, reg_details=None,
-            zuwachs_pfad=None, zuwachs_monate=None, struktur_pfad=None, bestand_pfad=None):
+def analyse(*args, **kwargs):
+    with ExitStack() as ressourcen:
+        return _analyse(*args, **kwargs, ressourcen=ressourcen)
+
+
+def _analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days, herkunft=None, reg_details=None,
+             zuwachs_pfad=None, zuwachs_monate=None, struktur_pfad=None, bestand_pfad=None, *, ressourcen):
     """Vollanalyse von states, statistics und statistics_short_term (ohne Attribute).
 
     herkunft: Ergebnis von herkunft.ermittle() – {entity_id: {art, text, info, device_id}}.
@@ -281,14 +288,22 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     FORTSCHRITT.update(art="analyse", nr=1, von=len(ANALYSE_SCHRITTE), schritt=ANALYSE_SCHRITTE[0])
 
     ha = oeffne_ha_db(db_pfad)
+    maria = getattr(ha, 'dialect', None) == 'mariadb'
+    ressourcen.callback(ha.abort if maria else ha.close)
     abschnitte = _abschnitte_fuer(ha, jetzt)
+    scan = None
+    if maria:
+        scan = haupt_scan.HauptScan(ha, cache_pfad, jetzt, abschnitte, FORTSCHRITT)
+        ressourcen.callback(scan.close)
+        jetzt, abschnitte = scan.jetzt, scan.abschnitte
+        heute = lokaler_tag(jetzt)
     t = time.time()
     meta = dict(ha.execute("SELECT metadata_id, entity_id FROM states_meta"))
     schritte["states_meta"] = time.time() - t
     _schritt_fertig("states_meta", 1, schritte["states_meta"])
 
     t = time.time()
-    st_tage = ha.execute(
+    st_tage = scan.gruppen('states', tag_sql) if scan else ha.execute(
         f"SELECT metadata_id, {tag_sql('last_updated_ts', abschnitte)}, COUNT(*), "
         "MIN(last_updated_ts), MAX(last_updated_ts) FROM states GROUP BY 1, 2").fetchall()
     schritte["states_tage"] = time.time() - t
@@ -299,7 +314,7 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     t = time.time()
     summe7 = {}
     for mid, tag, n, _mn, _mx in st_tage:
-        if heute - 7 <= tag < heute:
+        if tag is not None and heute - 7 <= tag < heute:
             summe7[mid] = summe7.get(mid, 0) + n
     st_24h = {mid: round(n / 7) for mid, n in summe7.items()}
     schritte["states_24h"] = time.time() - t
@@ -308,22 +323,26 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     t = time.time()
     lts_meta = ha.execute("SELECT id, statistic_id, source FROM statistics_meta").fetchall()
     # ab 0.4.11 (Punkte 118/120) mit exaktem erstem und letztem start_ts je Tag
-    lts_tage = ha.execute(
+    lts_tage = scan.gruppen('statistics', tag_sql) if scan else ha.execute(
         f"SELECT metadata_id, {tag_sql('start_ts', abschnitte)}, COUNT(*), MIN(start_ts), MAX(start_ts) FROM statistics GROUP BY 1, 2").fetchall()
     schritte["statistics"] = time.time() - t
     _schritt_fertig("statistics", 4, schritte["statistics"])
 
     t = time.time()
-    kurz_tage = ha.execute(
+    kurz_tage = scan.gruppen('statistics_short_term', tag_sql) if scan else ha.execute(
         f"SELECT metadata_id, {tag_sql('start_ts', abschnitte)}, COUNT(*), MIN(start_ts), MAX(start_ts) FROM statistics_short_term GROUP BY 1, 2").fetchall()
     schritte["statistics_short_term"] = time.time() - t
     _schritt_fertig("statistics_short_term", 5, schritte["statistics_short_term"])
 
     t = time.time()
-    events_7d = ha.execute("SELECT COUNT(*) FROM events WHERE time_fired_ts >= ?", (jetzt - 7 * TAG,)).fetchone()[0]
-    ev_tage = ha.execute(
-        f"SELECT t.event_type, {tag_sql('e.time_fired_ts', abschnitte)}, COUNT(*) FROM events e "
-        "JOIN event_types t ON e.event_type_id = t.event_type_id GROUP BY 1, 2").fetchall()
+    if scan:
+        ev_tage = scan.gruppen('events', tag_sql)
+        events_7d = int(scan.info['events_recent'])
+    else:
+        events_7d = ha.execute("SELECT COUNT(*) FROM events WHERE time_fired_ts >= ?", (jetzt - 7 * TAG,)).fetchone()[0]
+        ev_tage = ha.execute(
+            f"SELECT t.event_type, {tag_sql('e.time_fired_ts', abschnitte)}, COUNT(*) FROM events e "
+            "JOIN event_types t ON e.event_type_id = t.event_type_id GROUP BY 1, 2").fetchall()
     schritte["events"] = time.time() - t
     _schritt_fertig("events", 6, schritte["events"])
 
@@ -331,11 +350,25 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     t = time.time()
     if struktur_pfad:
         try:
+            anzahl = {"states": sum(r[2] for r in st_tage), "statistics": sum(r[2] for r in lts_tage),
+                      "statistics_short_term": sum(r[2] for r in kurz_tage), "events": sum(r[2] for r in ev_tage)}
+            hauptdaten = None
+            if scan:
+                # Count payload tables in the same resumable bounded ID pages.
+                anzahl.update({name: scan.anzahl(name) for name in ('state_attributes', 'event_data')})
+                # Include orphan events in the table total, just as COUNT(*).
+                anzahl['events'] = int(scan.info['events_rows'])
+                event_summen = {}
+                for typ, _tag, n in ev_tage:
+                    event_summen[typ] = event_summen.get(typ, 0) + n
+                hauptdaten = {'event_typen': sorted(
+                    [(typ, event_summen.get(typ, 0)) for typ in scan.types.values()], key=lambda row: -row[1])}
             struktur.erfasse(ha, struktur_pfad,
-                             zeilen={"states": sum(r[2] for r in st_tage), "statistics": sum(r[2] for r in lts_tage),
-                                     "statistics_short_term": sum(r[2] for r in kurz_tage), "events": sum(r[2] for r in ev_tage)},
+                             zeilen=anzahl,
                              extra={"kurz_ids": len({r[0] for r in kurz_tage}), "lts_ids": len({r[0] for r in lts_tage})},
-                             monate=zuwachs_monate)
+                             monate=zuwachs_monate, hauptdaten=hauptdaten)
+        except lastschutz.AnalyseGestoppt:
+            raise
         except Exception:  # noqa: BLE001 – Zusatzanzeige, die Analyse soll trotzdem fertig werden
             _LOG.exception("Struktur der Datenbank konnte nicht erfasst werden")
     schritte["struktur"] = time.time() - t
@@ -345,22 +378,31 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     # Aggregation pro Entität
     info = {}
     for mid, tag, n, mn, mx in st_tage:
+        haupt_scan.pruefen()
         i = info.setdefault(mid, [0, mn, mx])
         i[0] += n
-        i[1] = min(i[1], mn)
-        i[2] = max(i[2], mx)
+        if mn is not None:
+            i[1] = mn if i[1] is None else min(i[1], mn)
+        if mx is not None:
+            i[2] = mx if i[2] is None else max(i[2], mx)
 
     lts_id_von = {sid: lid for lid, sid, _src in lts_meta}
     lts_sum, kurz_sum = {}, {}
     lts_first, lts_last, kurz_first, kurz_last = {}, {}, {}, {}
     for lid, tag, n, mn, mx in lts_tage:          # ab 0.4.11 exakte Zeitstempel statt Tagesbeginn
+        haupt_scan.pruefen()
         lts_sum[lid] = lts_sum.get(lid, 0) + n
-        lts_first[lid] = min(lts_first.get(lid, mn), mn)
-        lts_last[lid] = max(lts_last.get(lid, mx), mx)
+        if mn is not None:
+            lts_first[lid] = min(lts_first.get(lid, mn), mn)
+        if mx is not None:
+            lts_last[lid] = max(lts_last.get(lid, mx), mx)
     for lid, tag, n, mn, mx in kurz_tage:
+        haupt_scan.pruefen()
         kurz_sum[lid] = kurz_sum.get(lid, 0) + n
-        kurz_first[lid] = min(kurz_first.get(lid, mn), mn)
-        kurz_last[lid] = max(kurz_last.get(lid, mx), mx)
+        if mn is not None:
+            kurz_first[lid] = min(kurz_first.get(lid, mn), mn)
+        if mx is not None:
+            kurz_last[lid] = max(kurz_last.get(lid, mx), mx)
 
     zust = {z["entity_id"]: z.get("attributes", {}) for z in zustaende}
 
@@ -368,10 +410,12 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     if os.path.exists(neu):
         os.remove(neu)
     c = sqlite3.connect(neu)
+    ressourcen.callback(c.close)
     c.executescript(CACHE_SCHEMA)
 
     zeilen = []
     for mid, eid in meta.items():
+        haupt_scan.pruefen()
         n, mn, mx = info.get(mid, (0, None, None))
         in_reg = eid in registry
         hat_state = eid in zust
@@ -418,7 +462,10 @@ def analyse(db_pfad, cache_pfad, zustaende, registry, geloescht, purge_keep_days
     c.executemany("INSERT INTO info VALUES (?,?)", ((k, str(v)) for k, v in werte.items()))
     c.commit()
     c.close()
+    haupt_scan.pruefen()
     _ersetze_datei(neu, cache_pfad)
+    if scan:
+        scan.fertig()
     _LOG.info("Analyse fertig in %.1f s: %s", dauer, werte["schritte"])
     if zuwachs_pfad:
         try:

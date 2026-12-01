@@ -339,7 +339,7 @@ if IM_ADDON and os.environ.get("DBH_ERLAUBT"):
 
 # Punkt 164 (0.5.4): Name und Version dieser App (vom Supervisor; ohne Supervisor aus DBH_APP_NAME/DBH_APP_VERSION) –
 # die Oberfläche zeigt damit, ob sie zur stabilen App oder zur Beta gehört
-APP = {"name": os.environ.get("DBH_APP_NAME", "UGSo MariaDB Hygiene Manager"), "version": os.environ.get("DBH_APP_VERSION", "0.1.13")}
+APP = {"name": os.environ.get("DBH_APP_NAME", "UGSo MariaDB Hygiene Manager"), "version": os.environ.get("DBH_APP_VERSION", "0.1.14")}
 SCHLUESSEL = {"wert": None}     # Zugang der Integration (Punkt 62), beim Start aus /data gelesen bzw. erzeugt
 
 

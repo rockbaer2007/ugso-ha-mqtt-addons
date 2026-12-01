@@ -1,8 +1,9 @@
-# Nachricht an Raketenschnecke – zur Veröffentlichung 0.1.13 freigegeben
+# Nachricht an Raketenschnecke – am 01.12.2026 gesendet
 
-Ziel: neues Issue bei Raketenschnecke/rs-db-hygiene-manager, da dort keine
-GitHub Discussions aktiviert sind. Freigabe vom 01.12.2026 liegt vor. Erst nach
-tatsächlicher Veröffentlichung senden; Links und Testergebnisse abschließend prüfen.
+Gesendet nach Freigabe vom 01.12.2026 als GitHub-Issue, da im Originalrepo keine
+GitHub Discussions aktiviert sind:
+https://github.com/Raketenschnecke/rs-db-hygiene-manager/issues/1
+Der folgende Text dokumentiert die tatsächlich gesendete Nachricht.
 
 ## Betreff
 

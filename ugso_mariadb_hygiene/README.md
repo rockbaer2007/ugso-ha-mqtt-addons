@@ -12,7 +12,29 @@ original [MIT license and copyright](LICENSE) are retained.
 
 [Deutsch](README.de.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.13
+## Version 0.1.14 — bounded main analysis
+
+MariaDB main analysis now reads primary-key pages of at most 5,000 rows for states,
+both statistics tables and events instead of grouping entire tables in one query.
+The App saves each page and its aggregates together in its own local checkpoint.
+After cancellation or the three-minute budget, **Analyse starten / Start analysis**
+resumes the incomplete scan; there is no automatic immediate retry. A timed-out
+page is not counted and the next explicit run uses a smaller page.
+
+The five-second SQL limit and pauses remain active. Only a completed result
+replaces the previous main cache. Inserts above initial upper IDs belong to the
+next scan; this is not a transaction snapshot of live data. Checkpoints older than
+24 hours, for another target or after completion start a fresh scan. SQLite keeps
+its inherited query path. MariaDB structural attribute lengths are now explicitly
+labelled as a sample of at most 500 recent rows, in bytes.
+
+Same-App repository updates retain options, credentials, rules and existing data.
+No deletion integration installation or Recorder deletion is required.
+Local verification: 119 Python and 17 UI tests passed; a real isolated MariaDB
+run with 280,000 additional synthetic rows completed in 75.55 seconds with the
+five-second SQL limit active. [Detailed evidence and limits](docs/RELEASE_0.1.14.md).
+
+### Previous release 0.1.13
 
 Fix composed translations being translated again (English “Attributess”). Already
 translated fragments are protected; original text remains available for language

@@ -12,7 +12,30 @@ die dieser Fork erhält. [MIT-Lizenz und Urheberrecht](LICENSE) bleiben erhalten
 
 [English](README.md) · [Français](docs/fr/README.md)
 
-## Version 0.1.13
+## Version 0.1.14 — Hauptanalyse in Paketen
+
+Die MariaDB-Hauptanalyse liest Zustände, beide Statistiktabellen und Ereignisse
+jetzt in Primärschlüssel-Paketen mit höchstens 5.000 Zeilen statt mit einer großen
+Gruppierungsabfrage. Jedes Paket und seine Summen werden gemeinsam in einem
+lokalen App-Prüfpunkt gespeichert. Nach Abbruch oder dem Drei-Minuten-Laufbudget
+setzt **Analyse starten** den unvollständigen Lauf fort. Es gibt keinen sofortigen
+automatischen Wiederholungsversuch. Bei einem SQL-Zeitlimit wird das unvollständige
+Paket nicht gezählt; der nächste ausdrücklich gestartete Lauf liest kleinere Pakete.
+
+Fünf-Sekunden-SQL-Limit und Pausen bleiben aktiv. Nur ein vollständiges Ergebnis
+ersetzt den bisherigen Analyse-Cache. Neue IDs oberhalb der Startgrenzen gehören
+zum nächsten Lauf; dies ist keine Transaktionsmomentaufnahme der laufenden Datenbank.
+Nach Abschluss, Zielwechsel oder mehr als 24 Stunden beginnt eine neue Analyse.
+SQLite behält seinen bisherigen Abfragepfad. Die MariaDB-Strukturansicht kennzeichnet
+Attributlängen ausdrücklich als Stichprobe aus höchstens 500 jüngsten Zeilen in Bytes.
+
+Beim Update derselben Repo-App bleiben Optionen, Anmeldung, Regeln und vorhandene
+Daten erhalten. Weder Löschintegration noch Recorder-Löschung sind dafür nötig.
+Lokal bestanden: 119 Python- und 17 UI-Tests. Ein echter isolierter MariaDB-Lauf
+mit 280.000 zusätzlichen künstlichen Zeilen war in 75,55 Sekunden fertig, bei
+aktivem Fünf-Sekunden-SQL-Limit. [Prüfbericht und Grenzen](docs/RELEASE_0.1.14.md).
+
+### Vorherige Version 0.1.13
 
 Korrigiert die erneute Übersetzung bereits übersetzter Textteile („Attributess“).
 Übersetzte Fragmente bleiben geschützt; das Original bleibt für den Sprachwechsel

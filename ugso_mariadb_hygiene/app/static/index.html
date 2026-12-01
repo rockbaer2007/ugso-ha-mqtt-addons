@@ -6143,7 +6143,9 @@ function dashKarten(s) {
       + (d.max_state_id ? ` Die höchste <code>state_id</code> ist ${dMio(d.max_state_id)}; die Differenz zur Zeilenzahl sind bereits gelöschte Zeilen.` : "") + planerAlt,
       `${dMio(z.states)} Zeilen${platz("states")}`],
     ["state_attributes", "Attribut-Pool", "st", `Einzigartige Attribut-JSONs, per Hash dedupliziert. Im Schnitt teilen sich ${z.state_attributes ? zahl(Math.round(z.states / z.state_attributes)) : "–"} Zustandszeilen einen Satz.`
-      + (al[0] ? ` Die Länge liegt im Mittel bei ${zahl(Math.round(al[0]))} Zeichen, maximal bei ${zahl(al[1])}.` : ""), `${zahl(z.state_attributes)} Zeilen${platz("state_attributes")}`],
+      + (al[0] ? (d.attr_laenge_geschaetzt
+        ? ` Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel ${zahl(Math.round(al[0]))} Bytes, Maximum ${zahl(al[1])} Bytes.`
+        : ` Die Länge liegt im Mittel bei ${zahl(Math.round(al[0]))} Zeichen, maximal bei ${zahl(al[1])}.`) : ""), `${zahl(z.state_attributes)} Zeilen${platz("state_attributes")}`],
     ["events / event_types", "Event-Bus", "ev", [`Service-Aufrufe, Automationsauslöser, Registry-Änderungen, Start und Stopp von HA, eigene Events. Spanne ${dDatum(zr.events?.[0])} bis ${dDatum(zr.events?.[1])}.`,
       ...(evListe ? ["Häufigste Typen:", evListe] : [])], `${dMio(z.events)} Zeilen · ${zahl(z.event_types)} Typen${platz("events")}`],
     ["event_data", "Event-Nutzlast", "ev", "JSON-Inhalt der Events, dedupliziert. Bei Service-Aufrufen mit Domain, Service und Daten.", `${zahl(z.event_data)} Zeilen${platz("event_data")}`],

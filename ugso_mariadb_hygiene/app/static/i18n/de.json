@@ -1,4 +1,7 @@
 {
+  "Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel": "Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel",
+  "Bytes, Maximum": "Bytes, Maximum",
+  "Bytes.": "Bytes.",
   "Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.",
   "MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.",
   "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.": "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.",

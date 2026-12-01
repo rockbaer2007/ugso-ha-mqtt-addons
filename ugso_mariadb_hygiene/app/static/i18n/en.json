@@ -1,4 +1,7 @@
 {
+  "Stichprobe (höchstens 500 jüngste Attributzeilen): Mittel": "Sample (up to 500 latest attribute rows): average",
+  "Bytes, Maximum": "bytes, maximum",
+  "Bytes.": "bytes.",
   "Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "Analysis access is read-only; deletion requests run through the HA Recorder.",
   "MariaDB: Speichergrößen sind Schätzwerte. Analysezugriffe sind ausschließlich lesend; Löschaufträge laufen über den HA-Recorder.": "MariaDB: storage sizes are estimates. Analysis access is read-only; deletion requests run through the HA Recorder.",
   "SQLite: Die Recorder-Datei wird nur lesend geöffnet. Löschaufträge laufen ausschließlich über den HA-Recorder.": "SQLite: the Recorder file is opened read-only. Deletion requests run exclusively through the HA Recorder.",

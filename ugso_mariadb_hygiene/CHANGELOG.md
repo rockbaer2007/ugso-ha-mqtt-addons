@@ -1,5 +1,13 @@
 # Changelog
 
+## UGSo 0.1.14 — Hauptanalyse ohne große Gruppierungsabfrage
+
+- MariaDB-Zustände, Statistik und Ereignisse in ID-Paketen mit höchstens 5.000 Zeilen lesen; Summen und Fortschritt gemeinsam in einem lokalen App-Prüfpunkt speichern. Bisheriger vollständiger Cache bleibt bis zum Abschluss erhalten.
+- Fünf-Sekunden-Limit, Pausen und Drei-Minuten-Laufbudget bleiben aktiv. Mit „Analyse starten“ einen unvollständigen Lauf fortsetzen. Nach Fehler 1969 kleinere Pakete beim nächsten bewussten Start; keine sofortige automatische Wiederholung.
+- Strukturansicht verwendet vorhandene Ereignissummen und paketweise Payload-Zählungen; Attributlängen und Spaltengrößen aus begrenzten Stichproben. Stichprobenkennzeichnung DE/EN/FR. SQLite-Abfragen erhalten.
+- Optionen, Anmeldung, Regeln und Löschfreigaben unverändert. Kein HA-Zugriff und keine Recorder-Löschung für diese lokale Qualifizierung.
+- 119 Python- und 17 UI-Tests bestanden. Echte lokale MariaDB: 280.000 zusätzliche künstliche Zeilen in 75,55 Sekunden einschließlich Strukturansicht; Fünf-Sekunden-SQL-Limit aktiv, Tageszahlen unabhängig gegengeprüft.
+
 ## UGSo 0.1.13 – Übersetzungskorrektur und Veröffentlichung im Sammelrepo
 
 - Bereits übersetzte Fragmente vor erneuter Ersetzung schützen: „Attributess“ im englischen Dialog korrigiert, Original für Sprachwechsel erhalten. Gerenderte Dialoge und beide Backends geprüft.
