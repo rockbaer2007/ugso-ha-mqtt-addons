@@ -1,5 +1,13 @@
 # HA Logic Studio Pro
 
+## 0.1.139 – 01.12.2026
+
+- Neuer Baustein „Beim Projektstart“ in Blocks JS: Aktionen einmal pro Projektstart, auch bei gespeichertem App-Autostart. Aktuelle Zustände werden aus der bestehenden HA-Verbindung gelesen; folgende Aktionen warten weiterhin auf Schreibbestätigungen.
+- Änderungsauslöser bleiben unabhängig. Kein erneuter Init-Lauf durch Öffnen/Neuladen des Editors, Zustandswechsel oder Wiederverbindung. Stoppen und erneutes Starten führt den Init-Teil wieder einmal aus.
+- Blocks A bietet den entsprechenden nativen Startauslöser in „Wenn“ der Automation: einmal bei Home-Assistant-Start, nicht beim Öffnen des Editors oder App-Neustart. Kein eigener Blocks-A-Runtime-Start wird vorgetäuscht.
+- Beschriftungen und Hilfetexte vollständig DE/EN/FR. Bestehende Projekte, Autostart-Optionen, Freigaben und Einstellungen bleiben erhalten; kein Init-Baustein wird automatisch in vorhandene Projekte eingefügt.
+- Lokale und HA-Prüfergebnisse im zugehörigen Prüfbericht.
+
 ## 0.1.138 – 28.11.2026
 
 - Fehlenden Autostart für Blocks JS ergänzt: „Beim Start der App ausführen“ pro Projekt aktivieren und speichern. Play allein setzt diese Option nicht.

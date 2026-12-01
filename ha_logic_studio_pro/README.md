@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.138** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.138) · [English](README.en.md)
+**Version 0.1.139** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.139) · [English](README.en.md)
+
+## Neu in 0.1.139
+
+Unter **Trigger** steht **Beim Projektstart**. In Blocks JS läuft der Inhalt genau einmal, wenn das Projekt startet: aktuelle Entitätszustände lesen, mit Falls/Sonst prüfen und Sensorwerte setzen. Aktionen laufen von oben nach unten und warten auf ihre Schreibbestätigung. Danach übernehmen die normalen Änderungsauslöser. Editor-Neuladen, Zustandsänderungen und Wiederverbindungen wiederholen den Init-Teil nicht. Stoppen und erneut Play startet ihn wieder einmal; gespeicherter App-Autostart ebenso.
+
+**Blocks A:** Den Baustein in **Wenn** der nativen Automation einsetzen, Aktionen wie gewohnt in **Dann**. Er erzeugt `homeassistant` / `start`, läuft also bei HA-Start. Blocks A hat keinen eigenen Studio-Play-Start. App-Neustart, Editor-Öffnen oder Automations-Neuladen lösen ihn nicht aus. Die Automation muss in HA gespeichert und aktiviert sein. Bestehende Projekte und Freigaben werden nicht verändert. [Prüfbericht](TESTREPORT-0.1.139.md).
 
 ## Neu in 0.1.138
 
