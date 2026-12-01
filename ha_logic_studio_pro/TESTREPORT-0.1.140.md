@@ -40,9 +40,31 @@ Kein Wiederherstellungstest dieser HA-Sicherung.
 
 ## HA-Prüfung
 
-Live-Prüfung des veröffentlichten Pakets auf .193 steht noch aus.
-Vorhandener eigener Helfer `input_boolean.logic_studio_runtime_test` und
-`sensor.ugso_sensor_state_133` vorgesehen. Keine physischen Geräte erforderlich.
+Am 1. Dezember 2026 auf .193 mit dem veröffentlichten ZIP geprüft;
+SHA-256 vor Installation identisch, installierte Version 0.1.140 bestätigt.
+Verwendet wurden ausschließlich der eigene virtuelle Helfer
+`input_boolean.logic_studio_runtime_test` und `sensor.ugso_sensor_state_133`.
+Keine physischen Geräte geschaltet und keine Freigaben erweitert.
+
+- Aktionsbestätigung mit aktuellem HA-Feedback erfolgreich; Status `on` und
+  Ein-Zweig ausgeführt. Separate Rückmelde-Entität erzeugt erwarteten Timeout.
+- Absichtlich unpassende Aktion liefert `action_error`; das Projekt läuft weiter.
+  Fehlende Entität führt in den Unbekannt-Zweig.
+- Kontrollierte Wertefolge `90, 101, 99, 101`, danach `95, 101`: Schwelle
+  über 100 mit Hysterese 5 löst zweimal aus. 99 schaltet nicht erneut scharf,
+  95 schon. Haltezeit feuert erst nach ununterbrochenem letzten Zustand 101.
+- Pro Wertefolge je ein Entprell- und Drosselaufruf: Drosseln verwendet den
+  ersten Wert 90 bzw. 95, Entprellen den letzten Wert 101.
+- Gestoppter Entprellfilter erzeugt keine Ausgabe. Insgesamt 15 erwartete
+  Protokollzeilen, keine unerwartete Ausgabe.
+- Danach nur eigenes Testprojekt gestoppt und dessen Autostart ausgeschaltet.
+  Ursprüngliche Zustände und sämtliche Attribute beider Testentitäten
+  wiederhergestellt; App-Optionen mit der Sicherung identisch.
+- Alle 64 zuvor vorhandenen Projekte weiterhin vorhanden; keine bearbeitet,
+  gestartet oder gestoppt. Zwei eigene neue Beispiele bleiben erhalten.
+
+Live geprüft wurden die oben genannten Pfade in Blocks JS. JS-/TS-API,
+Reconnect und weitere Grenzfälle sind zusätzlich durch lokale Tests abgedeckt.
 
 ## Grenzen
 

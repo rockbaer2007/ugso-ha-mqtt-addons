@@ -17,6 +17,8 @@ Vorhandene Projekte, Optionen und Freigaben bleiben erhalten. Keine zusätzliche
 
 **Lokal geprüft:** 121 Node- und 17 Server-Tests erfolgreich, einschließlich echter QuickJS-Ausführung mit isolierter HA-Verbindung, Rechteprüfung, Timeout, Reconnect, verschachtelter Funktionen und Speichern/Laden DE/EN/FR. [Anleitung DE/EN/FR und JS-/TS-Beispiel](docs/state-tools.md) · [Prüfbericht](TESTREPORT-0.1.140.md).
 
+**Auf .193 geprüft:** Am 1. Dezember 2026 mit 0.1.140 nach Sicherung erfolgreich getestet: Aktionsbestätigung, Timeout, Fehler ohne Projektstopp, Ein/Aus/Unbekannt, Haltezeit, Hysterese und Entprellen/Drosseln/Stoppen. Nur virtuelle Testentitäten verwendet; anschließend Zustände und Attribute wiederhergestellt. App-Optionen unverändert, alle 64 bestehenden Projekte erhalten. Eigene Beispiele bleiben gestoppt, ohne Autostart.
+
 ## Neu in 0.1.139
 
 Unter **Trigger** steht **Beim Projektstart**. In Blocks JS läuft der Inhalt genau einmal, wenn das Projekt startet: aktuelle Entitätszustände lesen, mit Falls/Sonst prüfen und Sensorwerte setzen. Aktionen laufen von oben nach unten und warten auf ihre Schreibbestätigung. Danach übernehmen die normalen Änderungsauslöser. Editor-Neuladen, Zustandsänderungen und Wiederverbindungen wiederholen den Init-Teil nicht. Stoppen und erneut Play startet ihn wieder einmal; gespeicherter App-Autostart ebenso.

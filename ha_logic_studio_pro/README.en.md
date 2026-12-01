@@ -17,6 +17,8 @@ Existing projects, options and permissions are preserved. No additional integrat
 
 **Locally verified:** 121 Node tests and 17 server tests passed, including real QuickJS execution with isolated HA communication, permissions, timeout, reconnection, nested procedures and save/load in DE/EN/FR. [Guide DE/EN/FR and JS/TS example](docs/state-tools.md) · [Test report](TESTREPORT-0.1.140.md).
 
+**Verified on .193:** Version 0.1.140 passed controlled tests after backup on 1 December 2026: action confirmation, timeout, error without stopping the project, on/off/unknown, stable state, hysteresis and debounce/throttle/cancel. Only virtual test entities were used; their states and attributes were restored afterwards. App options are unchanged and all 64 existing projects preserved. New examples remain stopped with autostart disabled.
+
 ## New in 0.1.139
 
 **Trigger → When project starts** runs its contents once per Blocks JS project start: read current entity states, check them with If/Else and set sensor values. Actions run from top to bottom and await write confirmation. Normal change triggers handle subsequent changes. Reloading the editor, state changes and reconnections do not repeat initialization. Stop and Play runs it once again, as does saved app autostart.
