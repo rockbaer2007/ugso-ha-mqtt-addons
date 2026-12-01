@@ -26,7 +26,11 @@ et reçoit son propre budget de trois minutes. Si elle s’arrête, l’interfac
 distingue l’analyse principale terminée de cette seconde phase interrompue.
 SQLite, paramètres, règles et données Recorder sont conservés.
 
-[Vérifications et limites](../RELEASE_0.1.15.md).
+Vérifié sur .197 le 1 décembre 2026 : un seul démarrage a terminé l’analyse
+principale en 46:54 minutes avec pauses automatiques, sans reprise manuelle ni
+faux arrêt. Résultats conservés après redémarrage, options originales rétablies,
+aucune suppression. Les 124 tests Python et 19 tests d’interface ont réussi
+localement. [Vérifications et limites](../RELEASE_0.1.15.md).
 
 ### Version précédente 0.1.14 — analyse principale par lots
 

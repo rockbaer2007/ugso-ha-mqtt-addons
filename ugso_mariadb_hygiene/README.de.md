@@ -27,7 +27,11 @@ weiterhin ihre ausdrückliche Freigabe. Hält sie an, zeigt die Oberfläche
 „Hauptanalyse abgeschlossen; Attributanalyse angehalten“. SQLite bleibt unverändert.
 Einstellungen, Regeln und Recorderdaten werden durch das Update nicht geändert.
 
-[Prüfbericht und Einschränkungen](docs/RELEASE_0.1.15.md).
+Auf .197 am 01.12.2026 geprüft: Einmal gestartete Hauptanalyse in 46:54 Minuten
+vollständig abgeschlossen, mit automatischen Pausen, ohne manuelle Fortsetzung
+oder falsche Stoppmeldung. Ergebnisse nach App-Neustart erhalten, alle
+Originaloptionen wiederhergestellt, nichts gelöscht. Lokal bestanden alle
+124 Python- und 19 UI-Tests. [Prüfbericht und Einschränkungen](docs/RELEASE_0.1.15.md).
 
 ### Vorherige Version 0.1.14 — Hauptanalyse in Paketen
 

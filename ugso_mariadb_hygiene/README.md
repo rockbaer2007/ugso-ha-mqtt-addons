@@ -25,6 +25,10 @@ budget and still requires explicit permission. If it stops, the interface clearl
 distinguishes the completed main analysis from the stopped attribute phase.
 SQLite is unchanged. The update preserves settings, rules and Recorder data.
 
+Verified on .197 on 1 December 2026: one main-analysis start completed in 46:54
+minutes with automatic rests, without manual continuation or a false stop message.
+Results survived an App restart; all original options were restored and nothing
+was deleted. All 124 Python and 19 UI tests passed locally.
 [Test evidence and limitations](docs/RELEASE_0.1.15.md).
 
 ### Previous version 0.1.14 — bounded main analysis
