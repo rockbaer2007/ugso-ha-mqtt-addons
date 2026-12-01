@@ -5,6 +5,7 @@ import {guestTimeApi, sunTimeAttributes, timeOperations} from './ha-time.mjs';
 import {importedSystem} from './imported-system.mjs';
 import {scriptRequests} from './script-requests.mjs';
 import {prepareSource} from './source-errors.mjs';
+import {stateToolsSource} from './state-tools.mjs';
 
 function report(type, text = '', line) {
   process.stdout.write(JSON.stringify({type, text: text.slice(0, 1000), line}) + '\n');
@@ -24,6 +25,7 @@ try {
   let httpRequests = 0;
   let ticker;
   let failed = false;
+  let guestReady = false;
   function fail(error) {
     if (failed) return;
     failed = true;
@@ -38,7 +40,10 @@ try {
     catch (error) { fail(error); }
   }
   const ha = homeAssistant ? await connectHomeAssistant(homeAssistant, dispatch, fail, WebSocket,
-    online => report('log', online ? 'HA-Verbindung wiederhergestellt.' : 'HA-Verbindung getrennt. Neuer Versuch folgt.')) : null;
+    online => {
+      report('log', online ? 'HA-Verbindung wiederhergestellt.' : 'HA-Verbindung getrennt. Neuer Versuch folgt.');
+      if (guestReady) dispatch({type: 'connection', online});
+    }) : null;
   const localTime = scheduleClock(ha?.timezone);
   const time = timeOperations(ha?.timezone);
   function evaluate(code, file = 'studio-runtime.js') {
@@ -136,13 +141,13 @@ try {
         .then(response => dispatch({type: 'httpGet', id, response}), fail)
         .finally(() => { httpRequests--; });
     } else if (operation === 'event') ha.subscribe(args[0]);
-    else if (['sensorState', 'action', 'publishMqtt', 'notify', 'fireEvent'].includes(operation)) {
+    else if (['sensorState', 'action', 'actionChecked', 'publishMqtt', 'notify', 'fireEvent'].includes(operation)) {
       const [id, ...data] = args;
       const request = operation === 'sensorState' ? ha.setSensorState(...data) :
-        operation === 'action' ? ha.call(...data) : ha.sendto(operation, data);
+        operation === 'action' ? ha.call(...data) : operation === 'actionChecked' ? ha.callRecoverable(...data) : ha.sendto(operation, data);
       request.then(state => dispatch({type: 'sensorWrite', id, state: operation === 'sensorState' ? state : undefined}), error => {
         dispatch({type: 'sensorWrite', id, error: error.message});
-        fail(error);
+        if (operation !== 'actionChecked') fail(error);
       });
     }
     else throw new Error('Unbekannte HA-Anfrage.');
@@ -170,6 +175,7 @@ try {
         const result = callback(...args);
         if (result && typeof result.then === 'function') result.catch(error =>
           call('projectError', String(error?.message ?? error).slice(0, 1000), String(error?.stack ?? '').slice(0, 8000)));
+        return result;
       };
       const state = entity => JSON.parse(call('state', entity));
       const register = (type, target, attribute, callback) => {
@@ -198,11 +204,19 @@ try {
         catch (error) { sensorCallbacks.delete(id); reject(error); }
       });
       const callAction = (action, entity, data = {}) => requestWrite('action', action, entity, data);
+      ${stateToolsSource}
+      const stateTools = createStateTools({read: state,
+        action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
+        invoke, now: () => Date.now()});
       const timeRequest = (op, args) => JSON.parse(call('time', op, args));
       const astroTimeRequest = (event, offset) => Number(call('astroTime', event, offset));
       ${importedSystem}
       ${scriptRequests}
-      const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log, timeout: (n,d,fn) => timer(n,d,fn,false),
+      const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
+        binaryStatus: stateTools.binaryStatus, actionAndWait: stateTools.actionAndWait,
+        onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
+        debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
+        timeout: (n,d,fn) => timer(n,d,fn,false),
         importedScriptResponse: (action, data, callback) => requestHttp('scriptResponse', action, callback, data),
         pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
         publishMqtt: (topic, message, retain = false) => requestWrite('publishMqtt', topic, message, retain),
@@ -255,6 +269,7 @@ try {
       globalThis.setState = ha.setState;
       invoke(run, ha, log);
       const tick = now => {
+        stateTools.tick();
         for (const [name, item] of [...timers]) {
           if (item.due > now || timers.get(name) !== item) continue;
           if (item.repeat) item.due = now + item.period;
@@ -263,6 +278,8 @@ try {
         }
       };
       const studioDispatch = event => {
+        if (event.type === 'connection') { stateTools.connection(event.online); return; }
+        stateTools.dispatch(event);
         if (event.type === 'sensorWrite') {
           const pending = sensorCallbacks.get(event.id);
           sensorCallbacks.delete(event.id);
@@ -298,6 +315,8 @@ try {
       return {tick, studioDispatch};
     })(runtimeLog, runtimeBridge, async (ha, log) => {\n`, '\n});'), project.file);
   if (!failed) {
+    guestReady = true;
+    if (ha && !ha.connected()) dispatch({type: 'connection', online: false});
     ha?.start();
     report('running');
   }

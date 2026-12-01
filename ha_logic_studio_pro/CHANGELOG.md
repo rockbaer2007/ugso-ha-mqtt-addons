@@ -1,5 +1,14 @@
 # HA Logic Studio Pro
 
+## 0.1.140 – 01.12.2026
+
+- Blocks JS und JS/TS: Aktion ausführen und auf den aktuellen HA-Zielzustand warten, mit Erfolgs- und Zeitlimit-/Fehlerzweig. Beobachtete Entität separat wählbar; READ und WRITE bleiben getrennt. Keine Wiederholung, keine zusätzlichen Freigaben.
+- Ein/Aus-Prüfung mit drei Zweigen und Statuswert on/off/unknown. Fehlende, nicht verfügbare und andere Zustände werden nicht als wahr behandelt; bestehende Wert-/Zustandsbausteine bleiben unverändert.
+- Neue Zustand-hält-Trigger und numerische Schwellen mit Hysterese. Kein impliziter Startauslöser. Haltezeiten werden bei Wechsel und Verbindungsabbruch zurückgesetzt; ungültige Zahlen lösen keinen Impuls aus.
+- Benanntes Entprellen (letzter Aufruf nach Ruhezeit), Drosseln (erster Aufruf, kein Nachlauf) und Stoppen eines Zeitfilters. Namen sind projektlokal, laufende Callbacks desselben Filters überlappen nicht. Wartende Filter werden bei Verbindungsverlust verworfen.
+- Simulator mit virtueller Zeit und ausdrücklich simuliertem Feedback, JS/TS-API und Beschriftungen/Hilfe DE/EN/FR ergänzt. Bestehende Projekte, Optionen und Autostart bleiben erhalten. Blocks A nutzt weiterhin seine nativen HA-Funktionen; keine Blockly-/YAML-Migration.
+- Prüfstand und Grenzen im Prüfbericht 0.1.140.
+
 ## 0.1.139 – 01.12.2026
 
 - Neuer Baustein „Beim Projektstart“ in Blocks JS: Aktionen einmal pro Projektstart, auch bei gespeichertem App-Autostart. Aktuelle Zustände werden aus der bestehenden HA-Verbindung gelesen; folgende Aktionen warten weiterhin auf Schreibbestätigungen.

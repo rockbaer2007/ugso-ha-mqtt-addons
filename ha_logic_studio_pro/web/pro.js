@@ -7,7 +7,7 @@ import {helperDomains, helperSpec, provisionHelper} from './iobroker-create-stat
 import {parseDocument} from './vendor/pro-yaml.js';
 import {makeYaml, validateYaml, importHaJson, readRuleFields, makeRulesJavaScript, ruleWeekdays, maxRuleGroupDepth} from './pro-yaml-model.js?v=0.1.100';
 import {connectLanguage, locales, translate} from './i18n.js';
-import {translatePro} from './pro-locales.js?v=0.1.139';
+import {translatePro} from './pro-locales.js?v=0.1.140';
 import {mountCodeEditor} from './vendor/pro-code.js';
 import {mountYamlEditor} from './vendor/yaml-editor.js?v=0.1.92';
 import {checkHaYaml} from './yaml-ha-check.js?v=0.1.91';
@@ -2634,7 +2634,7 @@ async function renderBlocks(panel, project, id) {
   panel.append(workspace);
   try {
     const [{mountBlocks, importIoBroker, validateBlockSnapshot}, callmebotCatalogs] = await Promise.all([
-      import('./vendor/pro-blocks.js?v=0.1.139'),
+      import('./vendor/pro-blocks.js?v=0.1.140'),
       project.type === 'blocks-js' ? fetch('./api/callmebot', {signal: AbortSignal.timeout(3000)})
         .then(response => response.ok ? response.json() : {}).catch(() => ({})) : {},
     ]);
@@ -2915,6 +2915,9 @@ function renderJavaScript(panel, project) {
   toolIcon(expert, 'tools', 'Debug-Einstellungen', () => debugTools(project));
   toolIcon(expert, 'help', 'Skript-API anzeigen', () => editorDialog('Skript-API', element('pre',
     'ha.readState(entity)\nha.readAttribute(entity, attribute)\nha.callAction(action, entity, data)\n' +
+    'ha.binaryStatus(entity)\nha.actionAndWait(action, entity, {entity, state, timeoutMs, data})\n' +
+    'ha.onStateFor(entity, state, ms, callback)\nha.onThreshold(entity, direction, threshold, hysteresis, callback)\n' +
+    'ha.debounce(name, ms, callback)\nha.throttle(name, ms, callback)\nha.cancelGate(name, kind)\n' +
     'ha.onState(entity, callback)\nha.onEvent(event, callback)\nha.schedule(schedule, callback)\n' +
     'ha.timeout(name, ms, callback)\nha.log(message)')));
   renderCode(panel, project);

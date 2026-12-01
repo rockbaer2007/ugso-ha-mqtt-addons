@@ -2,7 +2,20 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.139** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.139) · [English](README.en.md)
+**Version 0.1.140** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.140) · [English](README.en.md)
+
+## Neu in 0.1.140
+
+Blocks JS und JS/TS erhalten vier Ergänzungen:
+
+- **Aktionen:** Aktion ausführen und auf den aktuellen HA-Zielzustand warten. Aktions- und Rückmelde-Entität getrennt auswählbar; Erfolgs- und Zeitlimit-/Fehlerzweig, Ergebniswert, kein automatischer Retry.
+- **Konvertierung:** Ein/Aus-Prüfung mit on/off/unbekannt sowie Statuswert on/off/unknown. Nicht verfügbare Entitäten werden nicht als wahr behandelt. Die bisherigen Wert-/Zustandsbausteine bleiben unverändert.
+- **Trigger:** Zustand bleibt für eine Haltezeit bestehen; Zahlenwert kreuzt eine Schwelle mit Hysterese. Kein Startimpuls; ungültige Zahlen lösen nicht aus. Haltezeiten starten nach einem Zustandswechsel und werden bei Unterbrechung zurückgesetzt.
+- **Timeouts:** Entprellen führt den letzten Aufruf nach Ruhezeit aus, Drosseln den ersten ohne Nachlauf. Namen gelten pro Projekt; wartende Filter lassen sich stoppen. Äußere Folgeblöcke warten nicht auf diese Callbacks.
+
+Vorhandene Projekte, Optionen und Freigaben bleiben erhalten. Keine zusätzliche Integration; Blocks A behält seine nativen HA-Funktionen. UI-Zeiten in Sekunden, JS/TS in Millisekunden. Wartende Filter und Haltezeiten werden bei Verbindungsverlust verworfen; keine Persistenz über App-Neustarts. Eine HA-Rückmeldung ist bei optimistischen Entitäten keine unabhängige physische Gerätebestätigung.
+
+**Lokal geprüft:** 121 Node- und 17 Server-Tests erfolgreich, einschließlich echter QuickJS-Ausführung mit isolierter HA-Verbindung, Rechteprüfung, Timeout, Reconnect, verschachtelter Funktionen und Speichern/Laden DE/EN/FR. [Anleitung DE/EN/FR und JS-/TS-Beispiel](docs/state-tools.md) · [Prüfbericht](TESTREPORT-0.1.140.md).
 
 ## Neu in 0.1.139
 

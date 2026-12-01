@@ -12,6 +12,7 @@ type StudioSchedule =
   | {trigger: 'iobroker'; schedule: unknown};
 type StudioScheduleEvent = {type: 'schedule'; index: number | string; time: string; weekday: string} | undefined;
 type StudioHistoryPoint = {ts: number; val: string | number};
+type StudioWaitResult = {ok: boolean; reason: 'success' | 'timeout' | 'action_error' | 'disconnected'; error?: string};
 
 declare const ha: {
   log(message: string): void;
@@ -25,6 +26,18 @@ declare const ha: {
   setSensorState(entity: string, value: string | number): Promise<string>;
   setText(entity: string, value: string): Promise<void>;
   callAction(action: string, entity: string, data?: StudioData): Promise<void>;
+  /** Raw on/off, or unknown for missing, unavailable and other states. */
+  binaryStatus(entity: string): 'on' | 'off' | 'unknown';
+  /** Requires WRITE for the action target and READ for the observed entity. No retry. */
+  actionAndWait(action: string, entity: string, options: {entity?: string; state: string; timeoutMs: number; data?: StudioData}): Promise<StudioWaitResult>;
+  /** Starts only on a subsequent transition into the requested state. Milliseconds, at most 24 hours. */
+  onStateFor(entity: string, state: string, milliseconds: number, callback: StudioCallback<StudioStateChange>): () => void;
+  onThreshold(entity: string, direction: 'above' | 'below', threshold: number, hysteresis: number, callback: StudioCallback<StudioStateChange>): () => void;
+  /** Trailing edge: latest call after a quiet period. Names are project-local. */
+  debounce(name: string, milliseconds: number, callback: StudioTimerCallback): boolean;
+  /** Leading edge: ignore further calls until the interval expires and the callback has finished. */
+  throttle(name: string, milliseconds: number, callback: StudioTimerCallback): boolean;
+  cancelGate(name: string, kind?: 'debounce' | 'throttle'): boolean;
   onState(entity: string, callback: StudioCallback<StudioStateChange>): void;
   onAttribute(entity: string, name: string, callback: StudioCallback<StudioStateChange>): void;
   onEvent(name: string, callback: StudioCallback<unknown>): void;

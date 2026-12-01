@@ -1,6 +1,7 @@
 import {guestTimeApi} from './ha-time.mjs';
 import {importedSystem} from './imported-system.mjs';
 import {scriptRequests} from './script-requests.mjs';
+import {stateToolsSource} from './state-tools.mjs';
 // Runs inside QuickJS. Each test has its own event queue and virtual timers.
 export const simulatedEvents = String.raw`
 (async (api, report, run) => {
@@ -14,6 +15,7 @@ export const simulatedEvents = String.raw`
     if (result && typeof result.then === 'function') result.catch(error => {
       globalThis.studioTestError = [String(error?.message ?? error), String(error?.stack ?? '')];
     });
+    return result;
   };
   const register = (type, target, attribute, callback) => {
     if (typeof target !== 'string' || !target.trim() || typeof callback !== 'function' ||
@@ -37,6 +39,16 @@ export const simulatedEvents = String.raw`
   };
   ${importedSystem}
   ${scriptRequests}
+  ${stateToolsSource}
+  const toolSnapshots = new Map();
+  const readToolState = entity => toolSnapshots.has(entity) ? toolSnapshots.get(entity) : JSON.parse(api.stateSnapshot(entity));
+  const stateTools = createStateTools({read: readToolState, invoke, now: () => now,
+    action: async (action, entity, data) => {
+      const previous = readToolState(entity);
+      api.simulateCheckedAction(action, entity, JSON.stringify(data));
+      toolSnapshots.delete(entity);
+      stateTools.dispatch({type: 'state', entity, previous, current: readToolState(entity)});
+    }});
   const checkRestAction = action => {
     if (!/^rest_command\.[a-z0-9_]+$/.test(action) || action === 'rest_command.reload') {
       throw new Error('Invalid REST command.');
@@ -44,11 +56,14 @@ export const simulatedEvents = String.raw`
   };
   const ha = Object.freeze({
     ...api,
-    setSensorState: async (entity, value) => { api.setSensorState(entity, value); return api.readState(entity); },
+    setSensorState: async (entity, value) => { api.setSensorState(entity, value); toolSnapshots.delete(entity); return api.readState(entity); },
     setState: async (...args) => api.setState(...args),
     setNumber: async (...args) => api.setNumber(...args),
     setText: async (...args) => api.setText(...args),
     requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute,
+    binaryStatus: stateTools.binaryStatus, actionAndWait: stateTools.actionAndWait,
+    onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
+    debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
     ${guestTimeApi}
     publishMqtt: async (topic, message, retain = false) => report(JSON.stringify({type: 'mqtt', topic, message, retain})),
     notify: async (entity, message, title = '') => report(JSON.stringify({type: 'notify', entity, message, title})),
@@ -112,6 +127,20 @@ export const simulatedEvents = String.raw`
   globalThis.log = value => ha.log(String(value));
   delete globalThis.reportSimulatedEvent;
   invoke(run);
+  for (let flush = 0; flush < 8; flush++) await Promise.resolve();
+  for (const subscription of stateTools.subscriptions()) {
+    const values = subscription.kind === 'stable'
+      ? [subscription.expected === 'on' ? 'off' : 'on', subscription.expected]
+      : subscription.direction === 'above'
+        ? [String(subscription.threshold - subscription.hysteresis - 1), String(subscription.threshold + 1)]
+        : [String(subscription.threshold + subscription.hysteresis + 1), String(subscription.threshold - 1)];
+    for (const value of values) {
+      const entity = subscription.entity, previous = readToolState(entity), current = {state: value, attributes: previous?.attributes ?? {}};
+      toolSnapshots.set(entity, current);
+      report(JSON.stringify({type: 'simulated-state-tool', entity, state: value}));
+      stateTools.dispatch({type: 'state', entity, previous, current});
+    }
+  }
   for (const [name, callback] of [...namedSchedules]) {
     if (namedSchedules.get(name) !== callback) continue;
     report(JSON.stringify({type: 'simulated-event', event: 'schedule', target: name}));
@@ -148,15 +177,20 @@ export const simulatedEvents = String.raw`
     }
     await Promise.resolve();
   }
-  for (let steps = 0; timers.size; steps++) {
+  for (let steps = 0; timers.size || Number.isFinite(stateTools.nextDue()); steps++) {
     if (steps >= 64) throw new Error('Simulated timer limit reached');
-    const [name, next] = [...timers].reduce((a, b) => a[1].at <= b[1].at ? a : b);
-    now = next.at;
-    if (--next.remaining === 0) timers.delete(name);
-    else next.at += next.delay;
-    if (typeof name === 'string') report(JSON.stringify({type: 'simulated-timer', name, elapsedMs: now}));
-    invoke(next.callback);
-    await Promise.resolve();
+    const entry = timers.size ? [...timers].reduce((a, b) => a[1].at <= b[1].at ? a : b) : null;
+    const due = Math.min(entry?.[1].at ?? Infinity, stateTools.nextDue());
+    now = Math.max(now, due);
+    stateTools.tick();
+    if (entry && entry[1].at <= now) {
+      const [name, next] = entry;
+      if (--next.remaining === 0) timers.delete(name);
+      else next.at += next.delay;
+      if (typeof name === 'string') report(JSON.stringify({type: 'simulated-timer', name, elapsedMs: now}));
+      invoke(next.callback);
+    }
+    for (let flush = 0; flush < 8; flush++) await Promise.resolve();
   }
 })
 `;

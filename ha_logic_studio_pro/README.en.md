@@ -2,7 +2,20 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.139** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.139) · [Deutsch](README.md)
+**Version 0.1.140** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.140) · [Deutsch](README.md)
+
+## New in 0.1.140
+
+Blocks JS and JS/TS gain four additions:
+
+- **Actions:** run an action and await the current HA target state. Separate action/feedback entity selectors; success and timeout/error branches, result value and no automatic retry.
+- **Conversion:** on/off/unknown branches and an on/off/unknown status value. Unavailable entities are never coerced to true. Existing value/state blocks are unchanged.
+- **Triggers:** hold a state for a duration; cross a numeric threshold with hysteresis. No startup pulse; invalid numbers never trigger. Hold times start on a transition and reset when interrupted.
+- **Timeouts:** debounce runs the latest call after a quiet period; throttle runs the first with no trailing call. Names are project-local; pending filters can be cancelled. Outer following blocks do not wait for these callbacks.
+
+Existing projects, options and permissions are preserved. No additional integration; Blocks A retains native HA functionality. UI durations use seconds, JS/TS milliseconds. Disconnects discard pending filters and hold times; no persistence across app restarts. An optimistic HA entity cannot independently confirm a physical device movement.
+
+**Locally verified:** 121 Node tests and 17 server tests passed, including real QuickJS execution with isolated HA communication, permissions, timeout, reconnection, nested procedures and save/load in DE/EN/FR. [Guide DE/EN/FR and JS/TS example](docs/state-tools.md) · [Test report](TESTREPORT-0.1.140.md).
 
 ## New in 0.1.139
 

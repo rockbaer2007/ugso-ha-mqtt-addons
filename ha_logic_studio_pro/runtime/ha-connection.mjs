@@ -234,6 +234,10 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
         request.catch(error => { if (!closed) fail(error); });
         return request;
       },
+      // Same target/action validation; the checked-wait block owns its error branch.
+      callRecoverable(action, entity, data) {
+        return send(actionCommand(action, entity, data, writeTargets));
+      },
       sendto(operation, args) {
         const request = send(sendtoCommand(operation, args, sendtoPermissions));
         request.catch(error => { if (!closed) fail(error); });
@@ -310,6 +314,7 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       current?.subscribe(type)?.catch(fail);
     },
     call(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.call(...args); },
+    callRecoverable(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.callRecoverable(...args); },
     async setSensorState(entity, value) {
       if (!current) throw new Error('HA-Verbindung getrennt.');
       const connection = current;

@@ -5,6 +5,7 @@ import {timeOperations} from './ha-time.mjs';
 import {historyRange, historyRows} from './history.mjs';
 import {prepareSource} from './source-errors.mjs';
 import {sensorStateValue} from './sensor-state.mjs';
+import {actionCommand} from './ha-connection.mjs';
 
 const maxSource = 64_000;
 const maxTrace = 100;
@@ -48,6 +49,19 @@ export async function testRun(source, language = 'javascript', timeZone, start =
       const api = vm.newObject();
       try {
         const methods = {
+          simulateCheckedAction(action, entity, data) {
+            const target = identifier(entity), command = identifier(action);
+            const values = JSON.parse(stringArg(data, 8192));
+            actionCommand(command, target, values, new Set([target]));
+            record({type: 'action', action: command, entity: target, data: values, simulated: true});
+            const operation = command.split('.')[1];
+            if (operation === 'turn_on') states[target] = 'on';
+            else if (operation === 'turn_off') states[target] = 'off';
+            else if (operation === 'toggle') states[target] = states[target] === 'on' ? 'off' : 'on';
+            else if (operation === 'set_value') states[target] = String(values.value);
+            else if (operation === 'select_option') states[target] = String(values.option);
+            return vm.undefined;
+          },
           sampleHistory(entity, query) {
             const target = identifier(entity);
             const range = historyRange(...JSON.parse(stringArg(query, 256)));
