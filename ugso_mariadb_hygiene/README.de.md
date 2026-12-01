@@ -15,8 +15,9 @@ die dieser Fork erhält. [MIT-Lizenz und Urheberrecht](LICENSE) bleiben erhalten
 Hinweisstreifen sowie Analyse-/Attributdialog passen sich in DE/EN/FR an den
 Datenbanktyp an. SQLite verspricht keine MariaDB-Abfragelimits oder fortsetzbaren
 Seiten; vor dem ersten Status bleibt der Hinweis neutral. Lokal alle 112 Python-
-und 15 UI-Tests bestanden. Dieses Update ist lokal vorbereitet; die folgenden
-HA-Live-Prüfungen liefen mit 0.1.11.
+und 15 UI-Tests bestanden. 0.1.12 ist auch auf .193 installiert: SQLite-Hinweis
+und Hauptanalyse-Startdialog in DE/EN/FR geprüft, ohne neue Analyse; alle Freigaben
+aus. Die folgenden Analyse-Messwerte stammen aus 0.1.11. Veröffentlichung weiter gesperrt.
 
 - MariaDB ist die Vorgabe. Der geerbte SQLite-Analysepfad bleibt auswählbar.
   SQLite-Verbindung, Hauptanalyse, Tabellen, Diagramme und Sprachwechsel DE/EN/FR

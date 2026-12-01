@@ -15,7 +15,9 @@ original [MIT license and copyright](LICENSE) are retained.
 Backend-specific notice and analysis/attribute confirmation texts in DE/EN/FR.
 SQLite no longer implies MariaDB query limits or resumable pages; before status
 loads, the notice stays neutral. All 112 Python and 15 UI tests passed locally.
-This update is prepared locally; the HA live checks below used 0.1.11.
+0.1.12 is also installed on .193: SQLite notice and main-analysis confirmation
+verified in DE/EN/FR without starting another analysis; all permissions remain off.
+The database-analysis measurements below used 0.1.11. Publication remains on hold.
 
 - MariaDB is the default backend. The inherited SQLite analysis path remains selectable.
   SQLite connection, main analysis, tables, charts and DE/EN/FR controls were also

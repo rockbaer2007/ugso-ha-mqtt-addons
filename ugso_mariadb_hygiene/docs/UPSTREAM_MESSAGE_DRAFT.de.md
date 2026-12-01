@@ -49,7 +49,9 @@ erzeugen kann. Die Anpassungen betreffen deshalb vor allem den neuen MariaDB-Pfa
   maschinell unterstützt; eine vollständige menschliche Sprachprüfung steht aus.
 - Mit lokalem 0.1.12 sind auch die Hinweis-/Analyse-/Attributdialogtexte an den
   tatsächlichen Datenbanktyp angepasst. SQLite verspricht keine MariaDB-Limits
-  oder fortsetzbaren MariaDB-Seiten. Dieses Textupdate ist noch nicht auf HA geprüft.
+  oder fortsetzbaren MariaDB-Seiten. Hinweisstreifen und Hauptanalyse-Dialog sind
+  anschließend auf SQLite-HA mit 0.1.12 in DE/EN/FR geprüft, ohne neuen Analysestart;
+  der Attributdialog ist lokal geprüft. Eine kleine englische Sprachkorrektur ist offen.
 
 MariaDB ist auf zwei HA-2026.11.3-Systemen mit Schema 53 geprüft. Die lokale Suite
 hat 112 Python-Tests mit echter isolierter MariaDB bestanden, einschließlich

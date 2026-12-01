@@ -15,8 +15,10 @@ La [licence MIT et les droits d’auteur](../../LICENSE) sont conservés.
 Avis et confirmations d’analyse/attributs adaptés au type de base en DE/EN/FR.
 SQLite ne promet plus les limites de requêtes ni les pages MariaDB avec reprise ;
 avant le premier statut, l’avis reste neutre. Les 112 tests Python et 15 tests
-d’interface ont réussi localement. Mise à jour préparée localement ; les tests
-réels HA décrits ci-dessous utilisaient 0.1.11.
+d’interface ont réussi localement. 0.1.12 est aussi installé sur .193 : avis SQLite
+et confirmation de l’analyse principale vérifiés en DE/EN/FR, sans nouvelle analyse ;
+autorisations désactivées. Les mesures d’analyse ci-dessous proviennent de 0.1.11.
+Publication toujours suspendue.
 
 - MariaDB est le choix par défaut. Le chemin d’analyse SQLite hérité reste disponible.
   Connexion SQLite, analyse principale, tables, graphiques et commandes DE/EN/FR

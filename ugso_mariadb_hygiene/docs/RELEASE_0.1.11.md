@@ -63,9 +63,11 @@ Pausen und Abfragelimits sind keine nachgewiesene SQLite-Lastbegrenzung.
   zu SQLite/MariaDB, neutral bei unbekanntem Typ. Keine Änderung von Freigaben,
   Datenbankzugriffen oder Einstellungen. DE/EN/FR geprüft; alle 112 Python-
   und 15 UI-Tests inklusive echter lokaler MariaDB und künstlicher SQLite-HTTP-
-  Vorschau bestanden. Nicht auf HA eingespielt; .193 weiterhin 0.1.11.
-- Optionaler Live-Nachtest der korrigierten Texte mit 0.1.12 separat einplanen;
-  die bisherigen Datenbank-Live-Nachweise beziehen sich auf 0.1.11.
+  Vorschau bestanden. Benutzer hat auf .193 anschließend 0.1.12 installiert.
+- 0.1.12 live: SQLite-Hinweis und Hauptanalyse-Startdialog DE/EN/FR korrekt;
+  Dialoge abgebrochen, keine neue Analyse oder Freigabeänderung. Kleiner englischer
+  Übersetzungsfehler „Attributess“ offen, Attributdialog nur lokal geprüft.
+  Die Datenbank-Analyse-Messwerte beziehen sich weiter auf 0.1.11.
 - README DE/EN/FR und Nachrichtentwurf sind auf den tatsächlichen SQLite-Lesetest
   aktualisiert. Erneute Freigabe zur Veröffentlichung weiterhin erforderlich.
 - Danach Code/Tag/ZIP und Sammelrepo veröffentlichen, CI beobachten. Die neuen

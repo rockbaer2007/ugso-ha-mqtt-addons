@@ -29,10 +29,28 @@ installierte App nach Einrichtung selbst gestartet. Keine Veröffentlichung.
   befüllten SQLite-Statistiken oder deren Löschintegration.
 - Im SQLite-Modus bleibt der allgemeine Hinweisstreifen fälschlich mit „MariaDB“
   beschriftet. Der Startdialog erläutert MariaDB-Limits, die nicht als SQLite-
-  Lastgarantie gelten. In lokalem 0.1.12 backendabhängig korrigiert und getestet;
-  0.1.12 noch nicht auf .193 eingespielt.
+  Lastgarantie gelten. In 0.1.12 backendabhängig korrigiert; anschließend auch auf
+  .193 wie unten beschrieben geprüft.
 - Gelbe Recorder-Einrichtungsmeldung folgt der unveränderten HA-Standardaufbewahrung.
   Für einen lesenden Test wurde weder die Aufbewahrung verlängert noch HA-Purge
   ausgeschaltet. App-Status/Größenanzeigen in GB runden die kleine Datei auf 0,0 GB.
 - App bleibt laufend und das geprüfte Cockpit geöffnet. Kein HA-Neustart, keine
   Löschung, keine Installation oder Aktivierung der Löschintegration.
+
+## Nachtest 0.1.12 – 01.12.2026
+
+- Benutzer hat aktualisiert; Oberfläche bestätigt laufende 0.1.12. SQLite-Verbindung
+  erneut erfolgreich, Schema 53; vorhandene Analysedaten weiterhin angezeigt.
+- Hinweisstreifen nennt korrekt SQLite und den ausschließlich lesenden Dateizugriff.
+  Analyse-Startdialog erklärt in DE/EN/FR, dass MariaDB-Zeitlimits und -Pausen nicht
+  für SQLite gelten. Alle drei Dialoge mit Abbrechen geschlossen; kein neuer Job.
+- Deutsch wiederhergestellt. Konfigurationsseite bestätigt `db_typ: sqlite` und
+  alle vier Freigaben aus. Keine Einstellungen geändert oder Löschintegration installiert.
+- Attributdialog wegen ausgeschalteter Freigabe nicht live geöffnet; seine
+  backendabhängigen Texte sind durch die lokalen 15 UI-Tests abgedeckt.
+- Kleiner englischer Sprachfehler im zusammengesetzt übersetzten Dialog beobachtet:
+  „Attributess“. Keine Auswirkung auf SQLite-Verbindung oder Analysesteuerung;
+  als Sprachkorrektur offen. Keine vollständige linguistische Freigabe behaupten.
+- Keine zusätzliche Sicherung nötig: dieser Nachtest hat nur Oberfläche und
+  Verbindung gelesen, keinen App-/Recorder-Stand verändert. Bestehende Vollsicherung
+  1ce26637 erhalten. Veröffentlichung und Nachricht bleiben gesperrt.
