@@ -8,6 +8,7 @@ import {prepareSource} from './source-errors.mjs';
 import {stateToolsSource} from './state-tools.mjs';
 import {valueToolsSource} from './value-tools.mjs';
 import {mathToolsSource} from './math-tools.mjs';
+import {textTemplateSource} from '../web/text-template.js';
 import {createProjectData} from './project-data.mjs';
 
 function report(type, text = '', line) {
@@ -227,6 +228,7 @@ try {
       ${stateToolsSource}
       ${valueToolsSource}
       ${mathToolsSource}
+      ${textTemplateSource}
       const mathTools = createMathTools({now: () => Date.now()});
       const stateTools = createStateTools({read: state, pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
@@ -237,6 +239,7 @@ try {
       ${scriptRequests}
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
         jsonPath: jsonPathValue,
+        templateText,
         movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
         energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,
         callEntityAction: (action, entity, data = {}) => requestWrite('actionChecked', action, entity, data),

@@ -11,13 +11,12 @@ Details stehen in der [Blocks-JS-Roadmap](roadmap/blocks.md).
 
 ## Weitere Baustein-Vorschläge
 
-Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 12–16 erhalten ihre
-ursprüngliche Nummerierung. Vorschläge 1–11 sind umgesetzt; diese Liste enthält
+Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 13–16 erhalten ihre
+ursprüngliche Nummerierung. Vorschläge 1–12 sind umgesetzt; diese Liste enthält
 nur die noch offenen Erweiterungen.
 
 | Nr. | Blockly-Kategorie | Offener Vorschlag |
 | --- | --- | --- |
-| 12 | Text | Textvorlagen mit benannten Platzhaltern, beispielsweise `Die Leistung beträgt {leistung} W`. |
 | 13 | Listen | Entitätenlisten anhand von Bereichen, Geräten oder Labels zusammenstellen. |
 | 14 | Farbe | Farbtemperatur-Komfortbausteine in Kelvin und passende Umrechnungen; niedrigere Priorität. |
 | 15 | Variablen | Projektvariablen optional über App-Neustarts hinweg dauerhaft speichern und wiederherstellen. |

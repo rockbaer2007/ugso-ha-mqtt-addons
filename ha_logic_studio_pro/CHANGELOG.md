@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.147 – 02.12.2026
+
+- Text → Textvorlage in Blocks A und Blocks JS: benannte Platzhalter, erweiterbare Eingänge über das native Zahnrad sowie Speichern/Laden und Umsortieren mit erhaltenen Wertzuordnungen.
+- JS/TS: `ha.templateText(text, values)`. Wiederholte Platzhalter, 0, false, leere Werte, sichtbare fehlende Namen und literale Klammern; keine Ausführung von Text als Code.
+- Blocks A exportiert native HA/Jinja-Ausdrücke ohne zusätzliche Integration. Bestehende Projekte und Freigaben bleiben erhalten.
+- Anleitung und Bausteinübersicht DE/EN/FR aktualisiert. Prüfdetails im versionsbezogenen Testbericht.
+
 ## 0.1.146 – 02.12.2026
 
 - Vorschlag 11 unter Mathematik: gleitender Mittelwert, Zählerstandsdifferenz, Energie aus Leistung W nach kWh und benannte Berechnungsreihe zurücksetzen. Für Blocks JS und JS/TS, vollständig DE/EN/FR.

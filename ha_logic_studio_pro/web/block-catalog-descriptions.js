@@ -142,4 +142,6 @@ const groups=[
  ['iob_http_response',['Liefert das ausgewählte Antwortfeld innerhalb des Ergebniszweigs eines importierten HTTP-Aufrufs.','Provides the selected response field inside an imported HTTP request result branch.','Fournit le champ de réponse choisi dans la branche de résultat d’un appel HTTP importé.']],
 ];
 const descriptions=new Map(groups.flatMap(([types,text])=>types.split(' ').map(type=>[type,text])));
+descriptions.set('ha_js_text_template',['Ersetzt benannte Platzhalter {name} durch angeschlossene Werte. Eingänge im Zahnrad ergänzen; fehlende Namen bleiben sichtbar, null wird leer. {{ und }} erzeugen einzelne Klammern.','Replaces named placeholders {name} with connected values. Add inputs through the gear; missing names stay visible, null becomes empty. {{ and }} produce literal braces.','Remplace les paramètres {name} par les valeurs connectées. Ajouter des entrées via l’engrenage ; noms absents conservés, null devient vide. {{ et }} donnent des accolades littérales.']);
+descriptions.set('ugso_text_template',descriptions.get('ha_js_text_template'));
 export function catalogDescription(type,locale){return descriptions.get(type)?.[['de','en','fr'].indexOf(locale)];}

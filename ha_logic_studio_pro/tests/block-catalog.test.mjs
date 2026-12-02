@@ -8,7 +8,7 @@ for(const name of ['window','document','HTMLElement','Element','DOMParser','XMLS
 after(()=>dom.window.close());
 const {getBlockCatalog}=await import('../web/vendor/pro-blocks.js');
 
-for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',225],['yaml',179]]){
+for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',226],['yaml',180]]){
  test(`complete shipped ${mode} catalog in ${locale}`,()=>{
   const rows=getBlockCatalog(locale,mode);
   assert.equal(rows.length,count);assert.equal(new Set(rows.map(r=>r.type)).size,count);
