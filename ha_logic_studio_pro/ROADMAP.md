@@ -11,13 +11,12 @@ Details stehen in der [Blocks-JS-Roadmap](roadmap/blocks.md).
 
 ## Weitere Baustein-Vorschläge
 
-Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 9–16 erhalten ihre
-ursprüngliche Nummerierung. Vorschläge 1–8 sind umgesetzt; diese Liste enthält
+Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 10–16 erhalten ihre
+ursprüngliche Nummerierung. Vorschläge 1–9 sind umgesetzt; diese Liste enthält
 nur die noch offenen Erweiterungen.
 
 | Nr. | Blockly-Kategorie | Offener Vorschlag |
 | --- | --- | --- |
-| 9 | Logik | Prüfen, ob alle, mindestens eine oder keine der ausgewählten Entitäten einen bestimmten Zustand haben. |
 | 10 | Schleifen | Entitätenlisten nacheinander bearbeiten, mit optionaler Pause und Fehlerbehandlung. |
 | 11 | Mathematik | Gleitender Mittelwert, Zählerstandsdifferenzen und Energie aus Leistung berechnen, beispielsweise W nach kWh. |
 | 12 | Text | Textvorlagen mit benannten Platzhaltern, beispielsweise `Die Leistung beträgt {leistung} W`. |

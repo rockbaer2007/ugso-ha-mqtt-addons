@@ -10,6 +10,8 @@ HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausf�
 
 166 Node- und 18 Server-Tests erfolgreich. Bausteinübersicht DE/EN/FR: 217 Blocks JS und 179 Blocks A. [Anleitung DE/EN/FR](docs/entity-state-group.md) · [Prüfbericht](TESTREPORT-0.1.144.md).
 
+**Auf .193 geprüft, 2. Dezember 2026:** Nach Vollsicherung und separater App-/Optionssicherung aktualisiert. Tatsächlicher Blocks-JS-Lauf mit zwei eigenen virtuellen Sensoren: alle → falsch, mindestens eine → wahr, keine → falsch bei on/off. JavaScript bestätigt zusätzlich beide on, beide halb und unknown. Mehrfachauswahl und Modus nach Neuladen erhalten. Alle 67 vorherigen Projekte und Optionen unverändert; zwei eigene Beispiele gestoppt, ohne Autostart. Keine Geräteaktionen.
+
 ## Neu in 0.1.143
 
 **Objekt → JSON-Pfad lesen** setzt Vorschlag 8 um: verschachtelte Werte wie `daten.solar.leistung` oder `geraete[0].wert` lesen, mit Ersatzwert bei fehlendem Pfad. Vorhandene Werte `0`, `false`, leerer Text und `null` bleiben erhalten. Nur eigene Schlüssel und nichtnegative Listenindizes; keine Wildcards, Funktionsaufrufe oder Codeauswertung. In JS/TS: `ha.jsonPath(daten, 'geraete[0].wert', 0)`. Für Blocks JS und JS/TS; Blocks A behält seine nativen Objekt-/Jinja-Bausteine.

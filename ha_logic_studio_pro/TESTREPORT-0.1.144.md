@@ -4,4 +4,13 @@ Stand: 2. Dezember 2026. Vor Änderungen vollständige Git-Bundles von App und D
 
 166 Node- und 18 Python-Server-Tests erfolgreich. Enthalten: all/any/none, benutzerdefinierte und exakte Zustandstexte, aktuelle Werte, fehlende/unknown/unavailable Entitäten, Verbindungsabbruch, READ-Prüfung aller Ziele ohne Kurzschluss, Eingabegrenzen und Duplikate. Tatsächlicher Blockly-Generator und QuickJS-Simulation, JavaScript/TypeScript sowie Speichern/Laden DE/EN/FR geprüft. Kein Schreibaufruf im Gruppenvergleich.
 
-Katalog: 217 Blocks JS und 179 Blocks A pro Sprache. Live-Test auf .193 und finale Doku-Veröffentlichung werden nach tatsächlicher Prüfung ergänzt. Vor dem Update 67 gespeicherte Projekte im UI erfasst.
+Katalog: 217 Blocks JS und 179 Blocks A pro Sprache. Vor dem Update 67 gespeicherte Projekte im UI erfasst.
+
+## Live-Test .193 erfolgreich
+
+- Vollbackup 367,86 MB, `fe4d4ccb`; separate geprüfte Quellen-/Optionssicherung unter /share/ugso-before-group144. Der Supervisor bestätigt Version 0.1.144, started und exakt unveränderte Optionen.
+- Funktionsstand `0c1ce77e1ba776e654dc45a24edaebc0118a087a`: Dateien aus dem festgelegten Git-Stand gegen Git-Blob-Prüfsummen geprüft und nur unter /addons/ha_logic_studio_pro bereitgestellt. Normales App-Update, nach Korrektur des Auswahlfeldtyps gezielter App-Neubau. Kein HA-Core-Neustart und keine zusätzlichen Freigaben.
+- JavaScript-Beispiel mit zwei eigenen virtuellen Text-Datenpunkten bestätigt in Modusreihenfolge all/any/none: gemischt on/off `[false,true,false]`; beide on `[true,true,false]`; beide halb `[true,true,false]`; keine on `true`; ein unknown `[false,false,false]`. Am Ende wieder on/off.
+- Neuer Baustein im tatsächlichen Blocks-JS-Editor per Drag-and-drop mit Debug verbunden. HA-Suche nach „UGSO 144 Gruppe“, beide Treffer einzeln markiert und gemeinsam übernommen. Tatsächliche Runtime liefert für on/off: all false, any true, none false. Simulation false bestätigt; Simulation kennt diese echten eigenen IDs nicht und behandelt sie als fehlend.
+- Auswahl der beiden IDs und Modus none nach Speichern/Neuladen unverändert. Alle 67 vorherigen Projektnamen erhalten; zwei neue Beispiele gespeichert, gestoppt, Autostart aus. Keine vorhandene Entität verändert und keine Geräteaktion ausgeführt; nur eigene virtuelle Datenpunkte angelegt.
+- Nach der Auswahlkorrektur alle 166 Node-Tests erneut erfolgreich. 18 Server-Tests erfolgreich; GitHub-Prüfung inklusive Docker-Build wird vor Veröffentlichung kontrolliert.
