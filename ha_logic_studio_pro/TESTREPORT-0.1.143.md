@@ -13,3 +13,11 @@ JSON-Pfad-Tests prüfen verschachtelte Objekte/Listen, Dezimalwerte, Erhalt von 
 - Neuer Block im HA-Katalog über technische ID gefunden: ein Treffer, Bild geladen, Erklärung und Zahlenersatz sichtbar. Alle 395 Bildtypen in DE/EN/FR für die Doku exportiert.
 - Nach konkreter Nutzerfreigabe ältestes Backup vor 0.1.140 entfernt; genau die drei neueren Sicherungen vor 0.1.143, 0.1.142 und 0.1.141 behalten.
 - Release-ZIP: 225 Dateien, CRC fehlerfrei, SHA256 `bce0548dadf5acddcebedc96017fac8002bbb73377aa944bf6f476946a0402e9`. Finaler Bericht separat als Release-Asset; ursprüngliches ZIP unverändert.
+
+## Doku-Veröffentlichung abgeschlossen
+
+- Doku-Commit `e8804660fabbe3e8553a7e32122d79b376cbcbe6`: eigener Menüpunkt Bausteinübersicht, pro Sprache 395 Einträge in 37 Kategorietabellen mit Bild und Funktionsbeschreibung.
+- `npm run docs:build`, Menü-/Sprachinventar, Inhalts- und semantische Prüfungen mit gebauten lokalen Verweisen, Übersetzungs-, Doku- und UIX-Prüfungen erfolgreich. Vorhandene offene Übersetzungsprüfungen außerhalb dieser Änderung bleiben im Doku-Inventar vermerkt.
+- 1185 SVG-Dateien auf XML-Gültigkeit und SHA256 geprüft. DE/EN/FR im Browser mit je 395 Tabellenzeilen und Bildern ohne Seitenüberlauf geprüft; neues JSON-Pfad-Bild sichtbar und geladen.
+- GitHub-Doku-Build und Bereitstellung auf beiden Domains erfolgreich. Auf jeder Domain alle 1185 öffentlichen SVG-Prüfsummen und neun aktualisierten DE/EN/FR-Seiten geprüft. Die zweite Domain bestätigt exakt den Doku-Commit in deployment.json.
+- [Domain 1](https://opensource.ugso-software.de/projects/logic-studio/block-catalog) · [Domain 2](https://ugso-opensource.net/projects/logic-studio/block-catalog). Vorschläge 9–16 bleiben offen; Vorschlag 8 und die Doku-Übersicht sind abgeschlossen.

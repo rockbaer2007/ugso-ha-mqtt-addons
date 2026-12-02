@@ -9,15 +9,14 @@ Offene Aufgaben nach 0.1.130. Die Änderungen stehen im [Changelog](CHANGELOG.md
 
 Details stehen in der [Blocks-JS-Roadmap](roadmap/blocks.md).
 
-## Für die nächste Arbeitssitzung am 2. Dezember 2026 vorgemerkt
+## Weitere Baustein-Vorschläge
 
-Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 8–16 erhalten ihre
-ursprüngliche Nummerierung. Vorschläge 1–7 sind umgesetzt; diese Liste enthält
+Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 9–16 erhalten ihre
+ursprüngliche Nummerierung. Vorschläge 1–8 sind umgesetzt; diese Liste enthält
 nur die noch offenen Erweiterungen.
 
 | Nr. | Blockly-Kategorie | Offener Vorschlag |
 | --- | --- | --- |
-| 8 | Objekt | Verschachtelte JSON-Pfade lesen, beispielsweise `daten.solar.leistung`, mit Ersatzwert bei fehlendem Pfad. |
 | 9 | Logik | Prüfen, ob alle, mindestens eine oder keine der ausgewählten Entitäten einen bestimmten Zustand haben. |
 | 10 | Schleifen | Entitätenlisten nacheinander bearbeiten, mit optionaler Pause und Fehlerbehandlung. |
 | 11 | Mathematik | Gleitender Mittelwert, Zählerstandsdifferenzen und Energie aus Leistung berechnen, beispielsweise W nach kWh. |
@@ -26,12 +25,3 @@ nur die noch offenen Erweiterungen.
 | 14 | Farbe | Farbtemperatur-Komfortbausteine in Kelvin und passende Umrechnungen; niedrigere Priorität. |
 | 15 | Variablen | Projektvariablen optional über App-Neustarts hinweg dauerhaft speichern und wiederherstellen. |
 | 16 | Funktionen | Wiederverwendbare Funktionen mit benannten Eingängen und Rückgabewert definieren und aufrufen. |
-
-### Eigener Doku-Menüpunkt „Bausteinübersicht“
-
-Auf beiden Open-Source-Domains zusätzlich zur vorhandenen App-Übersicht einen
-eigenen Menüpunkt unter Logic Studio anbieten. Alle verfügbaren Blocks A und
-Blocks JS nach Kategorie als Tabelle mit Bausteinname, Bild und
-Funktionsbeschreibung darstellen. Die Dokumentation in DE/EN/FR pflegen;
-Bausteinbilder und Beschreibungen mit den tatsächlichen App-Definitionen
-abgleichen. Dies ist eine offene Doku-Aufgabe, noch keine veröffentlichte Seite.
