@@ -76,7 +76,7 @@ test('DE EN FR fields and HA multiselect specification survive saving and loadin
       assert.match(restored.getTooltip(),{de:/READ für alle/,en:/READ for every/,fr:/READ requis/}[locale]);
     }finally{w.dispose();}
   }
-  assert.ok(specs.every(s=>s.choice.commaList===true&&s.choice.kind==='entity_id'&&s.choice.multiline===true));
+  assert.ok(specs.every(s=>s.type==='ugso_field_ha_choice'&&s.choice.commaList===true&&s.choice.kind==='entity_id'&&s.choice.multiline===true));
 });
 test('group block rejects malformed stored IDs instead of emitting executable input',()=>{
   const generator={forBlock:{}};registerEntityStateGroup({Blocks:{}},generator,()=> 'en',null,[]);

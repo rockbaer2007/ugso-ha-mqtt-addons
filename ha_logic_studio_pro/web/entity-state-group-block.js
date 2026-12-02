@@ -9,7 +9,7 @@ export function registerEntityStateGroup(B, generator, language, entityField, js
         [tr('mindestens eine','at least one','au moins une'),'any'],
         [tr('keine','none','aucune'),'none']]),'MODE');
     const spec = entityField('binary_sensor.bewegung, light.flur');
-    this.appendDummyInput().appendField(B.fieldRegistry.fromJson({...spec,name:'ENTITIES',
+    this.appendDummyInput().appendField(B.fieldRegistry.fromJson({...spec,type:'ugso_field_ha_choice',name:'ENTITIES',
       choice:{...spec.choice,kind:'entity_id',commaList:true,multiline:true}}),'ENTITIES');
     this.appendDummyInput().appendField(tr('Zustand','State','État')).appendField(new B.FieldTextInput('on'),'STATE');
     this.setOutput(true,'Boolean');this.setInputsInline(false);this.setColour('#8070ac');
