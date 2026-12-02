@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.142** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.142) · [Deutsch](README.md)
+**Version 0.1.143** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.143) · [Deutsch](README.md)
+
+## New in 0.1.143
+
+**Object → Read JSON path** implements proposal 8: read nested values such as `daten.solar.leistung` or `devices[0].value`, with a fallback for missing paths. Existing `0`, `false`, empty text and `null` are preserved. Own keys and nonnegative list indices only; no wildcards, function calls or code evaluation. JS/TS: `ha.jsonPath(data, 'devices[0].value', 0)`. For Blocks JS and JS/TS; Blocks A retains native object/Jinja blocks.
+
+The in-app catalog now contains **216 Blocks JS and 179 Blocks A entries**, with more precise DE/EN/FR descriptions. Documentation gains a dedicated **Block catalog** menu entry with illustrated tables. Existing projects and permissions are preserved. [Guide DE/EN/FR](docs/json-path.md) · [Test report](TESTREPORT-0.1.143.md).
 
 ## New in 0.1.142
 

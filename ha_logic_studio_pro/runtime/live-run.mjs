@@ -6,6 +6,7 @@ import {importedSystem} from './imported-system.mjs';
 import {scriptRequests} from './script-requests.mjs';
 import {prepareSource} from './source-errors.mjs';
 import {stateToolsSource} from './state-tools.mjs';
+import {valueToolsSource} from './value-tools.mjs';
 import {createProjectData} from './project-data.mjs';
 
 function report(type, text = '', line) {
@@ -223,6 +224,7 @@ try {
       const localDataPoints = new Map();
       const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
+      ${valueToolsSource}
       const stateTools = createStateTools({read: state,
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
         invoke, now: () => Date.now()});
@@ -231,6 +233,7 @@ try {
       ${importedSystem}
       ${scriptRequests}
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
+        jsonPath: jsonPathValue,
         binaryStatus: stateTools.binaryStatus, actionAndWait: stateTools.actionAndWait,
         onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
         debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,

@@ -8,7 +8,7 @@ for(const name of ['window','document','HTMLElement','Element','DOMParser','XMLS
 after(()=>dom.window.close());
 const {getBlockCatalog}=await import('../web/vendor/pro-blocks.js');
 
-for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',215],['yaml',179]]){
+for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',216],['yaml',179]]){
  test(`complete shipped ${mode} catalog in ${locale}`,()=>{
   const rows=getBlockCatalog(locale,mode);
   assert.equal(rows.length,count);assert.equal(new Set(rows.map(r=>r.type)).size,count);
@@ -20,7 +20,7 @@ for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',215],['yaml
   }
   assert.ok(rows.some(r=>/project_start/.test(r.type)));
   if(mode==='js'){
-   for(const type of ['ha_js_get_value','ha_js_state','ha_js_set_state','ha_js_exists','iob_selector'])assert.ok(rows.some(r=>r.type===type));
+   for(const type of ['ha_js_get_value','ha_js_state','ha_js_set_state','ha_js_exists','iob_selector','ha_js_json_path'])assert.ok(rows.some(r=>r.type===type));
    assert.ok(rows.some(r=>/calendar/.test(r.type)));
    assert.ok(rows.some(r=>/callmebot/.test(r.type)));
   }
@@ -36,6 +36,9 @@ test('catalog distinguishes writing, existence and raw state from converted valu
  assert.match(description('ha_js_get_value'),/booleans true and false/);
  assert.match(description('ha_js_state'),/unchanged/);
  assert.match(description('ha_js_exists'),/does not indicate whether it is on/);
+ assert.match(description('ha_js_action_data'),/data object/);
+ assert.match(description('ha_js_calendar_boundary'),/time boundary/);
+ assert.doesNotMatch(description('ha_js_calendar_boundary'),/Queries.*calendar events/);
  assert.equal(rows.find(r=>r.type==='iob_selector').label,'ioBroker selector');
 });
 test('opening and closing the reference preserves an unsaved editor and validates message sender',()=>{

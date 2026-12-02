@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.143 – 02.12.2026
+
+- Vorschlag 8: JSON-Pfad lesen in Blocks JS unter Objekt und als `ha.jsonPath` in JS/TS. Eigene Schlüssel und Listenindizes, Ersatzwert nur bei fehlendem Pfad, 0/falsch/leerer Text/null bleiben erhalten. Keine Codeauswertung oder Prototypzugriffe.
+- Derselbe reine Zugriff in Simulation und tatsächlicher QuickJS-Runtime. Vorhandene Projekte, Variablen und Runtime-Freigaben werden nicht verändert.
+- Bausteinübersicht: 216 Blocks JS und 179 Blocks A. Beschreibungen unter anderem für Aktionsdaten, Zeitgrenzen, Jinja und native HA-Aktionen präzisiert; keine Änderung ihrer Ausführung.
+- Doku DE/EN/FR: eigener Menüpunkt Bausteinübersicht mit kategorisierten Bild-/Funktionstabellen auf beiden Domains.
+
 ## 0.1.142 – 01.12.2026
 
 - Eigener Eintrag Bausteinübersicht neben den Projekten: 215 Blocks JS und 179 Blocks A nach Kategorie, mit Suche nach Name/Funktion/ID.

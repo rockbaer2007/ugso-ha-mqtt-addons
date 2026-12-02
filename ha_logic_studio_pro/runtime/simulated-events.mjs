@@ -2,6 +2,7 @@ import {guestTimeApi} from './ha-time.mjs';
 import {importedSystem} from './imported-system.mjs';
 import {scriptRequests} from './script-requests.mjs';
 import {stateToolsSource} from './state-tools.mjs';
+import {valueToolsSource} from './value-tools.mjs';
 // Runs inside QuickJS. Each test has its own event queue and virtual timers.
 export const simulatedEvents = String.raw`
 (async (api, report, run) => {
@@ -40,6 +41,7 @@ export const simulatedEvents = String.raw`
   ${importedSystem}
   ${scriptRequests}
   ${stateToolsSource}
+  ${valueToolsSource}
   const toolSnapshots = new Map();
   const readToolState = entity => toolSnapshots.has(entity) ? toolSnapshots.get(entity) : JSON.parse(api.stateSnapshot(entity));
   const stateTools = createStateTools({read: readToolState, invoke, now: () => now,
@@ -57,6 +59,7 @@ export const simulatedEvents = String.raw`
   const simulatedDataPoints=new Map();
   const simulatedDataPoint=key=>{if(!simulatedDataPoints.has(key))throw Error('Define data point first');return simulatedDataPoints.get(key);};
   const ha = Object.freeze({
+    jsonPath: jsonPathValue,
     ...api,
     async defineDataPoint(key,options) {const point=JSON.parse(api.projectService('dataDefine',JSON.stringify([key,options])));simulatedDataPoints.set(key,point);return point.entity_id;},
     async setDataPoint(key,value) {const point=JSON.parse(api.projectService('dataSet',JSON.stringify([key,value])));simulatedDataPoints.set(key,point);return point.value;},

@@ -20,6 +20,8 @@ type StudioCalendarEvent = {summary:string;start:string;end:string;allDay:boolea
 
 declare const ha: {
   log(message: string): void;
+  /** Own keys and array indices only. Missing paths use fallback; null, false, 0 and empty text remain unchanged. */
+  jsonPath(value: unknown, path: string, fallback?: unknown): unknown;
   readState(entity: string): string;
   readAttribute(entity: string, name: string): unknown;
   stateSnapshot(entity: string): string;
