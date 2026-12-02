@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.144 – 02.12.2026
+
+- Vorschlag 9: Unter Logik mehrere Entitäten mit HA-Mehrfachauswahl auf denselben Zustand prüfen: alle, mindestens eine oder keine. Liefert wahr/falsch; eigener Zustandstext wie on, off oder halb.
+- Fehlende/unknown/unavailable Entitäten liefern in jedem Modus falsch. READ wird für jede ausgewählte Entität geprüft; keine Geräteaktionen oder neuen Freigaben. Prüft beim Erreichen, kein neuer Trigger.
+- `ha.entitiesMatch(ids, state, mode)` für JS/TS, identische Regeln in Simulation und tatsächlicher Runtime. Bestehende Projekte und Blocks A bleiben erhalten.
+- Beschriftungen, Hilfe und Bausteinübersichten DE/EN/FR aktualisiert: 217 Blocks JS und 179 Blocks A.
+
 ## 0.1.143 – 02.12.2026
 
 - Vorschlag 8: JSON-Pfad lesen in Blocks JS unter Objekt und als `ha.jsonPath` in JS/TS. Eigene Schlüssel und Listenindizes, Ersatzwert nur bei fehlendem Pfad, 0/falsch/leerer Text/null bleiben erhalten. Keine Codeauswertung oder Prototypzugriffe.

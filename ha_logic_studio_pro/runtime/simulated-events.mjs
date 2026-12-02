@@ -72,7 +72,7 @@ export const simulatedEvents = String.raw`
     setNumber: async (...args) => api.setNumber(...args),
     setText: async (...args) => api.setText(...args),
     requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute,
-    binaryStatus: stateTools.binaryStatus, actionAndWait: stateTools.actionAndWait,
+    binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, actionAndWait: stateTools.actionAndWait,
     onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
     debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
     ${guestTimeApi}

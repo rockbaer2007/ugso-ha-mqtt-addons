@@ -234,7 +234,7 @@ try {
       ${scriptRequests}
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
         jsonPath: jsonPathValue,
-        binaryStatus: stateTools.binaryStatus, actionAndWait: stateTools.actionAndWait,
+        binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, actionAndWait: stateTools.actionAndWait,
         onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
         debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
         timeout: (n,d,fn) => timer(n,d,fn,false),

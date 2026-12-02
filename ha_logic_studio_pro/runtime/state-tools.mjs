@@ -19,6 +19,18 @@ export function createStateTools({read, action, invoke, now}) {
   const status = value => value === 'on' ? 'on' : value === 'off' ? 'off' : 'unknown';
   function snapshot(id) { return read(entity(id)); }
   function binaryStatus(id) { return status(snapshot(id)?.state); }
+  function entitiesMatch(ids, expected, mode = 'all') {
+    if (!Array.isArray(ids) || !ids.length || ids.length > 100 || !['all', 'any', 'none'].includes(mode)) throw Error('Invalid entity group or match mode');
+    ids = [...new Set(ids.map(entity))];
+    expected = text(expected);
+    if (!online) return false;
+    // Read every selected entity through the existing READ checks, without
+    // short-circuiting permissions or turning unavailable states into "none".
+    const values = ids.map(id => snapshot(id)?.state);
+    if (values.some(value => typeof value !== 'string' || value === '' || value === 'unknown' || value === 'unavailable')) return false;
+    const matches = values.filter(value => value === expected).length;
+    return mode === 'all' ? matches === ids.length : mode === 'any' ? matches > 0 : matches === 0;
+  }
   function subscribe(options, callback) {
     if (watchers.size >= 32 || typeof callback !== 'function') throw Error('Invalid or too many state-tool subscriptions');
     const current = snapshot(options.entity)?.state ?? null;
@@ -157,7 +169,7 @@ export function createStateTools({read, action, invoke, now}) {
       [...gates.values()].map(g => g.due ?? (g.busy ? null : g.until))).filter(v => v !== null && v !== undefined);
     return values.length ? Math.min(...values) : Infinity;
   }
-  return {binaryStatus, actionAndWait, onStateFor, onThreshold,
+  return {binaryStatus, entitiesMatch, actionAndWait, onStateFor, onThreshold,
     debounce: (name, delay, callback) => gate('debounce', name, delay, callback),
     throttle: (name, delay, callback) => gate('throttle', name, delay, callback),
     cancelGate, dispatch, tick, connection, nextDue,

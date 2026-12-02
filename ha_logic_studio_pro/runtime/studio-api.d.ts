@@ -22,6 +22,8 @@ declare const ha: {
   log(message: string): void;
   /** Own keys and array indices only. Missing paths use fallback; null, false, 0 and empty text remain unchanged. */
   jsonPath(value: unknown, path: string, fallback?: unknown): unknown;
+  /** Exact state text; 1..100 entities. Any missing/unknown/unavailable entity returns false in every mode. Requires READ. */
+  entitiesMatch(entities: string[], state: string, mode?: 'all' | 'any' | 'none'): boolean;
   readState(entity: string): string;
   readAttribute(entity: string, name: string): unknown;
   stateSnapshot(entity: string): string;

@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.143** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.143) · [English](README.en.md)
+**Version 0.1.144** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.144) · [English](README.en.md)
+
+## Neu in 0.1.144
+
+**Logik → Entitäten prüfen** setzt Vorschlag 9 um: Mehrere Entitäten über die HA-Suche auswählen, Zustandstext wie `on`, `off` oder `halb` eintragen und **alle / mindestens eine / keine** wählen. Liefert wahr/falsch. Fehlt eine Entität oder ist sie unknown/unavailable, liefern alle Modi falsch. READ für jedes Ziel erforderlich; keine Geräteaktionen und keine neuen Freigaben. Für Blocks JS und als `ha.entitiesMatch(ids, zustand, modus)` in JS/TS. Blocks A behält seine nativen Zustandsbedingungen.
+
+166 Node- und 18 Server-Tests erfolgreich. Bausteinübersicht DE/EN/FR: 217 Blocks JS und 179 Blocks A. [Anleitung DE/EN/FR](docs/entity-state-group.md) · [Prüfbericht](TESTREPORT-0.1.144.md).
 
 ## Neu in 0.1.143
 
