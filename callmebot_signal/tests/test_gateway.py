@@ -37,7 +37,7 @@ class GatewayTests(unittest.TestCase):
 
     def test_profile_catalog_is_retained_and_contains_no_private_data(self):
         published = []
-        self.g.publish = lambda topic, payload, **options: published.append((topic,json.loads(payload),options))
+        self.g.publish = lambda topic, payload, **options: published.append((topic,json.loads(payload) if payload else None,options))
         self.g.publish_profiles()
         topic, data, options = published[-1]
         self.assertEqual(topic, 'ugso/callmebot_signal/profiles')

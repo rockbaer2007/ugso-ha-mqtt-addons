@@ -1,5 +1,5 @@
 name: CallMeBot Signal
-version: "0.1.4"
+version: "0.1.5"
 slug: callmebot_signal
 description: "Beta: Signal-Textnachrichten über CallMeBot mit Empfängerprofilen und MQTT"
 stage: stable

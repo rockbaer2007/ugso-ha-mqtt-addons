@@ -1,6 +1,16 @@
 # CallMeBot Signal
 
-Beta Home Assistant app **0.1.4**, in the same repository as CallMeBot Whatsapp and Blocks for HA. Original UGSo implementation inspired by [ioBroker.signal-cmb](https://github.com/derAlff/ioBroker.signal-cmb). No ioBroker runtime required.
+[Local verification report for 0.1.5](TESTREPORT-0.1.5.md).
+
+## Native Home Assistant notification targets · 0.1.5
+
+Each saved recipient profile now exposes a native MQTT `notify` entity. In a Home Assistant automation choose **Send a notification message** (`notify.send_message`) and select the Signal profile alongside a phone or another notification target. Example suggested ID: `notify.ugso_callmebot_signal_default`. Existing user-customized entity IDs remain under Home Assistant's control.
+
+Requires the existing HA MQTT integration with discovery enabled (prefix `homeassistant`) on the same/forwarded broker. Update and restart this app; no extra custom integration, credentials or profile migration is needed. Profile names and IDs are public discovery metadata; recipient numbers/UUIDs, keys and message bodies are never included in discovery. Renaming a profile retains its unique entity ID. Removing a profile removes only its own discovery entry; stale entries are also reconciled after reconnect. Existing JSON commands and Blocks profile catalogs remain compatible.
+
+**Message only:** HA's MQTT notify implementation does not forward a separate `title`. Put a desired heading into `message`, for example `Posteinwurf\nPost da!!!`. Retained send replays are rejected; discovery messages remain retained. Existing queue, 4000-character limit and 10-second per-profile rate limit still apply. Provider acceptance does not confirm delivery. [Instructions DE/EN/FR](DOCS.md#native-ha-notification-targets--de--en--fr).
+
+Beta Home Assistant app **0.1.5**, in the same repository as CallMeBot Whatsapp and Blocks for HA. Original UGSo implementation inspired by [ioBroker.signal-cmb](https://github.com/derAlff/ioBroker.signal-cmb). No ioBroker runtime required.
 
 DE/EN/FR Ingress UI, recipient profiles with international phone numbers or Signal UUIDs, separate Signal API keys and MQTT namespace. Matching **Signal · CallMeBot** block and profile picker in Blocks for HA **0.1.50**. WhatsApp profiles/keys are not reused.
 

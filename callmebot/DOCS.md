@@ -1,5 +1,34 @@
 # CallMeBot Whatsapp — DE / EN / FR
 
+## Native HA notification targets · DE / EN / FR
+
+**DE · 0.1.9:** Nach Update und App-Neustart erscheint jedes gespeicherte Profil als eigenes MQTT-Benachrichtigungsziel. In der Automation **Aktion hinzufügen → Benachrichtigungsmeldung senden** wählen, die gewünschten Profile und bei Bedarf zusätzlich das Handy auswählen und die Nachricht eintragen. Vorgeschlagene ID für Profil `default`: `notify.ugso_callmebot_default`. Die tatsächliche ID in HA kann durch eigene Umbenennung oder Namenskonflikte abweichen. Profilnamen sind die sichtbaren Namen. Profil-ID und bestehende Profile unverändert lassen; ein geänderter Name erhält dieselbe eindeutige Entität. HA-MQTT und Discovery mit Präfix `homeassistant` müssen eingerichtet sein; bei externem Broker Discovery-, Verfügbarkeits- und neue `ugso/callmebot/notify/+/send`-Topics ebenfalls weiterleiten. Keine zusätzliche HA-Integration oder erneute Eingabe der Schlüssel erforderlich.
+
+**Titel:** HA MQTT notify übergibt nur `message`, keinen separaten `title`. Gewünschte Überschrift in den Nachrichtentext setzen, etwa mit Zeilenumbruch wie unten. Der Anbieter erhält Nachricht und Empfänger wie beim bisherigen Versand. Discovery enthält ausschließlich Profil-ID, Anzeigename und technische Metadaten, keine Nummer/UUID, Nachricht oder API-Schlüssel. Die neue Auswahl allein versendet nichts. Ohne MQTT-Verbindung ist das Ziel nicht verfügbar. Beim Entfernen eines Profils wird nur dessen Discovery-Eintrag entfernt; alte Einträge werden nach Wiederverbindung bereinigt. Gelöschte Profile werden niemals auf das Standardprofil umgeleitet. Bereits gesendete Nachrichten werden nicht zurückgerufen. Bestehende JSON-Aufrufe/Blocks bleiben erhalten; 4000 Zeichen, 10 Sekunden Abstand je Profil und Anbieterannahme ohne Zustellbestätigung gelten weiterhin. Befehle nicht retained veröffentlichen; retained Wiedergaben werden abgewiesen. Ein normal laufender MQTT-3.1.1-Abonnent kann das ursprüngliche Retain-Flag eines live veröffentlichten Pakets nicht erkennen; dies ist kein Schutz vor absichtlich veröffentlichten Live-Befehlen.
+
+```yaml
+action: notify.send_message
+target:
+  entity_id:
+    - notify.ugso_callmebot_default
+    # Optional: eine vorhandene Handy-notify-Entität ergänzen.
+data:
+  message: |-
+    Posteinwurf
+    Post da!!!
+```
+
+**EN · 0.1.9:** After updating and restarting the app, each saved profile appears as an MQTT notification target. In an automation select **Add action → Send a notification message**, choose the profiles and optionally a phone, then enter the message. Suggested ID for profile `default`: `notify.ugso_callmebot_default`; an HA rename or collision may change the actual entity ID. Profile names are the visible labels. Keep existing profile IDs and settings; changing a display name retains the unique entity. Requires the existing HA MQTT integration and discovery prefix `homeassistant`. For an external broker also forward discovery, availability and the new `ugso/callmebot/notify/+/send` topics. No extra HA integration or re-entry of keys.
+
+**Title:** HA MQTT notify forwards only `message`, not a separate `title`. Include a heading in the body, using a line break as above. The provider receives message and recipient as before. Discovery contains only public profile ID/name and technical metadata, never recipient, message or API key. Selection/discovery alone sends nothing. Targets become unavailable when MQTT is offline. Profile removal clears only its discovery entry; stale entries are reconciled on reconnect. Removed profiles never fall back to another recipient. Already sent messages cannot be recalled. Existing JSON/Blocks calls, 4000-character limit, 10-second per-profile rate limit and acceptance-without-delivery-confirmation remain. Never retain commands; retained replays are rejected. A normal MQTT 3.1.1 subscriber cannot detect the original retain flag of a live publish; this does not protect against intentionally published live commands.
+
+**FR · 0.1.9 :** Après mise à jour et redémarrage de l’app, chaque profil enregistré devient une cible de notification MQTT. Dans une automatisation, choisir **Ajouter une action → Envoyer une notification**, sélectionner les profils et éventuellement un téléphone, puis saisir le message. ID suggéré pour `default` : `notify.ugso_callmebot_default` ; renommage ou conflit HA peuvent modifier l’ID réel. Le nom du profil est le libellé visible. Conserver les ID et réglages existants ; changer le nom conserve l’entité unique. Nécessite MQTT dans HA et la découverte avec préfixe `homeassistant`. Avec un broker externe, transférer aussi les topics de découverte, disponibilité et `ugso/callmebot/notify/+/send`. Aucune intégration HA supplémentaire ni nouvelle saisie des clés.
+
+**Titre :** HA MQTT notify transmet seulement `message`, sans `title` séparé. Mettre le titre dans le corps avec un saut de ligne, comme ci-dessus. Le fournisseur reçoit message et destinataire comme auparavant. Découverte limitée aux ID/noms publics et métadonnées techniques ; jamais numéro/UUID, message ou clé API. La sélection/découverte seule n’envoie rien. Cibles indisponibles sans MQTT. Suppression limitée à la découverte du profil ; anciennes entrées réconciliées à la reconnexion. Aucun repli vers un autre destinataire. Un message déjà envoyé ne peut pas être rappelé. Appels JSON/Blocks, limite de 4000 caractères, délai de 10 secondes par profil et acceptation sans confirmation de livraison conservés. Ne jamais retenir les commandes ; relectures retenues refusées. Un abonné MQTT 3.1.1 normal ne voit pas le drapeau retain initial d’une publication en direct ; ceci ne bloque pas des commandes intentionnellement publiées en direct.
+
+Reference: [HA MQTT notify](https://www.home-assistant.io/integrations/notify.mqtt/) · [HA 2026.11.3 notify implementation](https://github.com/home-assistant/core/blob/2026.11.3/homeassistant/components/mqtt/notify.py).
+
+
 ## Profile selection / Profilauswahl / Sélection de profil — 0.1.2
 
 **DE:** Mit Blocks for HA 0.1.49 das Profilfeld anklicken, Namen suchen und übernehmen. Standardempfänger oder manuelle ID bleiben möglich. Beide Apps aktualisieren/neustarten. HA-Verbindung und MQTT-Discovery mit Präfix `homeassistant` sind erforderlich. Die App veröffentlicht nur Profil-ID, Name, Standardprofil und Anzahl auf `ugso/callmebot/profiles` und erstellt einen HA-Diagnose-Sensor. Änderungen und MQTT-Neuverbindungen aktualisieren den retained Katalog. Keine Telefonnummern, Nachrichten oder Schlüssel. Profilnamen sind in HA/MQTT sichtbar.

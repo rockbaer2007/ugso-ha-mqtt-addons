@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9
+
+- Native HA MQTT `notify` entity per recipient profile, selectable in `notify.send_message` alongside mobile-app targets. No extra integration or profile migration.
+- Stable profile-based unique IDs, availability, profile updates/removals, stale own-discovery cleanup after reconnect and republishing on HA birth.
+- Separate non-retained, profile-bound text command topics. Existing JSON send API, profile catalog, queue, rate limit and secret handling retained. MQTT notify forwards message text only; separate titles are not supported by HA's MQTT notify platform.
+- DE/EN/FR instructions and local unit/MQTT tests with a mocked provider; no real messages or HA installation during development.
+
 ## 0.1.8
 
 - Remove the experimental flag in the Home Assistant catalog (stage: stable); retain the separate Beta label.

@@ -8,6 +8,7 @@ import time
 from collections import OrderedDict
 from admin import atomic_json, encrypt_profiles, decrypt_profiles, record, mqtt_config, tls_context, public_mqtt
 from pathlib import Path
+from notify_discovery import NotifyDiscovery
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -29,7 +30,7 @@ def provider_send(profile, message):
     query = urlencode({"phone": profile["phone"], "text": message,
                        "apikey": profile["api_key"]})
     request = Request("https://signal.callmebot.com/signal/send.php?" + query,
-                      headers={"User-Agent": "UGSo-CallMeBot/0.1.4"})
+                      headers={"User-Agent": "UGSo-CallMeBot/0.1.5"})
     try:
         with build_opener(NoRedirect()).open(request, timeout=20) as response:
             body = response.read(16385)
@@ -69,6 +70,10 @@ class Gateway:
         self.mqtt_error = False
         self.mqtt_client = None
         self.publish = lambda *args, **kwargs: None
+        self.notify_discovery = NotifyDiscovery(TOPIC, {
+            'identifiers': ['ugso_callmebot_signal'], 'name': 'CallMeBot Signal',
+            'manufacturer': 'UGSo', 'sw_version': '0.1.5',
+        })
 
     def validate(self, data):
         if not isinstance(data, dict) or set(data) != {"profiles", "default_profile"}:
@@ -120,7 +125,10 @@ class Gateway:
 
     def publish_profiles(self):
         try:
-            self.publish(TOPIC + "/profiles", json.dumps(self.profile_catalog(), ensure_ascii=False), qos=0, retain=True)
+            with self.lock:
+                catalog = self.profile_catalog()
+                self.notify_discovery.publish(catalog['profiles'], self.publish)
+                self.publish(TOPIC + "/profiles", json.dumps(catalog, ensure_ascii=False), qos=0, retain=True)
         except Exception:
             pass  # The latest catalog is republished when MQTT reconnects.
 
@@ -129,7 +137,7 @@ class Gateway:
             return {"profiles": [{k: v for k, v in p.items() if k != "api_key"} | {"key_configured": True} for p in self.settings["profiles"]],
                     "default_profile": self.settings["default_profile"], "connected": self.connected,
                     "history": list(self.history), "history_error": self.history_error, "mqtt": public_mqtt(self), "mqtt_error": self.mqtt_error, "release": "beta",
-                    "recent": list(self.recent), "topic": TOPIC + "/send", "version": "0.1.4"}
+                    "recent": list(self.recent), "topic": TOPIC + "/send", "version": "0.1.5"}
 
     def backup(self, password):
         try:
@@ -267,21 +275,39 @@ def connect_mqtt(gateway, options):
         gateway.mqtt_error = reason.is_failure
         if gateway.connected:
             client.subscribe(TOPIC + "/send", qos=0)
+            client.subscribe(TOPIC + "/notify/+/send", qos=0)
+            client.subscribe(gateway.notify_discovery.prefix + '+/config', qos=0)
+            client.subscribe('homeassistant/status', qos=0)
             client.publish(TOPIC + "/availability", "online", retain=True)
             discovery = {"name": "Profiles", "unique_id": "ugso_callmebot_signal_profiles", "default_entity_id": "sensor.ugso_callmebot_signal_profiles",
                          "state_topic": TOPIC + "/profiles", "value_template": "{{ value_json.count }}",
                          "json_attributes_topic": TOPIC + "/profiles", "availability_topic": TOPIC + "/availability",
                          "entity_category": "diagnostic", "icon": "mdi:account-multiple",
-                         "device": {"identifiers": ["ugso_callmebot_signal"], "name": "CallMeBot Signal", "manufacturer": "UGSo", "sw_version": "0.1.4"}}
+                         "device": {"identifiers": ["ugso_callmebot_signal"], "name": "CallMeBot Signal", "manufacturer": "UGSo", "sw_version": "0.1.5"}}
             client.publish("homeassistant/sensor/ugso_callmebot_signal/profiles/config", json.dumps(discovery), retain=True)
             gateway.publish_profiles()
     def disconnected(client, userdata, flags, reason, properties):
         gateway.connected = False
     def received(client, userdata, message):
         try:
+            if message.topic == 'homeassistant/status':
+                if message.payload == b'online':
+                    client.publish(TOPIC + '/availability', 'online', retain=True)
+                    gateway.publish_profiles()
+                return
+            with gateway.lock:
+                if gateway.notify_discovery.reconcile(message.topic, message.payload,
+                        gateway.profile_catalog()['profiles'], client.publish):
+                    return
             if len(message.payload) > 20000:
                 raise Failure("invalid_message")
-            gateway.submit(json.loads(message.payload), retained=message.retain)
+            if message.topic == TOPIC + '/send':
+                gateway.submit(json.loads(message.payload), retained=message.retain)
+            else:
+                profile = gateway.notify_discovery.command_profile(message.topic)
+                if profile is None:
+                    return
+                gateway.submit({'profile': profile, 'message': message.payload.decode('utf-8')}, retained=message.retain)
         except (Failure, ValueError, UnicodeError) as error:
             code = str(error) if isinstance(error, Failure) else "invalid_message"
             record(gateway, '', code, 'mqtt')

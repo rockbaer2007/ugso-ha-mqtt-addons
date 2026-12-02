@@ -17,6 +17,16 @@ jobs:
           python-version: '3.12'
       - run: pip install -r callmebot_signal/requirements.txt
       - run: python -m unittest discover -s callmebot_signal/tests -v
+      - name: Native notifications and legacy MQTT round trips with mocked provider
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y mosquitto
+          mosquitto -p 18890 >/tmp/callmebot-signal-test-broker.log 2>&1 &
+          broker_pid=$!
+          trap 'kill "$broker_pid"' EXIT
+          sleep 1
+          python callmebot_signal/tests/notify_roundtrip.py
+          python callmebot_signal/tests/mqtt_roundtrip.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

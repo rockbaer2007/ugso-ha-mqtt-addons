@@ -1,6 +1,14 @@
 # CallMeBot Whatsapp
 
-Beta Home Assistant App **0.1.8**, in the same repository as Blocks for HA. Original UGSo implementation, inspired by the functionality of [ioBroker.whatsapp-cmb](https://github.com/ioBroker/ioBroker.whatsapp-cmb). No ioBroker runtime required. Sending also works without crypto.randomUUID, including HTTP Ingress.
+## Native Home Assistant notification targets · 0.1.9
+
+Each saved recipient profile now exposes a native MQTT `notify` entity. In a Home Assistant automation choose **Send a notification message** (`notify.send_message`) and select the WhatsApp profile alongside a phone or another notification target. Example suggested ID: `notify.ugso_callmebot_default`. Existing user-customized entity IDs remain under Home Assistant's control.
+
+Requires the existing HA MQTT integration with discovery enabled (prefix `homeassistant`) on the same/forwarded broker. Update and restart this app; no extra custom integration, credentials or profile migration is needed. Profile names and IDs are public discovery metadata; phone numbers, keys and message bodies are never included in discovery. Renaming a profile retains its unique entity ID. Removing a profile removes only its own discovery entry; stale entries are also reconciled after reconnect. Existing JSON commands and Blocks profile catalogs remain compatible.
+
+**Message only:** HA's MQTT notify implementation does not forward a separate `title`. Put a desired heading into `message`, for example `Posteinwurf\nPost da!!!`. Retained send replays are rejected; discovery messages remain retained. Existing queue, 4000-character limit and 10-second per-profile rate limit still apply. Provider acceptance does not confirm delivery. [Instructions DE/EN/FR](DOCS.md#native-ha-notification-targets--de--en--fr).
+
+Beta Home Assistant App **0.1.9**, in the same repository as Blocks for HA. Original UGSo implementation, inspired by the functionality of [ioBroker.whatsapp-cmb](https://github.com/ioBroker/ioBroker.whatsapp-cmb). No ioBroker runtime required. Sending also works without crypto.randomUUID, including HTTP Ingress.
 
 Blocks for HA 0.1.59 can select saved profiles by name. The app publishes a retained catalog of IDs, names and the default profile on `ugso/callmebot/profiles`, plus an HA MQTT discovery sensor. Blocks reads this sensor through its HA connection. Update/restart both apps and keep HA MQTT discovery enabled. The catalog never contains numbers, messages or keys. Profile names are visible in HA and MQTT; use suitable display names.
 
@@ -21,7 +29,7 @@ python -m unittest discover -s callmebot/tests -v
 docker build -t ugso-callmebot:test callmebot
 ```
 
-For the MQTT round-trip test, start a disposable local Mosquitto broker on port 18890 using `tests/mosquitto.conf`, then run `python callmebot/tests/mqtt_roundtrip.py` from the repository root. Its provider is mocked; it never sends WhatsApp messages. The anonymous test broker configuration is for local tests only.
+For MQTT round-trip tests, start a disposable loopback-only broker with `mosquitto -p 18890`, then run `python callmebot/tests/notify_roundtrip.py` and `python callmebot/tests/mqtt_roundtrip.py` from the repository root. Providers are mocked; no WhatsApp messages are sent. Stop the test broker afterwards. [Verification report](TESTREPORT-0.1.9.md).
 
 For a loopback-only preview, run `app/server.py` inside this directory with `CALLMEBOT_NO_MQTT=1`. Port: 4181. The UI's send button sends a real message if a valid profile is configured. Automated tests inject a mock provider and never send real messages.
 
