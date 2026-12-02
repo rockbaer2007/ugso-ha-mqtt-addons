@@ -10,6 +10,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 For Blocks JS and JS/TS: `await ha.forEachEntity(ids, callback, options)` and `await ha.callEntityAction(action, id, data)`. READ/WRITE remain enforced. Blocks A retains native repeats. **180 Node and 18 server tests passed**; DE/EN/FR catalog with 221 Blocks JS and 179 Blocks A. [Guide DE/EN/FR](docs/entity-sequence.md) · [Test report](TESTREPORT-0.1.145.md).
 
+**Verified on .193, 2 December 2026:** Updated after full HA and app/options backups. JS sets own sensors to 1.25/2.25 and verifies the pause, continuation and default stop. Blocks JS verifies HA multiselection, both error branches and subsequent completion; stop mode never reaches the second target. Selection, pause and mode retained after reload. All 69 previous projects and options unchanged; two new examples stopped, without autostart. No device action executed. GitHub checks including Docker build passed.
+
 ## New in 0.1.144
 
 **Logic → Check entities** implements proposal 9: select multiple entities using HA search, enter state text such as `on`, `off` or `half`, and choose **all / at least one / none**. Returns true/false. Missing or unknown/unavailable entities make every mode return false. READ required for each target; no device actions or new permissions. For Blocks JS and as `ha.entitiesMatch(ids, state, mode)` in JS/TS. Blocks A retains its native state conditions.
