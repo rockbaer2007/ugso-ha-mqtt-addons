@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.146 – 02.12.2026
+
+- Vorschlag 11 unter Mathematik: gleitender Mittelwert, Zählerstandsdifferenz, Energie aus Leistung W nach kWh und benannte Berechnungsreihe zurücksetzen. Für Blocks JS und JS/TS, vollständig DE/EN/FR.
+- Mittelwertfenster 1–1000 gültige Messwerte; Zählerrückgang wahlweise 0, neuer Stand oder negative Differenz. Energie mit tatsächlicher Zeit, linker Methode/Trapezregel, maximaler Zeitlücke und positivem oder vorzeichenbehaftetem Leistungswert.
+- Ungültige Werte nicht als 0 behandeln. Energie-Zeitbasis nach ungültigem Wert, großer Lücke, rückläufiger Uhr oder HA-Verbindungsabbruch neu beginnen. Keine automatische Wiederholung, Persistenz, Sensoranlage oder Änderung von Freigaben.
+- Reihen nach Name und Berechnungsart getrennt, maximal 32 je Projektlauf. Bestehende Projekte und native Blocks A erhalten. 198 Node- und 18 Server-Tests erfolgreich. Katalog: 225 Blocks JS und 179 Blocks A.
+
 ## 0.1.145 – 02.12.2026
 
 - Vorschlag 10: Entitätenlisten mit HA-Mehrfachauswahl nacheinander bearbeiten, optionaler Pause zwischen Einträgen und abgewartetem Fehlerzweig. Standard abbrechen, optional fortsetzen.

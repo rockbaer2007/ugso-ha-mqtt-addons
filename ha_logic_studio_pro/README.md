@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.145** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.145) · [English](README.en.md)
+**Version 0.1.146** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.146) · [English](README.en.md)
+
+## Neu in 0.1.146
+
+**Mathematik** setzt Vorschlag 11 um: **Gleitender Mittelwert** der letzten N gültigen Messwerte, **Zählerstandsdifferenz** mit wählbarer Behandlung eines Rückgangs und **Energie aus Leistung · kWh** mit tatsächlichem Zeitabstand, linker Methode oder Trapezregel und Lückenbegrenzung. **Berechnungsreihe zurücksetzen** startet die benannte Reihe neu. Jede Berechnung wird erst beim Erreichen des Bausteins ausgeführt; für laufende Messungen einen Trigger oder Timer verwenden.
+
+Für Blocks JS und JS/TS: `ha.movingAverage`, `ha.counterDelta`, `ha.energyFromPower`, `ha.resetCalculation`. Ungültige Messwerte ergeben `null`; Energie überbrückt weder ungültige Werte noch große Zeitlücken oder HA-Verbindungsabbrüche. Reihen gelten nur im aktuellen Projektlauf, ohne dauerhafte Speicherung oder automatische Sensoranlage. Bestehende Projekte und Freigaben bleiben erhalten; native Blocks A unverändert. **198 Node- und 18 Server-Tests erfolgreich**; Bausteinübersicht DE/EN/FR mit 225 Blocks JS und 179 Blocks A. [Anleitung DE/EN/FR](docs/math-calculations.md) · [Prüfbericht](TESTREPORT-0.1.146.md).
 
 ## Neu in 0.1.145
 

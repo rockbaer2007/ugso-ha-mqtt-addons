@@ -22,6 +22,14 @@ declare const ha: {
   log(message: string): void;
   /** Own keys and array indices only. Missing paths use fallback; null, false, 0 and empty text remain unchanged. */
   jsonPath(value: unknown, path: string, fallback?: unknown): unknown;
+  /** Last N valid samples, not time-weighted. Invalid values return null without adding a sample. */
+  movingAverage(name: string, value: unknown, samples?: number): number | null;
+  /** First sample 0; a falling counter uses zero/current/signed. Invalid samples return null. */
+  counterDelta(name: string, value: unknown, resetMode?: 'zero' | 'current' | 'signed'): number | null;
+  /** Integrates W over elapsed ms to kWh. Initial 0; invalid samples break the interval. */
+  energyFromPower(name: string, watts: unknown, options?: {method?: 'left' | 'trapezoid'; maxGapMs?: number; positiveOnly?: boolean}, timestamp?: number): number | null;
+  /** Resets all calculation kinds with this name; project-local and in-memory only. */
+  resetCalculation(name: string): boolean;
   /** Exact state text; 1..100 entities. Any missing/unknown/unavailable entity returns false in every mode. Requires READ. */
   entitiesMatch(entities: string[], state: string, mode?: 'all' | 'any' | 'none'): boolean;
   /** Validated HA action whose failure can be caught by an entity sequence. */

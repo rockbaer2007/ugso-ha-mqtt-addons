@@ -7,6 +7,7 @@ import {scriptRequests} from './script-requests.mjs';
 import {prepareSource} from './source-errors.mjs';
 import {stateToolsSource} from './state-tools.mjs';
 import {valueToolsSource} from './value-tools.mjs';
+import {mathToolsSource} from './math-tools.mjs';
 import {createProjectData} from './project-data.mjs';
 
 function report(type, text = '', line) {
@@ -225,6 +226,8 @@ try {
       const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
       ${valueToolsSource}
+      ${mathToolsSource}
+      const mathTools = createMathTools({now: () => Date.now()});
       const stateTools = createStateTools({read: state, pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
         invoke, now: () => Date.now()});
@@ -234,6 +237,8 @@ try {
       ${scriptRequests}
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
         jsonPath: jsonPathValue,
+        movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
+        energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,
         callEntityAction: (action, entity, data = {}) => requestWrite('actionChecked', action, entity, data),
         binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, forEachEntity: stateTools.forEachEntity, actionAndWait: stateTools.actionAndWait,
         onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
@@ -310,7 +315,7 @@ try {
         }
       };
       const studioDispatch = event => {
-        if (event.type === 'connection') { stateTools.connection(event.online); return; }
+        if (event.type === 'connection') { stateTools.connection(event.online); mathTools.connection(event.online); return; }
         stateTools.dispatch(event);
         if (event.type === 'sensorWrite') {
           const pending = sensorCallbacks.get(event.id);

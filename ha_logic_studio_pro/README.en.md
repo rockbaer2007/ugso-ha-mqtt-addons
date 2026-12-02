@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.145** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.145) · [Deutsch](README.md)
+**Version 0.1.146** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.146) · [Deutsch](README.md)
+
+## New in 0.1.146
+
+**Math** implements proposal 11: **Moving average** of the last N valid samples, **Counter difference** with selectable decrease handling, and **Energy from power · kWh** using actual elapsed time, the left or trapezoidal method and a gap limit. **Reset calculation series** starts a named series fresh. Calculations run when reached; use a trigger or timer for ongoing measurements.
+
+For Blocks JS and JS/TS: `ha.movingAverage`, `ha.counterDelta`, `ha.energyFromPower`, `ha.resetCalculation`. Invalid samples return `null`; energy never bridges invalid values, long gaps or HA disconnects. Series exist only during the current project run, without persistence or automatic sensor creation. Existing projects and permissions are preserved; native Blocks A unchanged. **198 Node and 18 server tests passed**; DE/EN/FR catalog with 225 Blocks JS and 179 Blocks A. [Guide DE/EN/FR](docs/math-calculations.md) · [Test report](TESTREPORT-0.1.146.md).
 
 ## New in 0.1.145
 

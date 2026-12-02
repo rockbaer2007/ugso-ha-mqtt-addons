@@ -216,6 +216,14 @@ test('real QuickJS waits for observed feedback and continues in order', async()=
   assert.equal(r.stderr,'');assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);
   assert.deepEqual(r.messages.filter(m=>m.type==='log').map(m=>m.text),['success','on']);
 });
+test('real QuickJS math API computes independent averages, counter deltas and kWh without HA writes',async()=>{
+ const source=`ha.log(ha.movingAverage('a',10,2));ha.log(ha.movingAverage('a',20,2));ha.log(ha.counterDelta('c',100));ha.log(ha.counterDelta('c',101.5));ha.log(ha.energyFromPower('e',1000,{maxGapMs:3600000},0));ha.log(ha.energyFromPower('e',1000,{maxGapMs:3600000},3600000));ha.log(ha.resetCalculation('a'));`;
+ const r=await realRuntime(source,7);assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);assert.deepEqual(r.messages.filter(m=>m.type==='log').map(m=>m.text),['10','15','0','1.5','0','1','true']);
+});
+test('real reconnect signal clears energy baseline instead of integrating stale power',async()=>{
+ const r=await realRuntime(`ha.log('initial:'+ha.energyFromPower('e',1000));ha.timeout('check-energy',1500,()=>ha.log(ha.energyFromPower('e',1000)===0?'energy baseline cleared':'unexpected energy'));`,4,false,{},true);
+ assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);const logs=r.messages.filter(m=>m.type==='log').map(m=>m.text);assert.ok(logs.includes('initial:0'));assert.ok(logs.includes('energy baseline cleared'));assert.ok(logs.some(m=>m.includes('wiederhergestellt')));
+});
 test('real sequence awaits recoverable HA actions and real pauses in order',async()=>{
  const source=`const start=Date.now();await ha.forEachEntity(['switch.demo','switch.second'],async(id)=>{await ha.callEntityAction('switch.turn_on',id);ha.log(id);},{pauseMs:80});ha.log(Date.now()-start>=80?'pause OK':'too fast');`;
  const r=await realRuntime(source,3);

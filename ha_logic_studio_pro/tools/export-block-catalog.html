@@ -3,7 +3,7 @@
 <body style="padding:2rem"><h1>Doku-Bausteine exportieren</h1><p>Lokales Werkzeug: sichere Beispieldaten, keine HA-Verbindung oder Projektzugriffe.</p>
 <button id="export" disabled>DE/EN/FR als JSON herunterladen</button><p id="status">Definitionen laden …</p><div id="catalog-render-host"></div>
 <script type="module">
-import {getBlockCatalog,renderCatalogImage,disposeCatalogRenderer} from '../web/vendor/pro-blocks.js?v=0.1.145';
+import {getBlockCatalog,renderCatalogImage,disposeCatalogRenderer} from '../web/vendor/pro-blocks.js?v=0.1.146';
 const button=document.querySelector('#export'),status=document.querySelector('#status'),host=document.querySelector('#catalog-render-host');
 status.textContent='Bereit';button.disabled=false;
 button.onclick=async()=>{
@@ -17,8 +17,8 @@ button.onclick=async()=>{
     if(index%12===0){status.textContent=`${locale} / ${mode}: ${index+1} von ${rows.length}`;await new Promise(r=>setTimeout(r,0));}
    }
   }
-  const blob=new Blob([JSON.stringify({version:'0.1.145',entries})],{type:'application/json'}),url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='logic-studio-block-catalog-0.1.145.json';a.click();
+  const blob=new Blob([JSON.stringify({version:'0.1.146',entries})],{type:'application/json'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='logic-studio-block-catalog-0.1.146.json';a.click();
   status.textContent=`Fertig: ${entries.length} Einträge exportiert`;setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(error){status.textContent='FEHLER: '+error.message;}finally{disposeCatalogRenderer();button.disabled=false;}
 };
