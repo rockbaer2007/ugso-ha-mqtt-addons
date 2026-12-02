@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.149** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.149) · [English](README.en.md)
+**Version 0.1.150** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.150) · [English](README.en.md)
+
+## Neu in 0.1.150
+
+**Auf .193 erfolgreich geprüft (02.12.2026):** Helfer mit 33.25 angelegt, gemeinsame Zuordnung, HA-Auswahl und Rückgängig geprüft. Echte Runtime überspringt deaktivierte Blöcke; Zuordnungen nach Neuladen erhalten. Alle 80 bisherigen Projekte, Ordner und Optionen unverändert. 255 Node- und 18 Server-Tests erfolgreich.
+
+**ioBroker-Import:** Einzelblöcke, Workspace-XML, eingebettete Blockly-Daten in JavaScript und Skriptobjekt-JSON mit Skriptauswahl. Deaktivierte Blöcke, Kommentare und Blockdaten erhalten. **Virtuelle Datenpunkte:** aufklappbarer Baum in der Importprüfung und Blocks JS, mit Suche, Typ, aktuellem HA-Wert und Zuordnung. Alle Referenzen gemeinsam über HA-Auswahl zuordnen oder einen passenden Helfer ausdrücklich anlegen. Bestehende Projekte und Freigaben bleiben erhalten. [Anleitung DE/EN/FR](docs/import-virtual-tree.md) · [Prüfbericht](TESTREPORT-0.1.150.md).
 
 ## Neu in 0.1.149
 

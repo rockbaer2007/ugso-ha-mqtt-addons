@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.150 – 02.12.2026
+
+- ioBroker-Import für einzelne Blöcke, Workspace-XML, eingebettetes Blockly in JavaScript und Skriptobjekt-JSON. Bei mehreren Blockly-Skripten ausdrücklich eines auswählen; importierter JavaScript-Code wird nicht ausgeführt.
+- Deaktivierte Blöcke aus alten und aktuellen Blockly-Exporten, eingeklappte Blöcke, Kommentare und Blockdaten erhalten. Aktive nachfolgende Blöcke bleiben ausführbar.
+- Neuer Baumdialog „Virtuelle Datenpunkte“ in der Importprüfung und Blocks JS: Name, ID, Datentyp, aktueller HA-Wert, separater Startwert und offene/widersprüchliche Zuordnungen. Suche, Auf-/Zuklappen und Filter.
+- HA-Entitäten typgerecht auswählen und alle Referenzen gemeinsam zuordnen. Passende Helfer ausdrücklich anlegen und initialisieren; keine automatische Erweiterung von Runtime-Freigaben. Vorhandene Projekte und Optionen bleiben erhalten.
+
 ## 0.1.149 – 02.12.2026
 
 - Vorschlag 15: eigene Projektvariablen laden/anlegen, speichern und lesen. Blocks JS mit optionalem projektbezogenem App-Speicher; Blocks A mit zugeordnetem input_text-Helfer und nativer JSON-Ausgabe.

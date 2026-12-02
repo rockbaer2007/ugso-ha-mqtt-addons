@@ -4,14 +4,16 @@ import {categoryEntities} from './iobroker-category.js';
 import {createEntityPicker, loadEntityPage} from './entity-picker.js?v=0.1.131';
 import {entityList, toggleEntityList} from './block-entity-list.js';
 import {helperDomains, helperSpec, provisionHelper} from './iobroker-create-state.js';
+import {ioBrokerSources} from './iobroker-import-format.js';
+import {openVirtualPoints,setVirtualMapping} from './virtual-points.js';
 import {parseDocument} from './vendor/pro-yaml.js';
 import {makeYaml, validateYaml, importHaJson, readRuleFields, makeRulesJavaScript, ruleWeekdays, maxRuleGroupDepth} from './pro-yaml-model.js?v=0.1.100';
 import {connectLanguage, locales, translate} from './i18n.js';
-import {translatePro} from './pro-locales.js?v=0.1.149';
+import {translatePro} from './pro-locales.js?v=0.1.150';
 import {mountCodeEditor} from './vendor/pro-code.js';
 import {mountYamlEditor} from './vendor/yaml-editor.js?v=0.1.92';
 import {checkHaYaml} from './yaml-ha-check.js?v=0.1.91';
-import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.149';
+import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.150';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
@@ -835,6 +837,22 @@ function importEditorData(project, parse) {
   input.click();
 }
 
+function reviewIoBrokerSources(text,name,importer) {
+  const entries=ioBrokerSources(text,name);
+  const open=entry=>reviewIoBrokerImport(entry.name,importer(entry.source));
+  if(entries.length===1){open(entries[0]);return;}
+  const labels={de:['ioBroker-Skript auswählen','Skript','Import prüfen'],en:['Select ioBroker script','Script','Review import'],fr:['Choisir un script ioBroker','Script','Vérifier l’import']}[locale];
+  const content=element('div'),select=element('select'),status=element('p');
+  select.setAttribute('aria-label',labels[1]);
+  entries.forEach((entry,index)=>select.add(new Option(entry.name,String(index))));
+  content.append(select,status,button(labels[2],()=>{try{open(entries[Number(select.value)]);picker.close();}catch(error){status.textContent=error.message;}}));
+  const picker=editorDialog(labels[0],content);
+}
+
+function currentHa() {
+  try{return window.parent.document.querySelector('home-assistant')?.hass;}catch{return undefined;}
+}
+
 
 function reviewIoBrokerImport(name, workspace) {
   const content = element('div');
@@ -1206,7 +1224,10 @@ function reviewIoBrokerImport(name, workspace) {
   }
   rows.style.maxHeight = '55vh';
   rows.style.overflowY = 'auto';
-  content.append(element('p', 'Prüfe die Zuordnung und Hinweise für jeden importierten Block.'), rows);
+  content.append(element('p', 'Prüfe die Zuordnung und Hinweise für jeden importierten Block.'),button({de:'Virtuelle Datenpunkte · Baumansicht',en:'Virtual data points · tree',fr:'Points de données virtuels · arborescence'}[locale],()=>openVirtualPoints({
+    locale,snapshot:()=>workspace,states:()=>currentHa()?.states,hass:currentHa(),pick:openBlockEntity,dialog:editorDialog,
+    assign:(point,entity)=>{setVirtualMapping(workspace,point.id,entity);for(const item of mappings.get(point.id)??[])item.target.textContent=entity;},
+  })), rows);
   content.append(button('Als Projekt öffnen', () => {
     if (pendingCreation) return;
     dialog.close();
@@ -2636,7 +2657,7 @@ async function renderBlocks(panel, project, id) {
   panel.append(workspace);
   try {
     const [{mountBlocks, importIoBroker, validateBlockSnapshot}, callmebotCatalogs] = await Promise.all([
-      import('./vendor/pro-blocks.js?v=0.1.149'),
+      import('./vendor/pro-blocks.js?v=0.1.150'),
       project.type === 'blocks-js' ? fetch('./api/callmebot', {signal: AbortSignal.timeout(3000)})
         .then(response => response.ok ? response.json() : {}).catch(() => ({})) : {},
     ]);
@@ -2691,6 +2712,10 @@ async function renderBlocks(panel, project, id) {
       if (!original.length && !id) content.append(element('p', 'Einen Block mit einer HA-Entität auswählen.'));
       editorDialog('Entitäts-ID', content);
     }));
+    if(isJavaScript)right.append(button({de:'Virtuelle Datenpunkte',en:'Virtual data points',fr:'Points de données virtuels'}[locale],()=>openVirtualPoints({
+      locale,snapshot:()=>blocks.snapshot(),states:()=>currentHa()?.states,hass:currentHa(),pick:openBlockEntity,dialog:editorDialog,
+      assign:(point,entity)=>{blocks.mapVirtualPoint(point.id,entity,point.domains);project.workspace=blocks.snapshot();refreshRuntimeControls(id);},
+    })));
     const expert = expertTools(right);
     toolIcon(expert, 'code', 'Quelltext anzeigen', safely(showSource));
     toolIcon(right, 'export', 'Blöcke exportieren', () => exportEditorData(project.name,
@@ -2729,9 +2754,8 @@ async function renderBlocks(panel, project, id) {
       const status = element('p');
       content.append(input, status, button('Import prüfen', () => {
         try {
-          const imported = importIoBroker(input.value);
+          reviewIoBrokerSources(input.value,project.name+' · ioBroker',importIoBroker);
           pasteDialog.close();
-          reviewIoBrokerImport(project.name + ' · ioBroker', imported);
         } catch (error) { status.textContent = error.message; }
       }));
       const pasteDialog = editorDialog('ioBroker-Export einfügen', content);
@@ -2740,10 +2764,11 @@ async function renderBlocks(panel, project, id) {
       const name = filename.replace(/\.[^.]+$/, '');
       if (!filename.toLowerCase().endsWith('.json')) {
         if (!isJavaScript) throw new Error('Für Blocks A eine exportierte JSON-Datei auswählen.');
-        reviewIoBrokerImport(name, importIoBroker(text));
+        reviewIoBrokerSources(text,name,importIoBroker);
         return;
       }
       const data = JSON.parse(text);
+      if(isJavaScript&&data?.type!==project.type){reviewIoBrokerSources(text,name,importIoBroker);return;}
       if (data?.type !== project.type) throw new Error('Die Datei gehört zu einem anderen Blockly-Editor.');
       validateBlockSnapshot(data.workspace);
       return {type: project.type, name, workspace: data.workspace};
