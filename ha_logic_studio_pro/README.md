@@ -8,6 +8,8 @@ HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausf�
 
 **Listen:** Entitäten eines Bereichs, Geräts oder Labels über die HA-Auswahl zusammenstellen, optional nach Domäne filtern. Die Zuordnung wird beim Ausführen neu abgefragt. **Farbe:** Kelvin ↔ Mired umrechnen und Kelvin auf einen Bereich begrenzen. Je fünf neue Bausteine in Blocks A und Blocks JS, außerdem JS-/TS-Funktionen. Projekte und Einstellungen bleiben erhalten. [Anleitung DE/EN/FR](docs/selection-colour.md).
 
+**Auf .193 geprüft:** 222 Node- und 18 Server-Tests erfolgreich, außerdem echte JS-/Blocks-JS-Läufe, HA-Auswahldialoge und native Blocks-A-/Jinja-Ausgaben. Vollsicherung vorher; Optionen unverändert, vorhandene Projekte erhalten. Eigene Beispiele gestoppt, Autostart aus. Keine Geräteaktionen oder Sensor-Schreibaufträge. [Prüfbericht](TESTREPORT-0.1.148.md).
+
 ## Neu in 0.1.147
 
 **Text → Textvorlage** in Blocks A und Blocks JS setzt Vorschlag 12 um: benannte Platzhalter wie `{leistung}`, weitere Eingänge über das Zahnrad und erhaltene Name-/Wertzuordnung beim Umsortieren. Zahlen wie 33.25, Text und Boolean; fehlende Namen bleiben sichtbar, null wird leer. Literale Klammern mit `{{`/`}}`; keine Ausführung der Vorlage als Code. JS/TS: `ha.templateText(text, values)`. Blocks A exportiert native HA/Jinja-Ausdrücke.
