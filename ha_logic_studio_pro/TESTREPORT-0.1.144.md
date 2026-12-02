@@ -18,3 +18,9 @@ Katalog: 217 Blocks JS und 179 Blocks A pro Sprache. Vor dem Update 67 gespeiche
 ## Lokale Doku-Prüfung
 
 Doku-Build und sämtliche Prüfskripte für Navigation, Sprachinventar, technischen/semantischen Inhaltsabgleich samt gebauten Verweisen, Übersetzungen, Doku-Inventar und UIX erfolgreich. 1188 SVG-Dateien auf XML-Gültigkeit und SHA256 geprüft. Katalog enthält je Sprache 396 Zeilen; neue Gruppenzeile mit Bild und vollständiger Erklärung in DE/EN/FR im Browser geprüft. Veröffentlichung auf beiden Domains wird separat nach tatsächlicher Bereitstellung bestätigt.
+
+## Veröffentlichung abgeschlossen
+
+- Doku-Commit `3c453c87376eb3df4ae60f118ca26649b3eae7a1`: Bereitstellung auf opensource.ugso-software.de und ugso-opensource.net erfolgreich. Zweite Domain bestätigt exakt diesen Stand in deployment.json. Auf jeder Domain alle 1188 SVG-Prüfsummen und neun aktualisierten Seiten in DE/EN/FR geprüft; Anleitung mit Gruppenvergleich öffentlich sichtbar.
+- Release-ZIP: 230 Dateien, CRC und korrigierter HA-Auswahlfeldtyp geprüft. SHA256 `c2a975670e36da919abe3b23ed71e9619572825729c321fdc3c4de45c48ea417`. ZIP und Prüfsumme unverändert; Abschlussbericht separat als Release-Asset.
+- Auf .193 liegen nach der frischen Sicherung vier vollständige Backups. Die konkrete Bestätigung zum Entfernen der ältesten Sicherung vor 0.1.141 ist noch offen; deshalb keine weitere Sicherung gelöscht.
