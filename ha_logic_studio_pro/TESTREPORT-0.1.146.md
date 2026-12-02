@@ -6,7 +6,7 @@ Stand: 2. Dezember 2026. Vor Änderungen vollständige Git-Bundles von App und D
 
 Tatsächlicher Blockly-Generator und QuickJS-Simulation, JS/TS-Typprüfung und virtuelle Uhr sowie Speichern/Laden DE/EN/FR geprüft. Echte isolierte QuickJS-Runtime bestätigt alle vier APIs und Energie-Zeitbasis nach HA-Wiederverbindung. Keine echten HA-Zugriffe in lokalen Tests. Katalog: 225 Blocks JS und 179 Blocks A pro Sprache.
 
-Ein npm-Frontend-Build ist in diesem Quellstand nicht verfügbar (referenziertes tools/build-web.mjs fehlt). Ausgelieferte Oberfläche mit AST-geprüftem Erweiterungswerkzeug aktualisiert; Produktions-Docker-Build und Live-Test werden nach tatsächlichem Abschluss ergänzt.
+Ein npm-Frontend-Build ist in diesem Quellstand nicht verfügbar (referenziertes tools/build-web.mjs fehlt). Ausgelieferte Oberfläche mit AST-geprüftem Erweiterungswerkzeug aktualisiert; Produktions-Docker-Build und Live-Test erfolgreich, siehe unten.
 
 ## Live-Test .193 erfolgreich
 
@@ -17,3 +17,7 @@ Ein npm-Frontend-Build ist in diesem Quellstand nicht verfügbar (referenziertes
 - Namen, Fenster, Zählermodus, Trapezregel, Vorzeichenmodus und Lücke 12.125 s nach Speichern/Neuladen erhalten. Alle 71 vorherigen Projektnamen erhalten; jetzt 73 gespeicherte Projekte. Beide eigenen Beispiele gestoppt und ohne Autostart.
 - GitHub-Prüfung inklusive Produktions-Docker-Build erfolgreich, Lauf 46878209216.
 - Nach konkreter Nutzerfreigabe Backup vor 0.1.143 gelöscht. Drei neueste vollständige Sicherungen vor 0.1.146/145/144 erhalten, PC-Sicherungen unverändert.
+
+## Lokale Doku-Prüfung
+
+Doku-Build und alle Prüfskripte für Navigation, Sprachinventar, technischen/semantischen Inhaltsabgleich mit gebauten Verweisen, Übersetzungen, Doku-Inventar und UIX erfolgreich. 1212 SVG-Dateien auf XML-Gültigkeit und SHA256 geprüft. Je Sprache 404 Tabellenzeilen; alle vier neuen Mathematikbausteine sowie die Energie-Erklärung DE/EN/FR im Browser ohne Seitenüberlauf geprüft. Vorhandene historische Bilder erhalten. Veröffentlichung auf beiden Domains wird nach tatsächlicher Bereitstellung separat bestätigt.
