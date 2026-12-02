@@ -91,6 +91,7 @@ test('DE EN FR HA multiselect, pause and failure mode survive workspace roundtri
  registerEntitySequence({...B,fieldRegistry:{fromJson:s=>{specs.push(s);return new B.FieldTextInput(s.text);}}},{forBlock:{}},()=>locale,text=>({type:'ugso_field_entity',text}),[]);
  for(locale of ['de','en','fr']){
   const w=new B.Workspace();try{
+   const action=w.newBlock('ha_js_entity_action');assert.equal(action.getFieldValue('ACTION'),'light.turn_on');action.dispose();
    const item=w.newBlock('ha_js_entities_each');item.setFieldValue('switch.a, switch.b','ENTITIES');item.setFieldValue(0.125,'PAUSE');item.setFieldValue('continue','MODE');
    const saved=B.serialization.workspaces.save(w);w.clear();B.serialization.workspaces.load(saved,w);const restored=w.getTopBlocks()[0];
    assert.equal(restored.getFieldValue('ENTITIES'),'switch.a, switch.b');assert.equal(restored.getFieldValue('PAUSE'),0.125);assert.equal(restored.getFieldValue('MODE'),'continue');assert.match(restored.getTooltip(),/READ\/WRITE/);

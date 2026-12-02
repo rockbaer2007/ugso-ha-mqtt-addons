@@ -3,7 +3,7 @@ import {entityList,validEntityList} from './block-entity-list.js';
 export const entitySequenceTypes=['ha_js_entities_each','ha_js_each_entity','ha_js_each_error','ha_js_entity_action'];
 export function registerEntitySequence(B,generator,language,entityField,jsTypes) {
  const tr=(de,en,fr)=>({de,en,fr})[language()]??en;
- const actions=[...['switch','light','fan','input_boolean'].flatMap(d=>['turn_on','turn_off','toggle'].map(s=>d+'.'+s)),
+ const actions=[...['light','switch','fan','input_boolean'].flatMap(d=>['turn_on','turn_off','toggle'].map(s=>d+'.'+s)),
   'input_number.set_value','input_text.set_value','input_select.select_option','button.press','input_button.press',
   'script.turn_on','script.turn_off','automation.turn_on','automation.turn_off','automation.trigger'];
  const scoped=(block,errorOnly=false)=>{
