@@ -10,6 +10,8 @@ HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausf�
 
 Die App-Bausteinübersicht enthält jetzt **216 Blocks-JS- und 179 Blocks-A-Einträge** mit präzisierten Beschreibungen DE/EN/FR. Die Doku erhält zusätzlich den eigenen Menüpunkt **Bausteinübersicht** mit bebilderten Tabellen. Bestehende Projekte und Freigaben bleiben erhalten. [Anleitung DE/EN/FR](docs/json-path.md) · [Prüfbericht](TESTREPORT-0.1.143.md).
 
+**Geprüft:** 158 Node- und 18 Server-Tests erfolgreich, GitHub-Prüfung inklusive Docker-Build erfolgreich. Am 2. Dezember 2026 nach HA- und separater App-/Optionssicherung auf .193 aktualisiert: Simulation und tatsächliche Runtime liefern `[33.25,0.5,99,0,false,"",null]`. Neuer Baustein mit Bild/Erklärung im HA-Katalog vorhanden. Alle 66 bisherigen Projekte und App-Optionen unverändert; neues Beispiel gespeichert, gestoppt und ohne Autostart. Keine HA-Entitäten gelesen oder verändert.
+
 ## Neu in 0.1.142
 
 Der eigene Eintrag **Bausteinübersicht** neben der Projektliste öffnet das Nachschlagewerk für **215 Blocks-JS- und 179 Blocks-A-Bausteine**. Nach Kategorie oder Name, Funktion und Baustein-ID suchen, zwischen den Editoren wechseln und aktuelle Bausteinbilder per Klick vergrößern. Beschreibungen, Ein-/Ausgangstyp und Zahnrad-Hinweis stehen direkt darunter; Import-/Kompatibilitätsblöcke sind gesondert gruppiert. Vollständig DE/EN/FR.

@@ -10,6 +10,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 The in-app catalog now contains **216 Blocks JS and 179 Blocks A entries**, with more precise DE/EN/FR descriptions. Documentation gains a dedicated **Block catalog** menu entry with illustrated tables. Existing projects and permissions are preserved. [Guide DE/EN/FR](docs/json-path.md) · [Test report](TESTREPORT-0.1.143.md).
 
+**Verified:** 158 Node and 18 server tests passed; GitHub checks including Docker build passed. Updated on .193 after HA and separate app/options backups on 2 December 2026: simulation and actual runtime return `[33.25,0.5,99,0,false,"",null]`. New block image/description present in the HA catalog. All 66 previous projects and app options unchanged; new example saved, stopped and without autostart. No HA entities read or changed.
+
 ## New in 0.1.142
 
 The dedicated **Block catalog** entry beside the project list opens a reference for **215 Blocks JS and 179 Blocks A blocks**. Filter by category or search by name, function and block ID, switch editors and click current block images to enlarge them. Descriptions, value/statement type and gear hints appear below; import/compatibility blocks form a separate category. Fully available in DE/EN/FR.
