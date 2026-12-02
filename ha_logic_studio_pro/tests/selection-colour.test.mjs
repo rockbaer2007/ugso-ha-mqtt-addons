@@ -8,6 +8,7 @@ import {checkTypeScript} from '../runtime/typescript-check.mjs';
 import {registerSelectionColour,selectionColourYaml} from '../web/selection-colour-blocks.js';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
+import {readFile} from 'node:fs/promises';
 const dom=new JSDOM('<body></body>');
 for(const name of ['window','document','HTMLElement','Element','DOMParser','XMLSerializer'])globalThis[name]=dom.window[name];
 test.after(()=>dom.window.close());
@@ -98,4 +99,9 @@ test('saved selector, domain and connected values survive Blockly JSON and XML r
    }
   }finally{w.dispose();}
  }
+});
+test('shipped picker routing allows HA registry choices in Blocks JS as well as Blocks A',async()=>{
+ const source=await readFile(new URL('../web/vendor/pro-blocks.js',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/===\s*"yaml"\s*&&\s*\["area_id","label_id","floor_id","device_id"\]/);
+ assert.match(source,/\["area_id","label_id","floor_id","device_id"\]\.includes/);
 });
