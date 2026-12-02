@@ -6,6 +6,7 @@ import {valueToolsSource} from './value-tools.mjs';
 import {mathToolsSource} from './math-tools.mjs';
 import {textTemplateSource} from '../web/text-template.js';
 import {temperatureSource} from '../web/selection-colour.js';
+import {variableValue} from './project-variables.mjs';
 // Runs inside QuickJS. Each test has its own event queue and virtual timers.
 export const simulatedEvents = String.raw`
 (async (api, report, run) => {
@@ -64,12 +65,17 @@ export const simulatedEvents = String.raw`
     }
   };
   const simulatedDataPoints=new Map();
+  const simulatedVariables=new Map();
+  ${variableValue.toString()}
   const simulatedDataPoint=key=>{if(!simulatedDataPoints.has(key))throw Error('Define data point first');return simulatedDataPoints.get(key);};
   const ha = Object.freeze({
     jsonPath: jsonPathValue,
     templateText,
     temperatureConvert, temperatureClamp,
     entitiesBy: async(kind,target,domain = '')=>JSON.parse(api.projectService('entitiesBy',JSON.stringify([kind,target,domain]))),
+    async defineVariable(key,initial,persist=true) {variableValue(initial);const value=JSON.parse(api.projectService('variableDefine',JSON.stringify([key,initial,persist])));simulatedVariables.set(key,value);return value;},
+    async setVariable(key,value) {variableValue(value);const result=JSON.parse(api.projectService('variableSet',JSON.stringify([key,value])));simulatedVariables.set(key,result);return result;},
+    getVariable(key) {if(!simulatedVariables.has(key))throw Error('Define project variable first');return simulatedVariables.get(key);},
     movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
     energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,
     async callEntityAction(action, entity, data = {}) { api.simulateCheckedAction(action, entity, JSON.stringify(data)); toolSnapshots.delete(entity); },

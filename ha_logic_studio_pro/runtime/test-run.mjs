@@ -9,6 +9,7 @@ import {actionCommand} from './ha-connection.mjs';
 import {dataPointSpec,dataPointValue} from './project-data.mjs';
 import {calendarQuery,notificationOptions} from './ha-project-services.mjs';
 import {selectionSpec,selectedEntities} from '../web/selection-colour.js';
+import {variableKey,variableValue} from './project-variables.mjs';
 
 const maxSource = 64_000;
 const maxTrace = 100;
@@ -34,6 +35,7 @@ export async function testRun(source, language = 'javascript', timeZone, start =
       const trace = [];
       const states = {...demoStates};
       const points = new Map();
+      const variables = new Map();
       const attributes = {'light.flur': {brightness: 128}, 'sensor.demo_temperature': {unit_of_measurement: '°C'}};
       const record = entry => {
         if (trace.length >= maxTrace) throw new Error('Maximal 100 Protokolleinträge je Testlauf.');
@@ -56,7 +58,16 @@ export async function testRun(source, language = 'javascript', timeZone, start =
           projectService(operation,payload) {
             const kind=stringArg(operation,32),args=JSON.parse(stringArg(payload,16000));
             let result;
-            if(kind==='dataDefine') {
+            if(kind==='variableDefine' || kind==='variableSet') {
+              const [key,value,persist=true]=args; variableKey(key);variableValue(value);
+              const old=variables.get(key);
+              if(kind==='variableDefine') {
+                if(typeof persist!=='boolean'||old&&old.persist!==persist)throw Error('Invalid persistence option');
+                if(!old&&variables.size>=64)throw Error('At most 64 project variables');
+                if(!old)variables.set(key,{value,persist});
+              } else {if(!old)throw Error('Define project variable first');variables.set(key,{...old,value});}
+              result=variables.get(key).value;
+            } else if(kind==='dataDefine') {
               const [key,options]=args,spec=dataPointSpec(key,options),old=points.get(key);
               if(old&&(old.type!==spec.type||old.persist!==spec.persist))throw Error('Stored data point type/mode differs');
               if(!old&&points.size>=32)throw Error('At most 32 data points');

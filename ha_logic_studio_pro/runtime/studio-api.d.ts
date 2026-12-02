@@ -19,6 +19,10 @@ type StudioNotificationResult = {reason:'response'|'timeout'|'error'|'disconnect
 type StudioCalendarEvent = {summary:string;start:string;end:string;allDay:boolean;description:string;location:string};
 
 declare const ha: {
+  /** Project-local scalar variable; define before use. Persistent by default, stored independently of HA states. */
+  defineVariable(key: string, initial: number | string | boolean | null, persist?: boolean): Promise<number | string | boolean | null>;
+  setVariable(key: string, value: number | string | boolean | null): Promise<number | string | boolean | null>;
+  getVariable(key: string): number | string | boolean | null;
   log(message: string): void;
   /** Own keys and array indices only. Missing paths use fallback; null, false, 0 and empty text remain unchanged. */
   jsonPath(value: unknown, path: string, fallback?: unknown): unknown;

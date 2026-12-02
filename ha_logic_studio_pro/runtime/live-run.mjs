@@ -11,6 +11,7 @@ import {mathToolsSource} from './math-tools.mjs';
 import {textTemplateSource} from '../web/text-template.js';
 import {temperatureSource} from '../web/selection-colour.js';
 import {createProjectData} from './project-data.mjs';
+import {createProjectVariables,variableValue} from './project-variables.mjs';
 
 function report(type, text = '', line) {
   process.stdout.write(JSON.stringify({type, text: text.slice(0, 1000), line}) + '\n');
@@ -19,6 +20,7 @@ function report(type, text = '', line) {
 try {
   const {source, language, homeAssistant, libraries, projectData} = JSON.parse(await readInput());
   const dataPoints = projectData && homeAssistant ? await createProjectData({...projectData,config:homeAssistant}) : null;
+  const variables = await createProjectVariables(projectData ? {...projectData,file:projectData.file+'.variables'} : undefined);
   const project = await prepareSource(source, language, libraries);
   const engine = await getQuickJS();
   const runtime = engine.newRuntime();
@@ -109,6 +111,15 @@ try {
     }
     if (operation === 'stopSchedule') {
       scheduled.delete(args[0]);
+      return vm.undefined;
+    }
+    if (operation === 'variableDefine' || operation === 'variableSet') {
+      const [id,...data] = args;
+      if (httpRequests >= 4) throw Error('At most four project service requests');
+      httpRequests++;
+      Promise.resolve().then(() => operation === 'variableDefine' ? variables.define(...data) : variables.set(...data))
+        .then(state => dispatch({type:'sensorWrite',id,state}),error => dispatch({type:'sensorWrite',id,error:String(error.message ?? error)}))
+        .finally(() => {httpRequests--;});
       return vm.undefined;
     }
     if (!ha) throw new Error('Live-HA-Anbindung nur in der Home-Assistant-App verfügbar.');
@@ -226,6 +237,8 @@ try {
       });
       const callAction = (action, entity, data = {}) => requestWrite('action', action, entity, data);
       const localDataPoints = new Map();
+      const localVariables = new Map();
+      ${variableValue.toString()}
       const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
       ${valueToolsSource}
@@ -244,6 +257,9 @@ try {
         jsonPath: jsonPathValue,
         templateText,
         temperatureConvert, temperatureClamp,
+        async defineVariable(key,initial,persist = true) {variableValue(initial);const value=await requestWrite('variableDefine',key,initial,persist);localVariables.set(key,value);return value;},
+        async setVariable(key,value) {variableValue(value);const result=await requestWrite('variableSet',key,value);localVariables.set(key,result);return result;},
+        getVariable(key) {if(!localVariables.has(key))throw Error('Define project variable first');return localVariables.get(key);},
         entitiesBy: (kind,target,domain = '') => requestWrite('entitiesBy',kind,target,domain),
         movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
         energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,

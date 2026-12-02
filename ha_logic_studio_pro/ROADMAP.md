@@ -8,14 +8,3 @@ Offene Aufgaben nach 0.1.130. Die Änderungen stehen im [Changelog](CHANGELOG.md
 2. **Popup „Virtuelle Datenpunkte“.** Einen aufklappbaren Baum nach dem Vorbild von ioBroker `0_userdata.0` vorsehen. Zu jedem Eintrag Name, Datentyp, aktueller Wert und zugeordnete HA-Entität anzeigen. Offene Zuordnungen sichtbar machen und die vorhandenen Optionen zum Zuordnen oder Anlegen eines HA-Helfers einbinden.
 
 Details stehen in der [Blocks-JS-Roadmap](roadmap/blocks.md).
-
-## Weitere Baustein-Vorschläge
-
-Nutzerwunsch vom 1. Dezember 2026: Die offenen Vorschläge 15–16 erhalten ihre
-ursprüngliche Nummerierung. Vorschläge 1–14 sind umgesetzt; diese Liste enthält
-nur die noch offenen Erweiterungen.
-
-| Nr. | Blockly-Kategorie | Offener Vorschlag |
-| --- | --- | --- |
-| 15 | Variablen | Projektvariablen optional über App-Neustarts hinweg dauerhaft speichern und wiederherstellen. |
-| 16 | Funktionen | Wiederverwendbare Funktionen mit benannten Eingängen und Rückgabewert definieren und aufrufen. |

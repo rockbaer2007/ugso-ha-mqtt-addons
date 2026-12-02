@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.149 – 02.12.2026
+
+- Vorschlag 15: eigene Projektvariablen laden/anlegen, speichern und lesen. Blocks JS mit optionalem projektbezogenem App-Speicher; Blocks A mit zugeordnetem input_text-Helfer und nativer JSON-Ausgabe.
+- Zahlen, Dezimalwerte, Boolean, Text und null; geordnete Schreibbestätigung, erhaltene falsy-Werte, Speichergrenzen und Eigentümerprüfung. Normale Blockly-Variablen bleiben unverändert.
+- Vorschlag 16: vorhandene Funktionen mit benannten Eingängen und Rückgabewert gezielt geprüft; asynchrone Speicherung innerhalb eigener Funktionen wird abgewartet. Erklärung in DE/EN/FR und fehlende native Funktionsblöcke im Bausteinkatalog ergänzt.
+- Projekte, Optionen, IDs und bisherige Variablen-/Funktionsdefinitionen bleiben kompatibel.
+
 ## 0.1.148 – 02.12.2026
 
 - Vorschläge 13 und 14: aktuelle Entitätenlisten aus Bereich, Gerät oder Label mit optionaler Domäne; HA-Auswahl in beiden Blockly-Modi.

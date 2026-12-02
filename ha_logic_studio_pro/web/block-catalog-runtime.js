@@ -14,6 +14,7 @@ export function createBlockCatalogTools(B,{setLanguage,toolboxFor,jsTypes,themeF
         category=node.name;colour=node.colour??colour;
         if(node.custom==='VARIABLE') for(const type of ['variables_get','variables_set','math_change'])add({type},category,colour);
         if(node.custom==='PROCEDURE') for(const type of ['procedures_defnoreturn','procedures_defreturn','procedures_callnoreturn','procedures_callreturn'])add({type},category,colour);
+        if(node.custom==='UGSO_FUNCTIONS') for(const type of ['procedures_defnoreturn','procedures_defreturn','procedures_callnoreturn','procedures_callreturn','ugso_function_result'])add({type},category,colour);
       }
       if(node.kind==='block')add(node,category,colour);
       for(const child of node.contents??[])walk(child,category,colour);

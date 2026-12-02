@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.148** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.148) · [Deutsch](README.md)
+**Version 0.1.149** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.149) · [Deutsch](README.md)
+
+## New in 0.1.149
+
+**Variables:** optionally persistent project variables, with load/define, save and read blocks. Blocks JS stores values in project-local app storage; Blocks A uses a selected `input_text` helper. Ordinary Blockly variables remain unchanged. **Functions:** native definitions with named inputs and return values, the parameter gear, ordered asynchronous calls and additional catalog entries. Proposals 1–16 are now implemented. [Guide DE/EN/FR](docs/project-variables-functions.md).
+
+**Successfully verified on .193 (2026-12-02):** 33.25 restored after an actual app restart, volatile variable reset to 0, correct named function call and native HA/Jinja expressions. All 79 existing projects, folders and options unchanged; own example stopped without autostart. 239 Node and 18 server tests passed. [Test report](TESTREPORT-0.1.149.md).
 
 ## New in 0.1.148
 
