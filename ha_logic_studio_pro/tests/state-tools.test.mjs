@@ -216,6 +216,18 @@ test('real QuickJS waits for observed feedback and continues in order', async()=
   assert.equal(r.stderr,'');assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);
   assert.deepEqual(r.messages.filter(m=>m.type==='log').map(m=>m.text),['success','on']);
 });
+test('real sequence awaits recoverable HA actions and real pauses in order',async()=>{
+ const source=`const start=Date.now();await ha.forEachEntity(['switch.demo','switch.second'],async(id)=>{await ha.callEntityAction('switch.turn_on',id);ha.log(id);},{pauseMs:80});ha.log(Date.now()-start>=80?'pause OK':'too fast');`;
+ const r=await realRuntime(source,3);
+ assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);assert.deepEqual(r.messages.filter(m=>m.type==='log').map(m=>m.text),['switch.demo','switch.second','pause OK']);
+});
+test('real sequence handles WRITE denial and service failure without a fatal host error',async()=>{
+ for(const failure of [false,true]){
+  const source=`await ha.forEachEntity(['switch.demo','switch.second'],async id=>{await ha.callEntityAction('switch.turn_on',id);ha.log('unexpected');},{errorMode:'continue',onError:async(error,id)=>ha.log('handled:'+id)});ha.log('finished');`;
+  const r=await realRuntime(source,3,failure,failure?{}:{writeAll:false,writable:[]});
+  assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);assert.deepEqual(r.messages.filter(m=>m.type==='log').map(m=>m.text),['handled:switch.demo','handled:switch.second','finished']);
+ }
+});
 test('real QuickJS handles rejected action in its branch without stopping the project', async()=>{
   const r=await realRuntime('const result=await ha.actionAndWait("switch.turn_on","switch.demo",{state:"on",timeoutMs:1000});ha.log(result.reason);ha.log("still running");',2,true);
   assert.deepEqual(r.messages.filter(m=>m.type==='error'),[]);

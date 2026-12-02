@@ -44,7 +44,7 @@ export const simulatedEvents = String.raw`
   ${valueToolsSource}
   const toolSnapshots = new Map();
   const readToolState = entity => toolSnapshots.has(entity) ? toolSnapshots.get(entity) : JSON.parse(api.stateSnapshot(entity));
-  const stateTools = createStateTools({read: readToolState, invoke, now: () => now,
+  const stateTools = createStateTools({read: readToolState, invoke, now: () => now, pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
     action: async (action, entity, data) => {
       const previous = readToolState(entity);
       api.simulateCheckedAction(action, entity, JSON.stringify(data));
@@ -60,6 +60,7 @@ export const simulatedEvents = String.raw`
   const simulatedDataPoint=key=>{if(!simulatedDataPoints.has(key))throw Error('Define data point first');return simulatedDataPoints.get(key);};
   const ha = Object.freeze({
     jsonPath: jsonPathValue,
+    async callEntityAction(action, entity, data = {}) { api.simulateCheckedAction(action, entity, JSON.stringify(data)); toolSnapshots.delete(entity); },
     ...api,
     async defineDataPoint(key,options) {const point=JSON.parse(api.projectService('dataDefine',JSON.stringify([key,options])));simulatedDataPoints.set(key,point);return point.entity_id;},
     async setDataPoint(key,value) {const point=JSON.parse(api.projectService('dataSet',JSON.stringify([key,value])));simulatedDataPoints.set(key,point);return point.value;},
@@ -72,7 +73,7 @@ export const simulatedEvents = String.raw`
     setNumber: async (...args) => api.setNumber(...args),
     setText: async (...args) => api.setText(...args),
     requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute,
-    binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, actionAndWait: stateTools.actionAndWait,
+    binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, forEachEntity: stateTools.forEachEntity, actionAndWait: stateTools.actionAndWait,
     onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
     debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
     ${guestTimeApi}

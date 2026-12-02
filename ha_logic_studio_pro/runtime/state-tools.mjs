@@ -1,8 +1,8 @@
 // Shared by the real QuickJS runtime, the simulator and deterministic unit tests.
 // Keep this function self-contained: it is embedded into the guest VM as source.
-export function createStateTools({read, action, invoke, now}) {
+export function createStateTools({read, action, invoke, now, pause}) {
   const watchers = new Set(), waits = new Set(), gates = new Map();
-  let online = true;
+  let online = true, connectionEpoch = 0, sequences = 0;
   const entity = value => {
     if (typeof value !== 'string' || value.length > 255 || !/^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(value)) throw Error('Invalid entity ID');
     return value;
@@ -19,6 +19,34 @@ export function createStateTools({read, action, invoke, now}) {
   const status = value => value === 'on' ? 'on' : value === 'off' ? 'off' : 'unknown';
   function snapshot(id) { return read(entity(id)); }
   function binaryStatus(id) { return status(snapshot(id)?.state); }
+  async function forEachEntity(ids, callback, options = {}) {
+    if (!Array.isArray(ids) || !ids.length || ids.length > 100 || typeof callback !== 'function') throw Error('Select 1..100 entities and a callback');
+    ids = [...new Set(ids.map(entity))];
+    if (!options || typeof options !== 'object' || Array.isArray(options)) throw Error('Invalid sequence options');
+    const {pauseMs = 0, errorMode = 'stop', onError} = options;
+    if (!Number.isSafeInteger(pauseMs) || pauseMs < 0 || pauseMs > 3600000 || !['stop', 'continue'].includes(errorMode) ||
+        onError !== undefined && typeof onError !== 'function' || pauseMs > 0 && typeof pause !== 'function') throw Error('Invalid sequence pause or error handler');
+    if (sequences >= 4) throw Error('Maximum four active entity sequences');
+    const epoch = connectionEpoch;
+    const connected = () => { if (!online || epoch !== connectionEpoch) throw Error('Entity sequence disconnected'); };
+    connected();
+    sequences++;
+    let processed = 0, failed = 0;
+    try {
+      for (let index = 0; index < ids.length; index++) {
+        connected();
+        try { await callback(ids[index], index + 1); connected(); processed++; }
+        catch (error) {
+          connected();
+          failed++;
+          if (onError) { await onError(String(error?.message ?? error).slice(0, 1000), ids[index], index + 1); connected(); }
+          if (errorMode === 'stop') throw error;
+        }
+        if (index + 1 < ids.length && pauseMs) { connected(); await pause(pauseMs); connected(); }
+      }
+      return {processed, failed};
+    } finally { sequences--; }
+  }
   function entitiesMatch(ids, expected, mode = 'all') {
     if (!Array.isArray(ids) || !ids.length || ids.length > 100 || !['all', 'any', 'none'].includes(mode)) throw Error('Invalid entity group or match mode');
     ids = [...new Set(ids.map(entity))];
@@ -150,6 +178,7 @@ export function createStateTools({read, action, invoke, now}) {
     }
   }
   function connection(connected) {
+    if (!connected) connectionEpoch++;
     online = Boolean(connected);
     if (!online) {
       for (const wait of [...waits]) finish(wait, {ok: false, reason: 'disconnected'});
@@ -169,7 +198,7 @@ export function createStateTools({read, action, invoke, now}) {
       [...gates.values()].map(g => g.due ?? (g.busy ? null : g.until))).filter(v => v !== null && v !== undefined);
     return values.length ? Math.min(...values) : Infinity;
   }
-  return {binaryStatus, entitiesMatch, actionAndWait, onStateFor, onThreshold,
+  return {binaryStatus, entitiesMatch, forEachEntity, actionAndWait, onStateFor, onThreshold,
     debounce: (name, delay, callback) => gate('debounce', name, delay, callback),
     throttle: (name, delay, callback) => gate('throttle', name, delay, callback),
     cancelGate, dispatch, tick, connection, nextDue,

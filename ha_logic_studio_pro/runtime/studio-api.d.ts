@@ -24,6 +24,10 @@ declare const ha: {
   jsonPath(value: unknown, path: string, fallback?: unknown): unknown;
   /** Exact state text; 1..100 entities. Any missing/unknown/unavailable entity returns false in every mode. Requires READ. */
   entitiesMatch(entities: string[], state: string, mode?: 'all' | 'any' | 'none'): boolean;
+  /** Validated HA action whose failure can be caught by an entity sequence. */
+  callEntityAction(action: string, entity: string, data?: Record<string, unknown>): Promise<void>;
+  /** Sequential snapshot, unique IDs, 1-based index. Pause only between entries. Disconnect aborts. */
+  forEachEntity(entities: string[], callback: (entity: string, index: number) => void | Promise<void>, options?: {pauseMs?: number; errorMode?: 'stop' | 'continue'; onError?: (error: string, entity: string, index: number) => void | Promise<void>}): Promise<{processed: number; failed: number}>;
   readState(entity: string): string;
   readAttribute(entity: string, name: string): unknown;
   stateSnapshot(entity: string): string;

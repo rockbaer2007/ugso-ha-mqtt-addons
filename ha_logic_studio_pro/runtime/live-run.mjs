@@ -225,7 +225,7 @@ try {
       const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
       ${valueToolsSource}
-      const stateTools = createStateTools({read: state,
+      const stateTools = createStateTools({read: state, pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
         invoke, now: () => Date.now()});
       const timeRequest = (op, args) => JSON.parse(call('time', op, args));
@@ -234,7 +234,8 @@ try {
       ${scriptRequests}
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
         jsonPath: jsonPathValue,
-        binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, actionAndWait: stateTools.actionAndWait,
+        callEntityAction: (action, entity, data = {}) => requestWrite('actionChecked', action, entity, data),
+        binaryStatus: stateTools.binaryStatus, entitiesMatch: stateTools.entitiesMatch, forEachEntity: stateTools.forEachEntity, actionAndWait: stateTools.actionAndWait,
         onStateFor: stateTools.onStateFor, onThreshold: stateTools.onThreshold,
         debounce: stateTools.debounce, throttle: stateTools.throttle, cancelGate: stateTools.cancelGate,
         timeout: (n,d,fn) => timer(n,d,fn,false),

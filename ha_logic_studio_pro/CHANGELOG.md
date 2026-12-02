@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.145 – 02.12.2026
+
+- Vorschlag 10: Entitätenlisten mit HA-Mehrfachauswahl nacheinander bearbeiten, optionaler Pause zwischen Einträgen und abgewartetem Fehlerzweig. Standard abbrechen, optional fortsetzen.
+- Aktuelle Listenentität und Fehlertext als Werte; HA-Aktion mit dynamischem Entitätsziel, überprüfter WRITE-Freigabe und behandelbarem Aktionsfehler. Keine Erweiterung unterstützter Dienste oder Freigaben.
+- JS/TS: forEachEntity und callEntityAction. 1–100 Ziele, Duplikate einmal, maximal vier aktive Abläufe. Verbindungsverlust beendet den Ablauf ohne Wiederholung. Vorhandene Projekte und native Blocks-A-Wiederholungen bleiben erhalten.
+- Beschriftungen, Hilfen und Bausteinübersichten DE/EN/FR: 221 Blocks JS und 179 Blocks A. 180 Node- und 18 Server-Tests erfolgreich.
+
 ## 0.1.144 – 02.12.2026
 
 - Vorschlag 9: Unter Logik mehrere Entitäten mit HA-Mehrfachauswahl auf denselben Zustand prüfen: alle, mindestens eine oder keine. Liefert wahr/falsch; eigener Zustandstext wie on, off oder halb.

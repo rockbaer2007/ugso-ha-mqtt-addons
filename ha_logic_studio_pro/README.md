@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.144** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.144) · [English](README.en.md)
+**Version 0.1.145** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.145) · [English](README.en.md)
+
+## Neu in 0.1.145
+
+**Schleifen → Entitäten nacheinander bearbeiten** setzt Vorschlag 10 um: 1–100 Entitäten über HA-Mehrfachauswahl, Aktionszweig je Eintrag, Pause zwischen den Einträgen und Fehlerzweig mit **abbrechen / fortsetzen**. **Aktuelle Listenentität** liefert die jeweilige ID; **Listenfehler · Text** den Fehler im Fehlerzweig. Unter **Aktionen → HA-Aktion mit Entitätswert** lässt sich diese ID als Ziel anschließen. Alle Schritte werden abgewartet. Standard ist Abbruch nach dem Fehlerzweig; keine automatischen Wiederholungen. Verbindungsabbruch beendet den Ablauf.
+
+Für Blocks JS und JS/TS: `await ha.forEachEntity(ids, callback, options)` und `await ha.callEntityAction(action, id, data)`. READ/WRITE bleiben wirksam. Blocks A behält seine nativen Wiederholungen. **180 Node- und 18 Server-Tests erfolgreich**; Bausteinübersicht DE/EN/FR mit 221 Blocks JS und 179 Blocks A. [Anleitung DE/EN/FR](docs/entity-sequence.md) · [Prüfbericht](TESTREPORT-0.1.145.md).
 
 ## Neu in 0.1.144
 

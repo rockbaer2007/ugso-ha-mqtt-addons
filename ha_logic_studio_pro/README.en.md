@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.144** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.144) · [Deutsch](README.md)
+**Version 0.1.145** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.145) · [Deutsch](README.md)
+
+## New in 0.1.145
+
+**Loops → Process entities sequentially** implements proposal 10: 1–100 entities using HA multiselection, an action branch per entry, a pause between entries and an error branch with **stop / continue**. **Current list entity** provides its ID; **List error · text** supplies the error in the error branch. Connect the ID to **Actions → HA action with entity value**. Each step is awaited. Default: stop after the error branch; no automatic retries. Disconnection aborts the sequence.
+
+For Blocks JS and JS/TS: `await ha.forEachEntity(ids, callback, options)` and `await ha.callEntityAction(action, id, data)`. READ/WRITE remain enforced. Blocks A retains native repeats. **180 Node and 18 server tests passed**; DE/EN/FR catalog with 221 Blocks JS and 179 Blocks A. [Guide DE/EN/FR](docs/entity-sequence.md) · [Test report](TESTREPORT-0.1.145.md).
 
 ## New in 0.1.144
 
