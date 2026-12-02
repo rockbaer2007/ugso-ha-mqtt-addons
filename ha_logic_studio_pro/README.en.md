@@ -10,6 +10,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 For Blocks JS and JS/TS: `ha.movingAverage`, `ha.counterDelta`, `ha.energyFromPower`, `ha.resetCalculation`. Invalid samples return `null`; energy never bridges invalid values, long gaps or HA disconnects. Series exist only during the current project run, without persistence or automatic sensor creation. Existing projects and permissions are preserved; native Blocks A unchanged. **198 Node and 18 server tests passed**; DE/EN/FR catalog with 225 Blocks JS and 179 Blocks A. [Guide DE/EN/FR](docs/math-calculations.md) · [Test report](TESTREPORT-0.1.146.md).
 
+**Verified on .193, 2 December 2026:** Updated after full HA and app/options backups. JS confirms average 10/15/20/30, all counter decrease modes, 1 kWh left and 1.5 kWh trapezoidal, invalid samples, reset and the actual runtime clock. Existing HA test readings 1.25/2.25 yield 1.75 without writes. Actual Blocks JS runtime verifies all four blocks and energy over one second; names, methods, sign mode and 12.125 s gap retained after reload. All 71 previous projects and options unchanged; two new examples stopped, without autostart. GitHub checks including Docker build passed.
+
 ## New in 0.1.145
 
 **Loops → Process entities sequentially** implements proposal 10: 1–100 entities using HA multiselection, an action branch per entry, a pause between entries and an error branch with **stop / continue**. **Current list entity** provides its ID; **List error · text** supplies the error in the error branch. Connect the ID to **Actions → HA action with entity value**. Each step is awaited. Default: stop after the error branch; no automatic retries. Disconnection aborts the sequence.
