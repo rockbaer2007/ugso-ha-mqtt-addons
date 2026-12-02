@@ -13,4 +13,8 @@ Katalog: 217 Blocks JS und 179 Blocks A pro Sprache. Vor dem Update 67 gespeiche
 - JavaScript-Beispiel mit zwei eigenen virtuellen Text-Datenpunkten bestätigt in Modusreihenfolge all/any/none: gemischt on/off `[false,true,false]`; beide on `[true,true,false]`; beide halb `[true,true,false]`; keine on `true`; ein unknown `[false,false,false]`. Am Ende wieder on/off.
 - Neuer Baustein im tatsächlichen Blocks-JS-Editor per Drag-and-drop mit Debug verbunden. HA-Suche nach „UGSO 144 Gruppe“, beide Treffer einzeln markiert und gemeinsam übernommen. Tatsächliche Runtime liefert für on/off: all false, any true, none false. Simulation false bestätigt; Simulation kennt diese echten eigenen IDs nicht und behandelt sie als fehlend.
 - Auswahl der beiden IDs und Modus none nach Speichern/Neuladen unverändert. Alle 67 vorherigen Projektnamen erhalten; zwei neue Beispiele gespeichert, gestoppt, Autostart aus. Keine vorhandene Entität verändert und keine Geräteaktion ausgeführt; nur eigene virtuelle Datenpunkte angelegt.
-- Nach der Auswahlkorrektur alle 166 Node-Tests erneut erfolgreich. 18 Server-Tests erfolgreich; GitHub-Prüfung inklusive Docker-Build wird vor Veröffentlichung kontrolliert.
+- Nach der Auswahlkorrektur alle 166 Node-Tests erneut erfolgreich. 18 Server-Tests erfolgreich. GitHub-Prüfung inklusive Produktions-Docker-Build für Funktionsstand und nachfolgenden Prüfbericht erfolgreich (Läufe 46866448558 und 46867141401).
+
+## Lokale Doku-Prüfung
+
+Doku-Build und sämtliche Prüfskripte für Navigation, Sprachinventar, technischen/semantischen Inhaltsabgleich samt gebauten Verweisen, Übersetzungen, Doku-Inventar und UIX erfolgreich. 1188 SVG-Dateien auf XML-Gültigkeit und SHA256 geprüft. Katalog enthält je Sprache 396 Zeilen; neue Gruppenzeile mit Bild und vollständiger Erklärung in DE/EN/FR im Browser geprüft. Veröffentlichung auf beiden Domains wird separat nach tatsächlicher Bereitstellung bestätigt.
