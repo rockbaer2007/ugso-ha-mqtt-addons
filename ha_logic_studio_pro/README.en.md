@@ -10,6 +10,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 **209 Node and 18 server tests passed**; DE/EN/FR catalog with 226 Blocks JS and 180 Blocks A. Existing projects and options are preserved. [Guide DE/EN/FR](docs/text-templates.md) · [Test report](TESTREPORT-0.1.147.md).
 
+**Verified on .193, 2 December 2026:** Updated after full HA and app/options backups. Actual JS and Blocks JS runs confirm 33.25, on, false, null, repeated/missing placeholders and literal braces. Native gear opened with three inputs; names and values retained after save/reload. Native Blocks A output rendered successfully through HA/Jinja. All 73 previous projects and options preserved; own examples stopped, without autostart. No device actions or HA state writes. 209 Node and 18 server tests and GitHub checks including Docker build passed.
+
 ## New in 0.1.146
 
 **Math** implements proposal 11: **Moving average** of the last N valid samples, **Counter difference** with selectable decrease handling, and **Energy from power · kWh** using actual elapsed time, the left or trapezoidal method and a gap limit. **Reset calculation series** starts a named series fresh. Calculations run when reached; use a trigger or timer for ongoing measurements.
