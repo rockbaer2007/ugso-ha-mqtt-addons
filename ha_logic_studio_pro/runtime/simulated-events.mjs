@@ -5,6 +5,7 @@ import {stateToolsSource} from './state-tools.mjs';
 import {valueToolsSource} from './value-tools.mjs';
 import {mathToolsSource} from './math-tools.mjs';
 import {textTemplateSource} from '../web/text-template.js';
+import {temperatureSource} from '../web/selection-colour.js';
 // Runs inside QuickJS. Each test has its own event queue and virtual timers.
 export const simulatedEvents = String.raw`
 (async (api, report, run) => {
@@ -46,6 +47,7 @@ export const simulatedEvents = String.raw`
   ${valueToolsSource}
   ${mathToolsSource}
   ${textTemplateSource}
+  ${temperatureSource}
   const mathTools = createMathTools({now: () => now});
   const toolSnapshots = new Map();
   const readToolState = entity => toolSnapshots.has(entity) ? toolSnapshots.get(entity) : JSON.parse(api.stateSnapshot(entity));
@@ -66,6 +68,8 @@ export const simulatedEvents = String.raw`
   const ha = Object.freeze({
     jsonPath: jsonPathValue,
     templateText,
+    temperatureConvert, temperatureClamp,
+    entitiesBy: async(kind,target,domain = '')=>JSON.parse(api.projectService('entitiesBy',JSON.stringify([kind,target,domain]))),
     movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
     energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,
     async callEntityAction(action, entity, data = {}) { api.simulateCheckedAction(action, entity, JSON.stringify(data)); toolSnapshots.delete(entity); },

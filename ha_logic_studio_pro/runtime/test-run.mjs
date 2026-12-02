@@ -8,6 +8,7 @@ import {sensorStateValue} from './sensor-state.mjs';
 import {actionCommand} from './ha-connection.mjs';
 import {dataPointSpec,dataPointValue} from './project-data.mjs';
 import {calendarQuery,notificationOptions} from './ha-project-services.mjs';
+import {selectionSpec,selectedEntities} from '../web/selection-colour.js';
 
 const maxSource = 64_000;
 const maxTrace = 100;
@@ -68,6 +69,10 @@ export async function testRun(source, language = 'javascript', timeZone, start =
               const query=calendarQuery(...args);
               result=[{summary:'Studio test',start:query.start,end:query.end,allDay:false,description:'Simulated calendar event',location:''}]
                 .filter(row=>row.summary.toLowerCase().includes(query.title.toLowerCase()));
+            } else if(kind==='entitiesBy') {
+              const {kind:group,target,domain}=selectionSpec(...args);
+              const fixtures={area:{demo:['light.flur','binary_sensor.bewegung']},device:{demo:['sensor.demo_temperature']},label:{demo:['light.flur']}};
+              result=selectedEntities(fixtures[group][target]??[],domain);
             } else if(kind==='notifyWithActions') {
               const spec=notificationOptions(...args);result={reason:'response',action:spec.buttons[0].key};
             } else throw Error('Unknown simulated project service');

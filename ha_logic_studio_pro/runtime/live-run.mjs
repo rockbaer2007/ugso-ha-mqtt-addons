@@ -9,6 +9,7 @@ import {stateToolsSource} from './state-tools.mjs';
 import {valueToolsSource} from './value-tools.mjs';
 import {mathToolsSource} from './math-tools.mjs';
 import {textTemplateSource} from '../web/text-template.js';
+import {temperatureSource} from '../web/selection-colour.js';
 import {createProjectData} from './project-data.mjs';
 
 function report(type, text = '', line) {
@@ -146,12 +147,13 @@ try {
         .then(response => dispatch({type: 'httpGet', id, response}), fail)
         .finally(() => { httpRequests--; });
     } else if (operation === 'event') ha.subscribe(args[0]);
-    else if (['dataDefine','dataSet','dataGet','calendarEvents','notifyWithActions'].includes(operation)) {
+    else if (['dataDefine','dataSet','dataGet','calendarEvents','notifyWithActions','entitiesBy'].includes(operation)) {
       const [id,...data] = args;
       if (httpRequests >= 4) throw Error('At most four project service requests');
       if (operation.startsWith('data') && !dataPoints) throw Error('Project data storage unavailable');
       httpRequests++;
       Promise.resolve().then(async () => {
+        if (operation === 'entitiesBy') return ha.entitiesBy(...data);
         if (operation === 'calendarEvents') return ha.calendarEvents(...data);
         if (operation === 'notifyWithActions') return ha.notifyWithActions(...data);
         const result = await (operation === 'dataDefine' ? dataPoints.define(...data) : operation === 'dataSet' ? dataPoints.set(...data) : dataPoints.get(...data));
@@ -229,6 +231,7 @@ try {
       ${valueToolsSource}
       ${mathToolsSource}
       ${textTemplateSource}
+      ${temperatureSource}
       const mathTools = createMathTools({now: () => Date.now()});
       const stateTools = createStateTools({read: state, pause: delay => new Promise(resolve => timer(Symbol(), delay, resolve, false)),
         action: (action, entity, data) => requestWrite('actionChecked', action, entity, data),
@@ -240,6 +243,8 @@ try {
       const ha = Object.freeze({${guestTimeApi} requestScriptMessage, importedControl, importedStateValue, importedEventValue, importedTarget, importedAttribute, log,
         jsonPath: jsonPathValue,
         templateText,
+        temperatureConvert, temperatureClamp,
+        entitiesBy: (kind,target,domain = '') => requestWrite('entitiesBy',kind,target,domain),
         movingAverage: mathTools.movingAverage, counterDelta: mathTools.counterDelta,
         energyFromPower: mathTools.energyFromPower, resetCalculation: mathTools.resetCalculation,
         callEntityAction: (action, entity, data = {}) => requestWrite('actionChecked', action, entity, data),

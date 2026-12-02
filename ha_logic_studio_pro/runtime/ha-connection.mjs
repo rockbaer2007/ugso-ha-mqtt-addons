@@ -2,6 +2,7 @@ import {historyRange, historyRows} from './history.mjs';
 import {runtimePermissions} from './permissions.mjs';
 import {createSensorStateWriter} from './sensor-state.mjs';
 import {createNotificationRequests, readCalendar} from './ha-project-services.mjs';
+import {readEntitySelection} from './entity-selection.mjs';
 
 const endpoint = 'ws://supervisor/core/websocket';
 const entityPattern = /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/;
@@ -344,6 +345,7 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
     sendto(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.sendto(...args); },
     notifyWithActions: notifications.notify,
     calendarEvents: (...args) => readCalendar(config,...args),
+    entitiesBy: (...args) => readEntitySelection(config,...args),
     confirmManagedState(confirmed) {
       if (!current) throw Error('HA disconnected');
       const before=current.state(confirmed.entity_id);

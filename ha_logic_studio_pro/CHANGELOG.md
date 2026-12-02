@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.148 – 02.12.2026
+
+- Vorschläge 13 und 14: aktuelle Entitätenlisten aus Bereich, Gerät oder Label mit optionaler Domäne; HA-Auswahl in beiden Blockly-Modi.
+- Kelvin/Mired-Umrechnung und begrenzte, gerundete Kelvinwerte in Blocks A, Blocks JS und JS/TS. Keine neue Geräteaktion.
+- Blocks JS fragt Zuordnungen lesend ab und filtert auf READ-Freigaben; maximal 100 Ergebnisse, eindeutige sortierte IDs. Labels beziehen sich auf direkt markierte Entitäten.
+- Blocks A exportiert native HA/Jinja-Ausdrücke. Bestehende Projekte und Optionen unverändert. Anleitung DE/EN/FR und Regressionstests.
+
 ## 0.1.147 – 02.12.2026
 
 - Text → Textvorlage in Blocks A und Blocks JS: benannte Platzhalter, erweiterbare Eingänge über das native Zahnrad sowie Speichern/Laden und Umsortieren mit erhaltenen Wertzuordnungen.

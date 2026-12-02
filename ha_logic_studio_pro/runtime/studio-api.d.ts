@@ -24,6 +24,12 @@ declare const ha: {
   jsonPath(value: unknown, path: string, fallback?: unknown): unknown;
   /** Named placeholders; missing names retained, null/undefined empty; {{ and }} escape braces. */
   templateText(template: string, values?: Record<string, string | number | boolean | null | undefined>): string;
+  /** Current READ-permitted entities, sorted and unique; at most 100. Direct entity labels only. */
+  entitiesBy(kind: 'area' | 'device' | 'label', target: string, domain?: string): Promise<string[]>;
+  /** Kelvin to Mired or Mired to Kelvin: 1000000 / value. */
+  temperatureConvert(value: number): number;
+  /** Rounded Kelvin within inclusive integer bounds. No physical action. */
+  temperatureClamp(value: number, min: number, max: number): number;
   /** Last N valid samples, not time-weighted. Invalid values return null without adding a sample. */
   movingAverage(name: string, value: unknown, samples?: number): number | null;
   /** First sample 0; a falling counter uses zero/current/signed. Invalid samples return null. */
