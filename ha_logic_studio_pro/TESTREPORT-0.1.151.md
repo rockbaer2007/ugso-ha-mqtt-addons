@@ -5,8 +5,8 @@
 ## Sicherungen
 
 - PC-Git-Bundles und Prüfprotokolle: `M:/backups/Logic-Studio-Pro-state-out-sensor-20261204/`.
-- .193: HA-Vollsicherung „Vor Logic Studio Pro 0.1.151 – 2026-12-04“, 380,78 MB, abgeschlossen. App-Quellen und Optionen zusätzlich in `/share/ugso-before-stateout151/` gesichert. Projektbaum vor dem Test auf den PC exportiert.
-- Zusätzlicher Docker-Datenexport vom SSH-Terminal ist durch dessen Schutzmodus gesperrt. Der Schutzmodus bleibt unverändert; die abgeschlossene HA-Vollsicherung enthält die App-Daten.
+- .193: HA-Sicherung „Vor Logic Studio Pro 0.1.151 – 2026-12-04“, 380,78 MB (Supervisor-Typ partial), abgeschlossen. App-Quellen und Optionen zusätzlich in `/share/ugso-before-stateout151/` gesichert. Projektbaum vor dem Test auf den PC exportiert.
+- Zusätzlicher Docker-Datenexport vom SSH-Terminal ist durch dessen Schutzmodus gesperrt. Der Schutzmodus bleibt unverändert; die HA-Sicherung enthält die App-Daten. Vor dem zusätzlichen Core-Update wurde eine neue vollständige Sicherung erstellt.
 
 ## Lokal
 
@@ -25,6 +25,14 @@
 - Oberfläche DE/EN/FR geprüft, anschließend Deutsch wiederhergestellt.
 - Projektbaum vor/nach verglichen: alle 81 bisherigen Projekte, Ordner und Expertenmodus unverändert. Ein neues gestopptes FBD-Beispiel erhalten. App-Optionen separat verglichen: unverändert.
 - Keine realen Geräte geschaltet. Nur eigener Testsensor beschrieben.
+
+## Zusätzlicher Test mit HA Core 2026.12.0
+
+- Neue vollständige HA-Sicherung: „Vor HA Core 2026.12.0 - Logic Studio Pro 0.1.151 - 2026-12-04“, Slug 02069058, Typ full, 385,43 MB. Supervisor bestätigt completed. Konfigurationsprüfung erfolgreich.
+- HA Core von 2026.11.3 auf 2026.12.0 aktualisiert; /api/config bestätigt Version 2026.12.0 und state RUNNING. Supervisor 2026.12.0 healthy=true.
+- Derselbe eigene FBD-Plan schreibt 33.25 W, HA_READY.Q=true, PROJECT_START.Q nach Erfolg false. Attribute erhalten.
+- Sensor erneut auf -1 gesetzt und App neu gestartet: Autostart stellt 33.25 W wieder her. App-Optionen unverändert.
+- Projektbaum nach dem Core-Update erneut exportiert: alle 81 bisherigen Projekte, Ordner und Expertenmodus unverändert. Eigenes Beispiel gestoppt und Autostart wieder aus.
 
 ## Grenzen
 

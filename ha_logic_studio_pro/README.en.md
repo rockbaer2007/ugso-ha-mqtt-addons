@@ -10,6 +10,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 **Successfully verified on .193 (2026-12-04):** actual sensor values `0.5` and `33.25 W`, preserved attributes, `HA_READY = true` and a single start pulse. An app restart automatically initialized the value from `-1` to `33.25`. All 81 existing projects, folders and options unchanged. DE/EN/FR checked; own example stopped with autostart disabled. 262 Node and 18 server tests passed.
 
+**Also verified on .193 with HA Core 2026.12.0:** updated after a fresh full backup; core reports RUNNING. STATE_OUT writes 33.25 W with preserved attributes, HA_READY is true, and PROJECT_START initializes -1 to 33.25 after an app restart. All 81 existing projects, folders and options unchanged; example then stopped with autostart disabled.
+
 [DE/EN/FR](docs/fbd-sensor-start.md) · [TESTREPORT-0.1.151](TESTREPORT-0.1.151.md).
 
 ## New in 0.1.150
