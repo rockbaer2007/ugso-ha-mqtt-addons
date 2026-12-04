@@ -10,7 +10,7 @@ configuration:
     description: Allows all target IDs for supported runtime actions. The WRITE list is ignored and its entries are preserved. Off by default.
   runtime_write_entities:
     name: WRITE – individual targets
-    description: Applies only while “WRITE – allow all targets” is off.
+    description: Applies only while “WRITE – allow all targets” is off. For STATE_OUT “Sensor state”, add the existing sensor ID. Decimal values and existing attributes are supported; no additional EVENT or MQTT permission is required.
   runtime_events_all:
     name: EVENT – allow all event types
     description: Allows all supported event types. The EVENT list is ignored and its entries are preserved. Off by default.

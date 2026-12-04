@@ -1,5 +1,5 @@
 // Ingress-relative URLs; credentials stay in the Python process.
-import {createEntityPicker, loadEntityPage} from './entity-picker.js?v=0.1.131';
+import {createEntityPicker, loadEntityPage} from './entity-picker.js?v=0.1.151';
 
 export function connectHA({getPlan, getPreferences, hasLocal, restore, selected, choose, report, workspace = true}) {
   const badge = document.createElement('span');
@@ -85,7 +85,8 @@ export function connectHA({getPlan, getPreferences, hasLocal, restore, selected,
         const source = document.createElement('select');
         source.setAttribute('aria-label', text[2] + entity.entity_id);
         const choices = block.type === 'STATE_OUT'
-          ? entity.domain === 'input_number' ? [['NUMBER', text[6]]]
+          ? entity.domain === 'sensor' ? [['SENSOR_STATE', {de:'Sensorzustand',en:'Sensor state',fr:'État du capteur'}[language] || 'Sensor state']]
+            : entity.domain === 'input_number' ? [['NUMBER', text[6]]]
             : entity.domain === 'input_text' ? [['TEXT', text[7]]]
               : entity.domain === 'light' ? [['BOOL', text[4]], ['BRIGHTNESS', text[5]]] : [['BOOL', text[4]]]
           : [['', text[3]], ...Object.keys(entity.attributes || {}).map(key => [key, key + ' · ' + String(entity.attributes[key])])];

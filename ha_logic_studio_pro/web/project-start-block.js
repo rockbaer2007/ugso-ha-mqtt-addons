@@ -29,11 +29,16 @@ export function registerProjectStart(B, generator, language, _entityField, jsTyp
     this.setColour('#a25b7e');
     this.setTooltip(tooltip);
   }};
-  // The runtime has loaded current HA states before executing the project source.
-  // A lexical top-level scope runs once per runtime, with the existing ordered await
-  // generators; no timer, subscription or reconnect callback is registered here.
-  generator.forBlock[jsProjectStart] = (block, code) =>
-    '{\n' + code.statementToCode(block, 'DO') + '}\n';
+  // Wait before the first condition, never replay a partially executed body.
+  generator.forBlock[jsProjectStart] = (block, code) => {
+    const body = block.getInputTargetBlock('DO');
+    const active = (body?.getDescendants(false) || []).filter(child => child.isEnabled());
+    const initialized = new Set(active.filter(child => ['ha_js_sensor_state','ha_js_sensor_state_decimal'].includes(child.type))
+      .map(child => child.getFieldValue('ENTITY')));
+    const ids = [...new Set(active.filter(child => ['ha_js_state','ha_js_value','ha_js_attribute'].includes(child.type))
+      .map(child => child.getFieldValue('ENTITY')).filter(id => id && !initialized.has(id)))];
+    return '{\nawait ha.waitForReady(' + JSON.stringify(ids) + ');\n' + code.statementToCode(block, 'DO') + '}\n';
+  };
   jsTypes.push(jsProjectStart);
   catalog.add(yamlProjectStart);
   known.add(yamlProjectStart);

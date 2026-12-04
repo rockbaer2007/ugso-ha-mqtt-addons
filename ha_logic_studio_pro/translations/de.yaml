@@ -10,7 +10,7 @@ configuration:
     description: Erlaubt alle Ziel-IDs für die unterstützten Runtime-Aktionen. Die WRITE-Liste wird ignoriert; ihre Einträge bleiben erhalten. Standardmäßig aus.
   runtime_write_entities:
     name: WRITE – einzelne Ziele
-    description: Gilt nur, wenn „WRITE – alle Ziele freigeben“ ausgeschaltet ist.
+    description: Gilt nur, wenn „WRITE – alle Ziele freigeben“ ausgeschaltet ist. Für STATE_OUT „Sensorzustand“ die vorhandene sensor-ID eintragen. Dezimalzahlen und bestehende Attribute werden unterstützt; keine zusätzliche EVENT- oder MQTT-Freigabe erforderlich.
   runtime_events_all:
     name: EVENT – alle Ereignistypen freigeben
     description: Erlaubt alle unterstützten Ereignistypen. Die EVENT-Liste wird ignoriert; ihre Einträge bleiben erhalten. Standardmäßig aus.

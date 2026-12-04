@@ -10,7 +10,7 @@ configuration:
     description: Autorise toutes les cibles pour les actions prises en charge par la runtime. La liste WRITE est ignorée et ses entrées sont conservées. Désactivé par défaut.
   runtime_write_entities:
     name: WRITE – cibles individuelles
-    description: Utilisé uniquement si « WRITE – autoriser toutes les cibles » est désactivé.
+    description: Utilisé uniquement si « WRITE – autoriser toutes les cibles » est désactivé. Pour STATE_OUT « État du capteur », ajoutez l’ID du capteur existant. Les décimales et attributs existants sont pris en charge ; aucune autorisation EVENT ou MQTT supplémentaire n’est requise.
   runtime_events_all:
     name: EVENT – autoriser tous les types d’événements
     description: Autorise tous les types d’événements pris en charge. La liste EVENT est ignorée et ses entrées sont conservées. Désactivé par défaut.

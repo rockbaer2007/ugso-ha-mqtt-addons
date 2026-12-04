@@ -26,7 +26,7 @@ TEST_RUN_SLOTS = threading.BoundedSemaphore(2)
 RUNTIME_LOG_MAX_AGE = timedelta(days=30)
 RUNTIME_LOG_MAX_BYTES = 64 * 1024
 RUNTIME_LOG_MAX_ENTRIES = 100
-OUTPUT_DOMAINS = {'switch', 'light', 'input_boolean', 'input_number', 'input_text'}
+OUTPUT_DOMAINS = {'switch', 'light', 'input_boolean', 'input_number', 'input_text', 'sensor'}
 BOOL_DOMAINS = {'switch', 'light', 'input_boolean', 'binary_sensor'}
 SAFE_ATTRIBUTES = {'brightness', 'temperature', 'current_temperature', 'target_temperature',
                    'battery', 'battery_level', 'humidity', 'current_humidity', 'voltage', 'current',

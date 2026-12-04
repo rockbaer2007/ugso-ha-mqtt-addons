@@ -173,9 +173,9 @@ try {
       }).then(state => dispatch({type:'sensorWrite',id,state}),error => dispatch({type:'sensorWrite',id,error:String(error.message ?? error)}))
         .finally(()=>{httpRequests--;});
     }
-    else if (['sensorState', 'action', 'actionChecked', 'publishMqtt', 'notify', 'fireEvent'].includes(operation)) {
+    else if (['ready', 'sensorState', 'action', 'actionChecked', 'publishMqtt', 'notify', 'fireEvent'].includes(operation)) {
       const [id, ...data] = args;
-      const request = operation === 'sensorState' ? ha.setSensorState(...data) :
+      const request = operation === 'ready' ? ha.waitForReady(...data) : operation === 'sensorState' ? ha.setSensorState(...data) :
         operation === 'action' ? ha.call(...data) : operation === 'actionChecked' ? ha.callRecoverable(...data) : ha.sendto(operation, data);
       request.then(state => dispatch({type: 'sensorWrite', id, state: operation === 'sensorState' ? state : undefined}), error => {
         dispatch({type: 'sensorWrite', id, error: error.message});
@@ -298,6 +298,7 @@ try {
           return callAction(entity.split('.')[0] + '.turn_' + (value ? 'on' : 'off'), entity);
         },
         setSensorState: (entity, value) => requestWrite('sensorState', entity, value),
+        waitForReady: (entities = []) => requestWrite('ready', entities),
         setNumber: (entity, value) => callAction('input_number.set_value', entity, {value}),
         setText: (entity, value) => callAction('input_text.set_value', entity, {value}), callAction,
         onState: (entity, callback) => register('state', entity, null, callback),

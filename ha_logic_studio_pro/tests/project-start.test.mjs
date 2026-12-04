@@ -28,7 +28,7 @@ test('startup reads the current state once and awaits output before following de
   assert.doesNotMatch(code, /onState|interval|timeout/);
   for (const [current, expected] of [['off',33.25], ['on',0]]) {
     const trace = [], states = {'switch.wecker_relay': current, 'sensor.fake_wecker': -1};
-    const ha = {readState: id => states[id], log: value => trace.push(String(value)),
+    const ha = {waitForReady: async ids => {assert.deepEqual(ids,['switch.wecker_relay']);}, readState: id => states[id], log: value => trace.push(String(value)),
       setSensorState: async (id,value) => { await new Promise(resolve => setTimeout(resolve,10)); states[id]=value; }};
     const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
     await new AsyncFunction('ha',code)(ha);

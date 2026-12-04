@@ -60,6 +60,7 @@ export function haConfig(plan,{reads,steps,outs,memories=[]}) {
   if(mode==='NUMBER')actions.push(condition('Zielgrenzen prüfen: '+out.label,`is_number(${value}) and is_number(state_attr(${id},'min')) and is_number(state_attr(${id},'max')) and state_attr(${id},'min') <= ${value} <= state_attr(${id},'max')`));
   if(mode==='TEXT')actions.push(condition('Textlänge prüfen: '+out.label,`${value} is string and (state_attr(${id},'min')|int(0)) <= (${value}|length) <= (state_attr(${id},'max')|int(255))`));
   if(mode==='BRIGHTNESS')actions.push(condition('Helligkeit prüfen: '+out.label,`is_number(${value}) and 0 <= ${value} <= 100`));
+  if(mode==='SENSOR_STATE')actions.push(condition('Sensorzustand prüfen: '+out.label,`states[${id}] is not none and ${value} is number and ${value} is not boolean and is_number(${value})`));
  }
  for(const [i,m] of memories.entries()){
   const step=steps.find(s=>s.stateful&&s.template.includes(m.name+'.get('));if(!step)throw Error('Speicherzuordnung fehlt.');
@@ -70,9 +71,13 @@ export function haConfig(plan,{reads,steps,outs,memories=[]}) {
  for(const [i,m] of memories.entries())actions.push({if:[condition('Nur geänderten Speicher sichern',`states(${quote(m.id)}) != save_memory${i}`)],then:[{action:'input_text.set_value',target:{entity_id:m.id},data:{value:`{{ save_memory${i} }}`}}]});
  for(const out of outs){
   const domain=out.entity.split('.')[0],mode=out.mode||'BOOL',value=out.value,id=quote(out.entity);
+  const outputStart=actions.length;
   if(mode==='BOOL'){
    const choose={alias:out.label,choose:[{conditions:[condition('Ausgang EIN',value)],sequence:[{action:domain+'.turn_on',target:{entity_id:out.entity}}]}],default:[{action:domain+'.turn_off',target:{entity_id:out.entity}}]};
    actions.push(options.onlyChanges?{alias:out.label+' nur bei Abweichung',if:[condition('Zielzustand abweichend',`not is_state(${id}, 'on' if ${value} else 'off')`)],then:[choose]}:choose);
+  }else if(mode==='SENSOR_STATE'){
+   const command={alias:out.label,event:'logic_studio_set_sensor_state',event_data:{entity_id:out.entity,state:`{{ ${value} }}`}};
+   actions.push(options.onlyChanges?{if:[condition('Sensorwert abweichend',`states(${id})|float(none) != ${value}`)],then:[command]}:command);
   }else if(mode==='BRIGHTNESS'){
    actions.push({alias:out.label,choose:[{conditions:[condition('Helligkeit null',`${value} == 0`)],sequence:[{action:'light.turn_off',target:{entity_id:out.entity}}]}],default:[{action:'light.turn_on',target:{entity_id:out.entity},data:{brightness_pct:`{{ ${value} }}`}}]});
   }else{
@@ -81,11 +86,12 @@ export function haConfig(plan,{reads,steps,outs,memories=[]}) {
    const same=mode==='NUMBER'?`states(${id})|float(none) == ${value}`:`states(${id}) == ${value}`;
    actions.push(options.onlyChanges?{if:[condition('Zielwert abweichend',`not (${same})`)],then:[command]}:command);
   }
+  if(out.enabled && out.enabled!=='true') {const sequence=actions.splice(outputStart);actions.push({if:[condition('Ausgang freigegeben',out.enabled)],then:sequence});}
  }
  const config={alias:plan.name,description:options.description||'Erstellt mit UGSo Logic Studio. Vor Verwendung Ziele und Speicher-Helfer prüfen.'};
  if(plan.target==='automation'){
   config.triggers=reads.map((r,i)=>({trigger:'state',entity_id:r.entity,...(r.attribute?{attribute:r.attribute}:{}),id:'input_'+i}));
-  if(options.onStart||memories.length)config.triggers.push({trigger:'homeassistant',event:'start',id:'logic_start'});
+  if(options.onStart||memories.length||plan.blocks.some(b=>b.type==='PROJECT_START'))config.triggers.push({trigger:'homeassistant',event:'start',id:'logic_start'});
   if(memories.length)config.triggers.push({trigger:'time_pattern',seconds:'/1',id:'logic_tick'});
   config.conditions=[];config.actions=actions;config.trace={stored_traces:5};
  }else{

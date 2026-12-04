@@ -1,14 +1,14 @@
-import {adapt,categories,pins,resolved,createBlock,description,supported} from './catalog.js?v=0.1.12';
-import {emptyPlan,loadPlan,analyze,compile,simulate,scan,simulationSteps,VERSION} from './core.js?v=0.1.65';
-import {connectHA} from './ha-client.js?v=0.1.131';
-import {entityParameters} from './entity-values.js?v=0.1.12';
-import {connectImport} from './import-ui.js?v=0.1.12';
-import {flowTypes,flowPins} from './flow-catalog.js?v=0.1.12';
-import {connectExport} from './export-ui.js?v=0.1.12';
-import {connectionCandidate} from './connections.js?v=0.1.12';
-import {mountFlow} from './vendor/flow-editor.js?v=0.1.12';
-import {boundedPosition,arrangeBlocks} from './flow-model.js?v=0.1.65';
-import {connectLanguage,translate,locales} from './i18n.js?v=0.1.12';
+import {adapt,categories,pins,resolved,createBlock,description,supported} from './catalog.js?v=0.1.151';
+import {emptyPlan,loadPlan,analyze,compile,simulate,scan,simulationSteps,VERSION} from './core.js?v=0.1.151';
+import {connectHA} from './ha-client.js?v=0.1.151';
+import {entityParameters} from './entity-values.js?v=0.1.151';
+import {connectImport} from './import-ui.js?v=0.1.151';
+import {flowTypes,flowPins} from './flow-catalog.js?v=0.1.151';
+import {connectExport} from './export-ui.js?v=0.1.151';
+import {connectionCandidate} from './connections.js?v=0.1.151';
+import {mountFlow} from './vendor/flow-editor.js?v=0.1.151';
+import {boundedPosition,arrangeBlocks} from './flow-model.js?v=0.1.151';
+import {connectLanguage,translate,locales} from './i18n.js?v=0.1.151';
 const $=s=>document.querySelector(s),KEY='ha-logic-studio-pro-flow-v1',PREF='ha-logic-studio-pro-preferences-v1';
 const defaultPlanName = emptyPlan().name;
 const proLocale = new URLSearchParams(location.search).get('pro');
@@ -94,7 +94,7 @@ function persist(){if(!document.documentElement.hasAttribute('data-embedded-pro'
 function change(fn){checkpoint();fn();persist();render();}
 function color(type){return ({BOOL:'#38d984',REAL:'#22c9ec',INT:'#578cff',TIME:'#ffbf27',STRING:'#b7db68',ANY:'#adb6c3',FLOW:'#ffa632',REFERENCE:'#e8d266'})[type]||'#b7b0fc';}
 function accent(d){return categories.find(c=>c[0]===d.category)?.[2]||'#888';}
-function field(type,value,onchange,options){let n;if(options){n=el('select');for(const option of options){const o=el('option',null,option);o.value=option;n.append(o);}n.value=String(value);}else if(type==='BOOL'){n=el('select');for(const v of ['false','true']){const o=el('option',null,v.toUpperCase());o.value=v;n.append(o);}if(['unknown','unavailable'].includes(value)){const o=el('option',null,value.toUpperCase());o.value=value;n.append(o);n.value=value;}else n.value=String(value===true||value==='true');}else{n=el(type==='CODE'?'textarea':'input');n.value=String(value??'');if(['REAL','INT'].includes(type)){n.type='number';n.step=type==='INT'?'1':'any';}}n.onchange=()=>{const raw=n.value;const v=type==='BOOL'?raw==='true':['REAL','INT'].includes(type)?Number(raw):raw;if(typeof v==='number'&&!Number.isFinite(v)){status('Ungültige Zahl.');return;}try{if(type==='CODE')JSON.parse(v);onchange(v);}catch(e){status('Eingabe nicht übernommen: '+e.message);}};return n;}
+function field(type,value,onchange,options){let n;if(options){n=el('select');for(const option of options){const o=el('option',null,option==='SENSOR_STATE'?'Sensorzustand':option);o.value=option;n.append(o);}n.value=String(value);}else if(type==='BOOL'){n=el('select');for(const v of ['false','true']){const o=el('option',null,v.toUpperCase());o.value=v;n.append(o);}if(['unknown','unavailable'].includes(value)){const o=el('option',null,value.toUpperCase());o.value=value;n.append(o);n.value=value;}else n.value=String(value===true||value==='true');}else{n=el(type==='CODE'?'textarea':'input');n.value=String(value??'');if(['REAL','INT'].includes(type)){n.type='number';n.step=type==='INT'?'1':'any';}}n.onchange=()=>{const raw=n.value;const v=type==='BOOL'?raw==='true':['REAL','INT'].includes(type)?Number(raw):raw;if(typeof v==='number'&&!Number.isFinite(v)){status('Ungültige Zahl.');return;}try{if(type==='CODE')JSON.parse(v);onchange(v);}catch(e){status('Eingabe nicht übernommen: '+e.message);}};return n;}
 function renderPalette(){const root=$('#palette');root.replaceChildren();const search=$('#search').value.trim().toLowerCase();for(const [cat,name,c]of categories){const ds=defs.filter(d=>d.category===cat&&(!search||(d.type+' '+description(d)+' '+translate(description(d),prefs.language)).toLowerCase().includes(search))&&(tab!=='fav'||prefs.favorites.includes(d.type))&&(tab!=='recent'||prefs.recent.includes(d.type)));if(tab==='recent')ds.sort((a,b)=>prefs.recent.indexOf(a.type)-prefs.recent.indexOf(b.type));if(!ds.length&&cat!=='interface')continue;const group=el('details');group.open=search||!prefs.collapsed.includes(cat);const title=el('summary',null,name);title.append(el('small',null,String(ds.length)));group.append(title);group.ontoggle=()=>{if(search)return;prefs.collapsed=prefs.collapsed.filter(x=>x!==cat);if(!group.open)prefs.collapsed.push(cat);write(PREF,prefs);};for(const d of ds){const b=el('button','choice');b.style.setProperty('--accent',c);b.dataset.type=d.type;b.title=description(d);b.setAttribute('aria-label','Baustein '+d.type);b.append(el('span','glyph',({logic:'&',memory:'↥',timers:'◷',arithmetic:'±',ha:'⇥',control:'⌁',calendar:'▦',messages:'≡'})[cat]||'◇'),el('span',null,d.type));const star=el('em',null,prefs.favorites.includes(d.type)?'★':'☆');star.title='Favorit umschalten';star.onclick=e=>{e.stopPropagation();prefs.favorites=prefs.favorites.includes(d.type)?prefs.favorites.filter(t=>t!==d.type):[...prefs.favorites,d.type];write(PREF,prefs);renderPalette();};b.append(star);b.onclick=()=>add(d.type);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',d.type);group.append(b);}if(!ds.length)group.append(el('small',null,'FB_IN / FB_OUT definieren die Schnittstelle; Unterpläne folgen später.'));root.append(group);}}
 function add(type,x,y){if(plan.blocks.length>=200){status('Maximal 200 Bausteine.');return;}const d=byType.get(type),origin=flowCanvas?.center()||{x:80,y:70};change(()=>{const b=createBlock(d,x??origin.x+plan.blocks.length%3*240,y??origin.y+Math.floor(plan.blocks.length%9/3)*190);b.x=Math.min(12000,b.x);b.y=Math.min(60000,b.y);b.name=type+'_'+(plan.blocks.filter(n=>n.type===type).length+1);plan.blocks.push(b);selected=b.id;prefs.recent=[type,...prefs.recent.filter(t=>t!==type)].slice(0,12);write(PREF,prefs);});}
 function finishConnection(link){change(()=>{plan.links.push(link);pending=null;});status('Verbunden. Am Zieleingang ziehen, um die Verbindung umzuhängen.');}
@@ -203,7 +203,7 @@ if (new URLSearchParams(location.search).has('pro')) {
 
 const advanceSimulation=el('button',null,'Simulation +1 s');advanceSimulation.id='simulation-advance';advanceSimulation.onclick=()=>{simulationNow+=1000;$('#simulate').click();};const resetSimulation=el('button',null,'Simulation zurücksetzen');resetSimulation.id='simulation-reset';resetSimulation.onclick=()=>{simulationMemory={};simulationNow=Date.now();values.clear();simulationSignals.clear();renderNodes();status('Simulationsspeicher zurückgesetzt; HA bleibt unverändert.');};const simulationGroup=el('div','simulation-controls');simulationGroup.setAttribute('role','group');simulationGroup.setAttribute('aria-label','Simulation');$('#simulate').before(simulationGroup);simulationGroup.append($('#simulate'),advanceSimulation,resetSimulation);
 connectImport({apply:next=>{backup();change(()=>{plan=loadPlan(next,byType);selected=null;pending=null;simulationMemory={};});},report:status});
-import {arrangeToolbar} from './toolbar.js?v=0.1.12';
+import {arrangeToolbar} from './toolbar.js?v=0.1.151';
 arrangeToolbar();
 document.documentElement.toggleAttribute('data-embedded-pro', embeddedInPro);
 if (embeddedInPro) {

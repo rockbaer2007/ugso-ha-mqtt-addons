@@ -175,3 +175,19 @@ test('Funktionsplan retains attribute and output-mode selection without workspac
     } finally { globalThis.fetch = savedFetch; }
   }
 });
+
+test('Funktionsplan sensor picker chooses the numeric sensor mode in DE EN FR without granting access', async () => {
+  for(const language of ['de','en','fr']) {
+    dom();const saved=globalThis.fetch;const selected=[];
+    globalThis.fetch=async()=>({ok:true,json:async()=>({items:[{entity_id:'sensor.test',domain:'sensor',name:'Probe',state:'0.5',attributes:{}}],total:1})});
+    try {
+      const block={id:'b',type:'STATE_OUT',params:{}};
+      connectHA({workspace:false,selected:()=>block,getPreferences:()=>({language}),choose:value=>selected.push(value),report:assert.fail}).show();
+      await tick();await tick();
+      const dialog=document.querySelector('#entity-dialog');
+      assert.equal(dialog.querySelector('select').value,'SENSOR_STATE');
+      assert.equal(dialog.querySelector('option').textContent,{de:'Sensorzustand',en:'Sensor state',fr:'État du capteur'}[language]);
+      dialog.querySelector('.ha-entity-row').click();assert.equal(selected[0].output_mode,'SENSOR_STATE');
+    } finally {globalThis.fetch=saved;}
+  }
+});

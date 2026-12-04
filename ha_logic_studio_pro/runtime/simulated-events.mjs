@@ -69,6 +69,8 @@ export const simulatedEvents = String.raw`
   ${variableValue.toString()}
   const simulatedDataPoint=key=>{if(!simulatedDataPoints.has(key))throw Error('Define data point first');return simulatedDataPoints.get(key);};
   const ha = Object.freeze({
+    // Test runs have a fixed simulation snapshot, not an actual HA lifecycle.
+    waitForReady: async () => true,
     jsonPath: jsonPathValue,
     templateText,
     temperatureConvert, temperatureClamp,

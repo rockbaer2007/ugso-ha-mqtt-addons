@@ -18,7 +18,8 @@ const fail = error => {
 try {
   const {source, homeAssistant: config, memoryFile} = JSON.parse(readFileSync(0, 'utf8'));
   if (!config?.token) throw Error('FBD benötigt eine Live-Verbindung zu Home Assistant.');
-  const {plan: raw, mode, interval} = JSON.parse(source);
+  // New plans store only the graph until execution settings are edited.
+  const {plan: raw, mode = 'auto', interval = 1000} = JSON.parse(source);
   if (!raw || !Array.isArray(raw.blocks)) throw Error('Kein gespeicherter FBD-Plan vorhanden.');
   if (isFlow(raw)) throw Error('Importierte HA-Abläufe als HA-YAML ausführen.');
   if (!['auto', 'cycle'].includes(mode) || !Number.isInteger(interval) || interval < 100 || interval > 60000) {
@@ -31,6 +32,7 @@ try {
   if (issues.length) throw Error(issues.join('\n'));
   const inputs = plan.blocks.filter(b => b.type === 'STATE_IN');
   const outputs = plan.blocks.filter(b => b.type === 'STATE_OUT');
+  const lifecycle = plan.blocks.some(b => ['HA_READY','PROJECT_START'].includes(b.type));
   const {readable, writable} = runtimePermissions(config);
   for (const b of inputs) if (!readable.has(b.params.oid)) throw Error('HA-Eingang nicht freigegeben: ' + b.params.oid);
   const targets = new Set();
@@ -68,43 +70,55 @@ try {
       flushDiagnosis();
     }
   });
-  function run() {
+  let scanning = false, pendingScan = false;
+  async function run() {
     if (failed || !ha.connected()) return;
+    if (scanning) { pendingScan = true; return; }
+    scanning = true;
     try {
+      if (lifecycle && boot) await ha.waitForReady(inputs.map(b => b.params.oid));
+      const haReady = lifecycle ? await ha.coreStatus() === 'RUNNING' : ha.connected();
       const blocks = [];
-      const result = scan(plan, defs, {memory, boot, readInput: b => inputValue(b, ha.state(b.params.oid)),
+      const result = scan(plan, defs, {memory, boot, haReady, readInput: b => inputValue(b, ha.state(b.params.oid)),
         observe: (block, inputs, outputs, evaluatedAt) => {
           blocks.push({id: block.id, inputs: displayPins(inputs), outputs: displayPins(outputs), evaluatedAt});
         }});
-      const writes = outputs.map(b => {
+      const writes = outputs.filter(b => result.outputEnabled.get(b.id) !== false).map(b => {
         const entity = b.params.oid, mode = outputMode(b);
+        if (mode === 'SENSOR_STATE' && !ha.state(entity)) throw Error('Sensorzustand: Vorhandener Sensor nicht lesbar: ' + entity);
         const meta = ha.state(entity)?.attributes ?? {};
         const value = validateOutput(mode, result.values.get(b.id), meta);
         return {entity, value, command: outputAction(entity, mode, value)};
       });
-      retained.save(result.memory);
-      memory = result.memory;
-      boot = false;
       if (previousError) report('log', 'FBD-Eingänge wieder gültig.');
       previousError = undefined;
       for (const {entity, value, command} of writes) {
         if (last.has(entity) && Object.is(last.get(entity), value)) continue;
-        const {entity_id, ...data} = command.data;
-        ha.call(command.action, entity, data);
+        if (command.event) await ha.setSensorState(entity, value);
+        else {
+          const {entity_id, ...data} = command.data;
+          await ha.call(command.action, entity, data);
+        }
         last.set(entity, value);
       }
+      retained.save(result.memory);
+      memory = result.memory;
+      boot = false;
       diagnose({blocks});
     } catch (error) {
       if (error.message !== previousError) report('log', 'FBD-Auswertung angehalten: ' + error.message);
       previousError = error.message;
       diagnose({error: displayValue(error.message), blocks: []});
+    } finally {
+      scanning = false;
+      if (pendingScan) { pendingScan = false; queueMicrotask(run); }
     }
   }
   ha.start();
   report('running', mode === 'cycle' ? 'FBD läuft im Zyklus (' + interval + ' ms).' : 'FBD reagiert auf HA-Eingangsänderungen.');
   run();
   setInterval(flushDiagnosis, 1000).unref();
-  if (mode === 'cycle' || plan.blocks.some(b => timedTypes.has(b.type))) {
-    setInterval(run, mode === 'cycle' ? interval : 100);
+  if (mode === 'cycle' || lifecycle || plan.blocks.some(b => timedTypes.has(b.type))) {
+    setInterval(run, mode === 'cycle' ? interval : lifecycle ? 1000 : 100);
   }
 } catch (error) { fail(error); }

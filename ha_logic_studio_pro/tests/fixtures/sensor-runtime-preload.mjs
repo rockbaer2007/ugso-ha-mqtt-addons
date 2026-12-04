@@ -22,7 +22,7 @@ globalThis.WebSocket = class extends EventTarget {
       return;
     }
     let result = null;
-    if (command.type === 'get_config') result = {time_zone: 'Europe/Berlin'};
+    if (command.type === 'get_config') result = {time_zone: 'Europe/Berlin', state: 'RUNNING'};
     if (command.type === 'get_states') result = [...entities.values()];
     queueMicrotask(() => this.receive(command.type === 'auth' ? {type: 'auth_ok'} : {type: 'result', id: command.id, success: true, result}));
     if (startChanges) {

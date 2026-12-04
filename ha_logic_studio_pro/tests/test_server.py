@@ -196,7 +196,7 @@ class EntityPickerCatalogTests(unittest.TestCase):
             items.append({**item, 'area': area, 'device': device})
         for query in ['GARTEN', 'hyper', 'Solarleistung', 'sensor.pv']:
             self.assertEqual([item['entity_id'] for item in search_entities(items, query)], ['sensor.pv'])
-        self.assertEqual(search_entities(items, 'Garten', output=True), [])
+        self.assertEqual([item['entity_id'] for item in search_entities(items, 'Garten', output=True)], ['sensor.pv'])
         self.assertEqual(search_entities(items, domains='sensor,input_number'), [items[0]])
         self.assertEqual(search_entities(items, domains='light', output=True), [items[1]])
 

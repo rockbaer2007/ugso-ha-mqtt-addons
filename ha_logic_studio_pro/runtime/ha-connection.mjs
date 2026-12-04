@@ -1,6 +1,7 @@
 import {historyRange, historyRows} from './history.mjs';
 import {runtimePermissions} from './permissions.mjs';
 import {createSensorStateWriter} from './sensor-state.mjs';
+import {waitForHomeAssistant} from './ha-ready.mjs';
 import {createNotificationRequests, readCalendar} from './ha-project-services.mjs';
 import {readEntitySelection} from './entity-selection.mjs';
 
@@ -153,6 +154,7 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
     ready = true;
     return {
       timezone: config.time_zone,
+      coreStatus: async () => (await send({type: 'get_config'})).state,
       connected: () => !closed,
       close: abort,
       snapshot: () => new Map(states),
@@ -318,6 +320,9 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
     }
   }
   return {
+    waitForReady: (ids = []) => waitForHomeAssistant({connected: () => Boolean(current?.connected()),
+      status: () => current?.coreStatus(), state: id => current?.state(id)}, ids),
+    coreStatus: () => current?.coreStatus(),
     timezone: current.timezone,
     connected: () => Boolean(current?.connected()),
     start() { started = true; current?.start(); },

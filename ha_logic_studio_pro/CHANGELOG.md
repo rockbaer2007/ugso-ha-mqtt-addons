@@ -1,5 +1,14 @@
 # HA Logic Studio Pro
 
+## 0.1.151 – 04.12.2026
+
+- STATE_OUT: neuer numerischer Modus Sensorzustand mit Dezimalzahlen, erhaltener Attributstruktur, HA-Auswahl und bestehenden WRITE-Freigaben. Kein zusätzlicher Helfer erforderlich.
+- Optionaler EN-Eingang mit TRUE als Vorgabe erhält ältere Pläne; neue HA_READY- und PROJECT_START-Bausteine für Startbereitschaft und einmalige Initialisierung.
+- FBD-Schreibvorgänge geordnet und bestätigt; Startimpuls erst nach Erfolg verbrauchen, fehlgeschlagene Ausgabe nicht als erledigt behandeln.
+- Blocks-JS-Projektstart wartet auf RUNNING und benötigte Eingangswerte; eigene Initialisierungsausgaben nicht als gültige Vorwerte voraussetzen. Zeitlimit und Fehler sichtbar, keine blinde Wiederholung bereits ausgeführter Aktionen.
+- Neue Funktionspläne ohne gespeicherten Ausführungsmodus starten mit auto / 1000 ms. 262 Node- und 18 Server-Tests sowie Live-Sensorinitialisierung nach App-Neustart auf .193 erfolgreich.
+- Einstellungen DE/EN/FR erläutern WRITE, API-Zugang und erforderliche vorhandene Sensoren. Projekte, Optionen, IDs und alte Ausgangsmodi bleiben erhalten.
+
 ## 0.1.150 – 02.12.2026
 
 - ioBroker-Import für einzelne Blöcke, Workspace-XML, eingebettetes Blockly in JavaScript und Skriptobjekt-JSON. Bei mehreren Blockly-Skripten ausdrücklich eines auswählen; importierter JavaScript-Code wird nicht ausgeführt.

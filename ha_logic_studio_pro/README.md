@@ -2,7 +2,15 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.150** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.150) · [English](README.en.md)
+**Version 0.1.151** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.151) · [English](README.en.md)
+
+## Neu in 0.1.151
+
+**STATE_OUT → Sensorzustand** schreibt Dezimalzahlen wie `0.5` und `33.25` direkt in vorhandene Sensoren und erhält ihre Attribute. Neue Funktionsplan-Bausteine **HA_READY** und **PROJECT_START**, optionaler **EN-Eingang**, bestätigte und geordnete Schreibaufträge. Blocks JS wartet vor der Initialisierung auf HA `RUNNING` und benötigte Zustände. Vorhandene Pläne und Freigaben bleiben erhalten.
+
+**Auf .193 erfolgreich geprüft (04.12.2026):** echte Sensorwerte `0.5` und `33.25 W`, erhaltene Attribute, `HA_READY = true` und einmaliger Startimpuls. Nach App-Neustart automatisch von `-1` auf `33.25` initialisiert. Alle 81 bisherigen Projekte, Ordner und Optionen unverändert. DE/EN/FR geprüft; eigenes Beispiel gestoppt, Autostart aus. 262 Node- und 18 Server-Tests erfolgreich.
+
+[DE/EN/FR](docs/fbd-sensor-start.md) · [TESTREPORT-0.1.151](TESTREPORT-0.1.151.md).
 
 ## Neu in 0.1.150
 

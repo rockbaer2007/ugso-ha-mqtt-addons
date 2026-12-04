@@ -1,4 +1,4 @@
-import {messages} from './locales.js?v=0.1.12';
+import {messages} from './locales.js?v=0.1.151';
 export const locales=['de','en','fr'];
 const patterns=[
  [/^(\d+) Bausteine · (\d+) Verbindungen$/,['$1 blocks · $2 connections','$1 blocs · $2 connexions']],
