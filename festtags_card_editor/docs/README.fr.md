@@ -68,4 +68,4 @@ Avec la carte 0.1.12, un GIF chargé et **30 flocons animés simultanément** on
 
 Chrome utilisait encore l'ancienne ressource **0.1.8**. **Register card resource**, puis un rechargement complet ont corrigé la référence périmée. Avec la réduction des mouvements active, enregistrer aussi l'exception explicite. Ce test ne garantit pas les performances de toutes les tablettes.
 
-[Compte rendu DE/EN/FR](TEST-197.md) · [Guide complet en français](https://opensource.ugso-software.de/fr/projects/festtags-card-editor/) · [ZIP et version](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/festtags-card-editor-v0.1.12).
+[Compte rendu DE/EN/FR](TEST-197.md) · [Guide complet en français](https://opensource.ugso-software.de/fr/projects/festtags-card-editor/) · [ZIP et version](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/festtags-card-editor-v0.1.13).

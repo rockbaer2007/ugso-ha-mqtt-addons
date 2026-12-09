@@ -12,7 +12,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .catalog import COUNTRIES, REGIONS, event_dates, country_events, label, observances
-from .engine import DEFAULTS, channel_status, next_single_time, season, single_due
+from .engine import DEFAULTS, channel_status, next_single_time, parse_time, season, single_due
 
 DOMAIN = "weihnachtssteuerung"
 _LOGGER = logging.getLogger(__name__)
@@ -113,7 +113,8 @@ class ChristmasRuntime(DataUpdateCoordinator):
             self.async_set_updated_data({"updated": now.isoformat()})
 
     def _action_token(self, action, now):
-        return {key: action[key] for key in ("entity_id", "time", "action")} | {"date": now.date().isoformat()}
+        return {key: action[key] for key in ("entity_id", "action")} | {
+            "time": parse_time(action["time"]).isoformat(timespec="minutes"), "date": now.date().isoformat()}
 
     def _attempted(self, key, action, now):
         token = self._action_token(action, now)

@@ -96,8 +96,8 @@ def single_controls(value):
                 raise ValueError("Ungültige Zielentität / invalid target entity")
             if action.get("action") not in ("turn_on", "turn_off") or not isinstance(action.get("time"), str):
                 raise ValueError("Uhrzeit und Aktion Ein/Aus erforderlich / time and On/Off action required")
-            parse_time(action["time"])
-            clean.append({key: action[key] for key in ("entity_id", "time", "action")})
+            minute = parse_time(action["time"]).isoformat(timespec="minutes")
+            clean.append({key: action[key] for key in ("entity_id", "action")} | {"time": minute})
         result.append({"name": group.get("name", ""), "actions": (clean + [{}, {}])[:2]})
     return result
 

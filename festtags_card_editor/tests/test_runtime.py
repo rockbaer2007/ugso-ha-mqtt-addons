@@ -165,6 +165,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.async_enable(0, False)
         replacement = type(self.runtime)(self.hass, self.entry)
         await replacement.async_load()
+        replacement.single_controls[0]["actions"][0]["time"] = "22:00:00"
         await replacement._async_tick(None)
         self.assertEqual(self.hass.services.async_call.await_count, 1)
         self.assertEqual(replacement.enabled, {"0": False})
