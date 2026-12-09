@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.14
+
+- Geladene ältere Integrationen ohne Einzelaktionen erkennen und klar auf den nötigen HA-Neustart nach dem App-Update hinweisen.
+- Speichern erst nach erneutem Lesen und Abgleich der Einzelaktionen bestätigen. Bei verworfenen Werten oder fehlgeschlagener Rückleseprüfung bleibt der Entwurf erhalten.
+- Kompatible Integrationen ab 0.1.13 akzeptieren; normalisierte Uhrzeiten `22:00`/`22:00:00` gleich behandeln.
+- Vier Regressionstests und isolierten Browserfall mit alter Integration ergänzt; 54 Python- und 23 JavaScript-Tests erfolgreich.
+
 ## 0.1.13
 
 - Steuerung 1–5 mit vorhandenen Zeitplänen, IDs und Pauseneinstellungen erhalten.

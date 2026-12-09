@@ -21,7 +21,58 @@ const definitions=new Map();
 globalThis.customElements={get:key=>definitions.get(key),define:(key,value)=>definitions.set(key,value)};
 globalThis.window={};
 const {imageSources,effectSettings}=await import("../www/weihnachtssteuerung-card.js");
-const {calendarEventKeys,filterEntityTargets,effectFileOptions,prepareEditorConfig}=await import("../www/festtags-card-editor.js");
+const {calendarEventKeys,filterEntityTargets,effectFileOptions,prepareEditorConfig,supportsSingleActions,singleActionSnapshot}=await import("../www/festtags-card-editor.js");
+
+function saveEditor(){
+  const Editor=definitions.get('festtags-card-editor'),editor=new Editor();
+  editor._hass={locale:{language:'de'}};editor._entry={entry_id:'existing'};
+  editor.model={version:'0.1.13',defaults:{single_controls:[]},countries:{DE:['central','Deutschland','Germany']},entries:[]};
+  editor.config=prepareEditorConfig({country:'DE',channels:[],single_controls:[{actions:[{}, {entity_id:'switch.kerzen_aus',time:'22:00:00',action:'turn_on'}]}]});
+  editor._dirty=true;editor.render=()=>{};editor.status=message=>{editor.message=message;};
+  return editor;
+}
+
+test("old loaded integration cannot silently accept new daily actions",async()=>{
+  const editor=saveEditor(),draft=editor.config;
+  editor.model={version:'0.1.12',defaults:{channels:[]}};
+  let requests=0;editor.request=async()=>{requests++;return {saved:true};};
+  assert.equal(supportsSingleActions(editor.model),false);
+  assert.equal(await editor.save(),false);
+  assert.equal(requests,0);assert.equal(editor.config,draft);assert.equal(editor._dirty,true);
+  assert.match(editor.message,/HA nach dem App-Update neu starten/);
+});
+
+test("success response followed by missing daily actions retains the draft",async()=>{
+  const editor=saveEditor(),draft=editor.config;
+  editor.request=async(path,options)=>options?.method==='POST'?{saved:true,entry_id:'existing'}:
+    {version:'0.1.13',defaults:{single_controls:[]},entries:[{entry_id:'existing',config:{channels:[]}}]};
+  assert.equal(await editor.save(),false);
+  assert.equal(editor.config,draft);assert.equal(editor._dirty,true);
+  assert.equal(editor.config.single_controls[0].actions[1].entity_id,'switch.kerzen_aus');
+  assert.match(editor.message,/nicht übernommen/);
+});
+
+test("confirmed daily actions accept minute normalization and clear unsaved status",async()=>{
+  const editor=saveEditor(),stored=structuredClone(editor.config);
+  stored.single_controls[0].actions[1].time='22:00';
+  editor.request=async(path,options)=>options?.method==='POST'?{saved:true,entry_id:'existing'}:
+    {...editor.model,entries:[{entry_id:'existing',config:stored}]};
+  assert.equal(await editor.save(),true);assert.equal(editor._dirty,false);
+  assert.match(editor.message,/Gespeichert und rückgelesen/);
+  assert.deepEqual(singleActionSnapshot(editor.config),singleActionSnapshot(stored));
+});
+
+test("failed readback and missing entry do not replace the draft or falsely succeed",async()=>{
+  for(const mode of ['unreachable','missing']){
+    const editor=saveEditor(),draft=editor.config;
+    editor.request=async(path,options)=>{
+      if(options?.method==='POST')return {saved:true,entry_id:'existing'};
+      if(mode==='unreachable')throw new Error('HA temporarily unavailable');
+      return {defaults:{single_controls:[]},entries:[{entry_id:'another',config:{}}]};
+    };
+    assert.equal(await editor.save(),false);assert.equal(editor.config,draft);assert.equal(editor._dirty,true);
+  }
+});
 
 test("editor retains existing five schedules and adds four separate optional pairs",()=>{
   const source={channels:Array.from({length:5},(_,n)=>({entity_id:`switch.old_${n}`,on_time:'16:00',off_time:'23:00'})),effects:{mode:'snow'}};

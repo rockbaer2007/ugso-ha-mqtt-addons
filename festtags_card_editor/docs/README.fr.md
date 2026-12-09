@@ -1,4 +1,17 @@
-# Festtags-Card-Editor 0.1.13
+# Festtags-Card-Editor 0.1.14
+
+## Vérification de l’enregistrement après une mise à jour
+
+L’app copie les nouveaux fichiers au démarrage ; HA ne les charge qu’après un
+**redémarrage de HA**. Une ancienne intégration encore chargée peut ignorer les
+actions malgré une réponse d’enregistrement positive, laissant la carte vide.
+La version **0.1.14** détecte ce cas, bloque cet enregistrement et affiche un
+conseil de redémarrage en conservant la saisie. Après l’enregistrement, l’éditeur
+relit les actions depuis HA et les compare avant de confirmer la réussite.
+Si les actions manquent ou si la relecture échoue, la saisie et le statut non
+enregistré sont conservés. Les intégrations compatibles dès 0.1.13 sont acceptées.
+Vérifié avec 54 tests Python, 23 tests JavaScript et des contrôles de navigateur
+isolés avec ancienne/nouvelle intégration.
 
 ## Actions quotidiennes à heure fixe : commandes 6–9
 
@@ -68,4 +81,4 @@ Avec la carte 0.1.12, un GIF chargé et **30 flocons animés simultanément** on
 
 Chrome utilisait encore l'ancienne ressource **0.1.8**. **Register card resource**, puis un rechargement complet ont corrigé la référence périmée. Avec la réduction des mouvements active, enregistrer aussi l'exception explicite. Ce test ne garantit pas les performances de toutes les tablettes.
 
-[Compte rendu DE/EN/FR](TEST-197.md) · [Guide complet en français](https://opensource.ugso-software.de/fr/projects/festtags-card-editor/) · [ZIP et version](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/festtags-card-editor-v0.1.13).
+[Compte rendu DE/EN/FR](TEST-197.md) · [Guide complet en français](https://opensource.ugso-software.de/fr/projects/festtags-card-editor/) · [ZIP et version](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/festtags-card-editor-v0.1.14).

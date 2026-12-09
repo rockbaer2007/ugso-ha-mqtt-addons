@@ -1,4 +1,4 @@
-/* Weihnachtssteuerung 0.1.13 - no libraries, trackers or bundled pictures. */
+/* Weihnachtssteuerung 0.1.14 - no libraries, trackers or bundled pictures. */
 export function statusIcon(state){
   return state==="on"?"mdi:lightbulb":state==="off"?"mdi:lightbulb-outline":"mdi:alert-circle-outline";
 }

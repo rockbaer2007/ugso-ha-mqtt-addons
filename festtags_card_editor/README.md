@@ -1,4 +1,18 @@
-# Festtags-Card-Editor 0.1.13
+# Festtags-Card-Editor 0.1.14
+
+## Speicherprüfung nach einem Update
+
+Die App kopiert beim Start neue Integrationsdateien, aber HA lädt die neue
+Integration erst nach einem **HA-Neustart**. Eine noch geladene alte Integration
+kann Einzelaktionen verwerfen, obwohl sie „Gespeichert“ meldet; dann bleibt auch
+die Card leer. **0.1.14** erkennt diese fehlende Unterstützung und zeigt einen
+Neustarthinweis, statt einen solchen Speicherversuch zuzulassen. Der Entwurf bleibt
+erhalten. Nach erfolgreichem Speichern werden die Einzelaktionen erneut aus HA
+gelesen und abgeglichen. Erst dann erscheint „Gespeichert und rückgelesen“.
+Bei fehlender Bestätigung, fehlenden Einzelaktionen oder einer gestörten Verbindung
+bleiben die Eingaben und der Status „Ungespeicherte Änderungen“ erhalten.
+Kompatible Integrationen ab 0.1.13 werden unterstützt. 54 Python- und 23
+JavaScript-Tests sowie Browserprüfungen mit alter/neuer Integration bestehen.
 
 ## Neu: Steuerung 6–9 mit Einzelaktionen
 
@@ -179,7 +193,7 @@ Vor Änderungen ein vollständiges HA-Backup erstellen.
 4. Über **Konfigurieren** zuerst den Saisonzeitraum und dann Steuerung 1–5
    einrichten. Die Entitätsauswahl leer lassen, wenn ein Platz unbenutzt bleibt.
 5. Unter **Dashboards → Ressourcen** als JavaScript-Modul hinzufügen:
-   `/local/weihnachtssteuerung/weihnachtssteuerung-card.js?v=0.1.13`.
+   `/local/weihnachtssteuerung/weihnachtssteuerung-card.js?v=0.1.14`.
 6. Die Card hinzufügen; der passende Sensor wird automatisch gefunden:
 
 ```yaml
@@ -220,7 +234,7 @@ python tools/build.py
 ```
 
 Der Build erzeugt vollständige DE-/EN-Formulare und
-`dist/Weihnachtssteuerung-0.1.13.zip` (Integration/Card) und
-`dist/Festtags-Card-Editor-0.1.13.zip` (HA-App). Details zum früheren Test auf .193 stehen in
+`dist/Weihnachtssteuerung-0.1.14.zip` (Integration/Card) und
+`dist/Festtags-Card-Editor-0.1.14.zip` (HA-App). Details zum früheren Test auf .193 stehen in
 `docs/TEST-193.md`. Die Entwicklungsquelle bleibt in einem eigenen lokalen Repo;
 die HA-App wird über das gemeinsame App-Repository verteilt.

@@ -1,4 +1,15 @@
-# Festtags-Card-Editor 0.1.13
+# Festtags-Card-Editor 0.1.14
+
+## Save verification after an update
+
+The app copies new integration files at startup; HA loads them only after an
+**HA restart**. An older loaded integration can discard timed actions despite a
+successful save response, leaving the card empty. Version **0.1.14** detects this
+missing support, blocks that save and shows a restart hint while retaining the
+draft. After saving, the editor reads the actions back from HA and compares them
+before confirming success. Lost actions or a failed readback keep the draft and
+unsaved status. Compatible integrations from 0.1.13 remain supported. Verified
+with 54 Python tests, 23 JavaScript tests and isolated old/new-integration browser checks.
 
 ## Daily timed actions: controls 6–9
 

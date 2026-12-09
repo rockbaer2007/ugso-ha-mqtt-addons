@@ -1,4 +1,4 @@
-/* Festtags-Card-Editor 0.1.13. No bundled pictures or remote assets. */
+/* Festtags-Card-Editor 0.1.14. No bundled pictures or remote assets. */
 export function prepareEditorConfig(value){
   const config=structuredClone(value);
   config.channels=[...(config.channels||[]),{},{},{},{},{}].slice(0,5);
@@ -7,6 +7,18 @@ export function prepareEditorConfig(value){
     return {...group,actions:[...(group.actions||[]),{},{}].slice(0,2)};
   });
   return config;
+}
+export function supportsSingleActions(model){
+  return Array.isArray(model?.defaults?.single_controls);
+}
+export function singleActionSnapshot(config){
+  return Array.from({length:4},(_,n)=>{
+    const group=config.single_controls?.[n]||{};
+    return {name:group.name||"",actions:Array.from({length:2},(_,slot)=>{
+      const action=group.actions?.[slot];
+      return action?.entity_id?{entity_id:action.entity_id,time:String(action.time||"").slice(0,5),action:action.action}:null;
+    })};
+  });
 }
 export function filterEntityTargets(targets,query){
   const words=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -123,22 +135,28 @@ class FesttagsCardEditor extends HTMLElement {
     if (!response.ok) throw new Error(result.error || result.error_en || `HTTP ${response.status}`);
     return result;
   }
-  async load() {
+  async load({savedDraft}={}) {
     this._loading = true;
     try {
       if (!this._hass) {
         const bootstrap = await (await fetch("api/bootstrap")).json(); this._csrf = bootstrap.csrf;
         if (bootstrap.installation?.restart_required) this._restartRequired = true;
       }
-      this.model = await this.request("editor");
-      this._entry = this.model.entries.find(e => e.entry_id === this._entry?.entry_id) || this.model.entries[0] ||
-        {entry_id:"",title:"Weihnachtssteuerung",config:structuredClone(this.model.defaults)};
-      this.config = prepareEditorConfig(this._entry.config);
+      const model = await this.request("editor",{cache:"no-store"});
+      const selected = model.entries.find(e => e.entry_id === this._entry?.entry_id);
+      if(savedDraft && this._entry?.entry_id && !selected)throw new Error(this.t("Gespeicherte Konfiguration nicht rücklesbar; Eingaben bleiben im Editor.","Cannot read back the saved configuration; your draft remains in the editor."));
+      const entry = selected || model.entries[0] ||
+        {entry_id:"",title:"Weihnachtssteuerung",config:structuredClone(model.defaults)};
+      if(savedDraft && JSON.stringify(singleActionSnapshot(savedDraft))!==JSON.stringify(singleActionSnapshot(entry.config))){
+        throw new Error(this.t("Die Integration hat die Einzelaktionen nicht übernommen. Eingaben bleiben im Editor. HA nach dem Update neu starten und erneut speichern.","The integration did not retain the timed actions. Your draft remains in the editor. Restart HA after the update, then save again."));
+      }
+      this.model = model;this._entry = entry;
+      this.config = prepareEditorConfig(entry.config);
       this.config.country_images ||= {};
       this._imageCountry ||= this.config.country;
       this._imageRegion = this.model.countries[this._imageCountry][0];
       this._dirty = false; this.render();
-    } catch (error) { this.renderError(error); }
+    } catch (error) { if(savedDraft)throw error;this.renderError(error); }
     finally { this._loading = false; }
   }
   get de() { return (this._hass?.locale?.language || navigator.language || "de").startsWith("de"); }
@@ -202,6 +220,15 @@ class FesttagsCardEditor extends HTMLElement {
     const message=this.node("p","",bar);message.dataset.message="";message.style.cssText="flex-basis:100%;margin:0;overflow-wrap:anywhere";
     message.setAttribute("role","status");message.setAttribute("aria-live","polite");
     if(this._statusMessage)this.status(this._statusMessage.message,this._statusMessage.error);
+    if(!supportsSingleActions(this.model)){
+      const warning=this.node("section","",main,"box error");warning.setAttribute("role","alert");
+      this.node("strong",this.t(`Geladene Integration ${this.model.version||"unbekannt"}: Einzelaktionen noch nicht unterstützt.`,`Loaded integration ${this.model.version||"unknown"}: timed actions are not supported yet.`),warning);
+      this.node("p",this.t("Die App ist aktualisiert, HA verwendet aber noch die alte Integration. Home Assistant neu starten und den Editor danach neu laden. Speichern ist bis dahin gesperrt; Eingaben bleiben erhalten.","The app is updated, but HA still uses the old integration. Restart Home Assistant, then reload the editor. Saving is blocked until then; your draft is retained."),warning);
+      if(!this._hass&&this._csrf)this.button(warning,this.t("Home Assistant neu starten","Restart Home Assistant"),async()=>{
+        await this.request("restart",{method:"POST",body:"{}"});
+        this.status(this.t("Neustart ausgelöst. Danach Editor neu laden.","Restart requested. Reload the editor afterwards."));
+      });
+    }
     if(this.model.entries.length>1) this.field(main,this.t("Konfiguration","Configuration"),this._entry.entry_id,value=>{this._entry=this.model.entries.find(e=>e.entry_id===value);this.config=prepareEditorConfig(this._entry.config);this.render();},{options:this.model.entries.map(e=>[e.entry_id,e.title])});
     const c=this.config, lang=this.de?0:1;
     const location=this.node("section","",main,"box");this.node("h2",this.t("Region und Land","Region and country"),location);
@@ -362,10 +389,13 @@ class FesttagsCardEditor extends HTMLElement {
     this._saving=true;
     const button=this.shadowRoot.querySelector("[data-save]");if(button)button.disabled=true;
     try{
+    if(this.model&&!supportsSingleActions(this.model))throw new Error(this.t("Geladene Integration unterstützt Einzelaktionen noch nicht. HA nach dem App-Update neu starten; Eingaben bleiben erhalten.","The loaded integration does not support timed actions yet. Restart HA after updating the app; your draft is retained."));
     this.status(this.t("Wird gespeichert …","Saving …"));
+    const draft=structuredClone(this.config);
     const result=await this.request("editor",{method:"POST",body:JSON.stringify({entry_id:this._entry.entry_id,config:this.config})});
+    if(result.saved!==true)throw new Error(this.t("Speichern wurde nicht bestätigt; Eingaben bleiben erhalten.","Saving was not confirmed; your draft is retained."));
     if(result.entry_id)this._entry.entry_id=result.entry_id;
-    this._dirty=false;await this.load();this.status(this.t("Gespeichert. Zeitpläne und Card werden aktualisiert.","Saved. Schedules and card are updating."));
+    await this.load({savedDraft:draft});this.status(this.t("Gespeichert und rückgelesen. Zeitpläne und Card werden aktualisiert.","Saved and read back. Schedules and card are updating."));
     }catch(error){
       this.status(this.t("Nicht gespeichert: ","Not saved: ")+error.message,true);
       return false;
