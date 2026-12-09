@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.13
+
+- Steuerung 1–5 mit vorhandenen Zeitplänen, IDs und Pauseneinstellungen erhalten.
+- Steuerung 6–9 mit je zwei unabhängigen täglichen Einzelaktionen: Entität, Uhrzeit und Ein/Aus. Keine Anfangs-/Endzeit nötig; unabhängig von der Saison.
+- Diskrete HAIR-Codes täglich auch bei bereits gleichem virtuellem Zustand senden, ohne automatischen Schalter-Reset.
+- Gespeicherte Ausführungsmerker gegen doppelte Sendungen bei Neuladen und Zeitumstellung; keine nachgeholten oder automatisch wiederholten Fehleraktionen.
+- Einzelaktionen im Web-Editor, in den HA-Integrationsoptionen, der Card und dem Sensor für die nächste Schaltung anzeigen.
+- Lokale Tests für alle acht Aktionen, Bestandserhalt, Pausieren, Fehlerfälle und Sommer-/Winterzeit ergänzt. Kein IR-Hardwaretest dieser Version.
+
 ## 0.1.12
 
 - Tatsächlichen Schneeflocken-Durchmesser von 1 bis 20 CSS-Pixeln einstellen,

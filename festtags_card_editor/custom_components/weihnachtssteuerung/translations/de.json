@@ -34,7 +34,11 @@
           "channel_2": "Steuerung 2",
           "channel_3": "Steuerung 3",
           "channel_4": "Steuerung 4",
-          "channel_5": "Steuerung 5"
+          "channel_5": "Steuerung 5",
+          "channel_6": "Steuerung 6",
+          "channel_7": "Steuerung 7",
+          "channel_8": "Steuerung 8",
+          "channel_9": "Steuerung 9"
         }
       },
       "location": {
@@ -151,13 +155,66 @@
           "end_rule": "Ende am (einschließlich)",
           "end_date": "Eigenes Enddatum (TT.MM.)"
         }
+      },
+      "channel_6": {
+        "title": "Steuerung 6 · Einzelaktionen",
+        "description": "Zwei unabhängige tägliche Aktionen ohne Saisonbegrenzung. Leere Entitäten bleiben unbenutzt. Ein/Aus bezeichnet den Dienst am Ziel, nicht den Namen des IR-Codes. Diskrete HAIR-Codes können täglich erneut gesendet werden; keine automatischen Schalter-Resets oder Wiederholungen nach Fehlern.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entität 1",
+          "time_1": "Uhrzeit 1",
+          "action_1": "Aktion 1",
+          "entity_id_2": "Entität 2",
+          "time_2": "Uhrzeit 2",
+          "action_2": "Aktion 2"
+        }
+      },
+      "channel_7": {
+        "title": "Steuerung 7 · Einzelaktionen",
+        "description": "Zwei unabhängige tägliche Aktionen ohne Saisonbegrenzung. Leere Entitäten bleiben unbenutzt. Ein/Aus bezeichnet den Dienst am Ziel, nicht den Namen des IR-Codes. Diskrete HAIR-Codes können täglich erneut gesendet werden; keine automatischen Schalter-Resets oder Wiederholungen nach Fehlern.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entität 1",
+          "time_1": "Uhrzeit 1",
+          "action_1": "Aktion 1",
+          "entity_id_2": "Entität 2",
+          "time_2": "Uhrzeit 2",
+          "action_2": "Aktion 2"
+        }
+      },
+      "channel_8": {
+        "title": "Steuerung 8 · Einzelaktionen",
+        "description": "Zwei unabhängige tägliche Aktionen ohne Saisonbegrenzung. Leere Entitäten bleiben unbenutzt. Ein/Aus bezeichnet den Dienst am Ziel, nicht den Namen des IR-Codes. Diskrete HAIR-Codes können täglich erneut gesendet werden; keine automatischen Schalter-Resets oder Wiederholungen nach Fehlern.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entität 1",
+          "time_1": "Uhrzeit 1",
+          "action_1": "Aktion 1",
+          "entity_id_2": "Entität 2",
+          "time_2": "Uhrzeit 2",
+          "action_2": "Aktion 2"
+        }
+      },
+      "channel_9": {
+        "title": "Steuerung 9 · Einzelaktionen",
+        "description": "Zwei unabhängige tägliche Aktionen ohne Saisonbegrenzung. Leere Entitäten bleiben unbenutzt. Ein/Aus bezeichnet den Dienst am Ziel, nicht den Namen des IR-Codes. Diskrete HAIR-Codes können täglich erneut gesendet werden; keine automatischen Schalter-Resets oder Wiederholungen nach Fehlern.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entität 1",
+          "time_1": "Uhrzeit 1",
+          "action_1": "Aktion 1",
+          "entity_id_2": "Entität 2",
+          "time_2": "Uhrzeit 2",
+          "action_2": "Aktion 2"
+        }
       }
     },
     "error": {
       "invalid_date": "Ungültiges Datum. Bitte TT.MM. verwenden; der 29. Februar wird nicht unterstützt.",
       "invalid_channel": "Bitte gültige, unterschiedliche Uhrzeiten ohne Sekunden und im Festtagsmodus mindestens einen Festtag auswählen.",
       "duplicate_target": "Diese Entität wird bereits von einer anderen Steuerung verwendet.",
-      "recursive_target": "Die eigenen Aktiv-/Pause-Schalter dürfen nicht als Ziel verwendet werden."
+      "recursive_target": "Die eigenen Aktiv-/Pause-Schalter dürfen nicht als Ziel verwendet werden.",
+      "invalid_single": "Für jede gewählte Entität eine gültige Uhrzeit ohne Sekunden und Ein/Aus wählen. Eigene Steuerschalter sind kein Ziel."
     },
     "abort": {
       "invalid_country": "Ungültiges Land für diese Region."

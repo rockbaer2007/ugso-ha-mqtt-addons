@@ -7,7 +7,7 @@ class NodeStub {
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this);this.parent=null;}
   replaceChildren(...nodes){this.children=nodes;}
   setAttribute(key,value){this.attributes[key]=value;}
-  addEventListener(){}
+  addEventListener(name,fn){(this.listeners||={})[name]=fn;}
   get activeElement(){return NodeStub.focused;}
   focus(){NodeStub.focused=this;}
   contains(node){return node===this||this.children.some(child=>child.contains(node));}
@@ -21,7 +21,43 @@ const definitions=new Map();
 globalThis.customElements={get:key=>definitions.get(key),define:(key,value)=>definitions.set(key,value)};
 globalThis.window={};
 const {imageSources,effectSettings}=await import("../www/weihnachtssteuerung-card.js");
-const {calendarEventKeys,filterEntityTargets,effectFileOptions}=await import("../www/festtags-card-editor.js");
+const {calendarEventKeys,filterEntityTargets,effectFileOptions,prepareEditorConfig}=await import("../www/festtags-card-editor.js");
+
+test("editor retains existing five schedules and adds four separate optional pairs",()=>{
+  const source={channels:Array.from({length:5},(_,n)=>({entity_id:`switch.old_${n}`,on_time:'16:00',off_time:'23:00'})),effects:{mode:'snow'}};
+  const config=prepareEditorConfig(source);
+  assert.deepEqual(config.channels,source.channels);
+  assert.deepEqual(config.effects,source.effects);
+  assert.equal(config.single_controls.length,4);
+  assert.ok(config.single_controls.every(group=>group.actions.length===2&&!group.actions[0].entity_id));
+  assert.equal(source.single_controls,undefined);
+});
+
+test("daily editor has independent searchable entities, times and On/Off actions",()=>{
+  const Editor=definitions.get('festtags-card-editor'),editor=new Editor();
+  editor._hass={locale:{language:'de'}};
+  editor.model={targets:[{entity_id:'switch.kerzen_aus',name:'Kerzen aus'}]};
+  editor.config=prepareEditorConfig({channels:[],single_controls:[{actions:[{}, {entity_id:'switch.kerzen_aus',time:'22:00',action:'turn_on'}]}]});
+  editor.singleControl(editor.shadowRoot,0);
+  const selects=editor.shadowRoot.querySelectorAll('select');
+  assert.equal(selects.length,2);assert.equal(selects[1].value,'turn_on');
+  const times=editor.shadowRoot.querySelectorAll('input').filter(input=>input.type==='time');
+  assert.equal(times[0].disabled,true);assert.equal(times[1].value,'22:00');
+  times[1].value='21:30';times[1].listeners.input();
+  assert.equal(editor.config.single_controls[0].actions[1].time,'21:30');
+  assert.deepEqual(editor.config.single_controls[0].actions[0],{});
+  const popups=editor.shadowRoot.querySelectorAll('.entity-popup');
+  assert.notEqual(popups[0].id,popups[1].id);
+});
+
+test("display card renders a daily pair with no interval time fields",()=>{
+  const Card=definitions.get('weihnachtssteuerung-card'),card=new Card();card.setConfig({type:'custom:weihnachtssteuerung-card'});
+  const action={number:2,entity_id:'switch.kerzen_aus',time:'22:00',action:'turn_on',state:'on'};
+  const entity={state:'Kein Festtag',attributes:{christmas_control:true,channels:[{number:6,name:'Kerzen',mode:'single',configured:true,enabled:true,actions:[action]}]}};
+  assert.doesNotThrow(()=>{card.hass={locale:{language:'de'},config:{time_zone:'Europe/Berlin'},states:{'sensor.test':entity}};});
+  const text=node=>[node.textContent||'',...node.children.map(text)].join(' ');
+  assert.match(text(card.shadowRoot),/22:00 · Ein · switch.kerzen_aus/);
+});
 
 test("snowflakes use the selected actual CSS diameter rather than font size",()=>{
   const Card=definitions.get('weihnachtssteuerung-card'),card=new Card();card.attachShadow();

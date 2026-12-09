@@ -27,7 +27,7 @@ class ChristmasSensor(ChristmasEntity, SensorEntity):
             return " · ".join(runtime.next_holiday()[1])
         if self.key == "date":
             return runtime.next_holiday()[0]
-        values = [runtime.channel_info(n).get("next_switch") for n in range(5)]
+        values = [runtime.channel_info(n).get("next_switch") for n in range(9)]
         return min((dt_util.parse_datetime(v) for v in values if v), default=None)
 
     @property

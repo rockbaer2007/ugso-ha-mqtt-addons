@@ -1,4 +1,29 @@
-# Festtags-Card-Editor 0.1.12
+# Festtags-Card-Editor 0.1.13
+
+## Daily timed actions: controls 6–9
+
+Controls 1–5 retain their schedules, entity IDs and pause settings. Controls 6–9
+each add two independent actions: entity, time and **On** (`turn_on`) or **Off**
+(`turn_off`). Empty entities remain unused. Each action needs only one time and
+runs daily, independently of the season. Both the web editor and HA integration
+options expose them; the card shows their next execution and a pause switch.
+
+For [HAIR](https://github.com/DAB-LABS/HAIR), select `switch.kerzen_aus`, **22:00**
+and **On** if its `turn_on` service sends the learned off code. Leave the first
+slot empty if unused. Map discrete codes, not a power-toggle code. The service
+is called each day even if the virtual entity already has the desired state.
+The scheduler never resets the target by sending an extra opposite command.
+
+An execution claim is saved before sending to prevent duplicate attempts on
+reload/restart or during the repeated DST hour. Missing spring-clock times move
+to the first valid minute. Missed times are not caught up; failures or uncertain
+interruptions are not retried automatically. Errors appear on the card. Sending
+a command does not confirm that the IR device received it.
+
+Back up HA, update the app, update its integration from the app, restart HA and
+register the card resource again. Existing images, schedules and IDs remain.
+Local tests cover all eight actions, preservation, restart deduplication, pause,
+failures and DST. No physical IR test was performed for this version.
 
 [Deutsch](../README.md) · [Français](README.fr.md)
 

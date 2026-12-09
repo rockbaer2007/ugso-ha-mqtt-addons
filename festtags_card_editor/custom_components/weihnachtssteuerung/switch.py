@@ -4,7 +4,7 @@ from .entity import ChristmasEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([ChannelSwitch(entry.runtime_data, n) for n in range(5)])
+    async_add_entities([ChannelSwitch(entry.runtime_data, n) for n in range(9)])
 
 
 class ChannelSwitch(ChristmasEntity, SwitchEntity):
@@ -15,7 +15,7 @@ class ChannelSwitch(ChristmasEntity, SwitchEntity):
 
     @property
     def available(self):
-        return bool(self.coordinator.channels[self.number].get("entity_id")) and super().available
+        return self.coordinator.is_configured(self.number) and super().available
 
     @property
     def is_on(self):

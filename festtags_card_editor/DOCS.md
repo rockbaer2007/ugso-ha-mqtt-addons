@@ -1,5 +1,12 @@
 # Festtags-Card-Editor einrichten
 
+Ab **0.1.13** bleiben Steuerung 1–5 unverändert. Steuerung 6–9 bieten je zwei
+tägliche Einzelaktionen mit eigener Entität, Uhrzeit und Ein/Aus, unabhängig von
+der Saison. Eine leere Entität bleibt unbenutzt. Beispiel: `switch.kerzen_aus`,
+22:00, **Ein**, wenn HAIR über `turn_on` den Ausschaltcode sendet. Diskrete Codes
+verwenden; kein automatischer Reset und kein Nachholen verpasster Uhrzeiten.
+Details zu Ausführungsmerkern, Fehlern und Update im [README](README.md).
+
 1. Ein vollständiges HA-Backup erstellen.
 2. App installieren und starten. Die App installiert ausschließlich ihre eigene
    Integration `weihnachtssteuerung` sowie Editor und Card im eigenen `www`-Ordner.

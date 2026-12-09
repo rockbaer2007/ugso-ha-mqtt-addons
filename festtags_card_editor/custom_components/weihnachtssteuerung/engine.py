@@ -5,7 +5,23 @@ from .catalog import EVENTS, event_dates, observances
 
 DEFAULTS = {"region": "central", "country": "DE", "tradition": "western",
             "start_rule": "advent_1", "start_date": "01.12.",
-            "end_rule": "custom", "end_date": "10.01.", "channels": []}
+            "end_rule": "custom", "end_date": "10.01.", "channels": [], "single_controls": []}
+
+
+def single_time(action, day, tz):
+    """One daily action: first occurrence in a fold, first valid minute in a gap."""
+    return local_time(day, action["time"], tz)
+
+
+def single_due(action, now):
+    return bool(action.get("entity_id")) and single_time(action, now.date(), now.tzinfo).timestamp() == now.replace(second=0, microsecond=0).timestamp()
+
+
+def next_single_time(action, now, already_attempted=False):
+    when = single_time(action, now.date(), now.tzinfo)
+    if already_attempted or when.timestamp() < now.replace(second=0, microsecond=0).timestamp():
+        when = single_time(action, now.date() + timedelta(days=1), now.tzinfo)
+    return when
 
 
 def custom_date(value, year):

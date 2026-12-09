@@ -9,6 +9,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .catalog import COUNTRIES, EVENTS, REGIONS, country_events, label
 from .engine import DEFAULTS, bounds, custom_date, validate_channel
+from .validation import single_controls
 
 DOMAIN = "weihnachtssteuerung"
 
@@ -86,7 +87,7 @@ class ChristmasConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class ChristmasOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         self._config = deepcopy(DEFAULTS | self.config_entry.data | self.config_entry.options)
-        return self.async_show_menu(step_id="init", menu_options=["location", "season", *[f"channel_{n}" for n in range(1, 6)]])
+        return self.async_show_menu(step_id="init", menu_options=["location", "season", *[f"channel_{n}" for n in range(1, 10)]])
 
     async def async_step_location(self, user_input=None):
         if user_input is not None:
@@ -175,3 +176,49 @@ class ChristmasOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_channel_5(self, user_input=None):
         return await self._channel(4, user_input)
+
+    async def _single(self, index, user_input):
+        groups = (self._config.get("single_controls", []) + [{} for _ in range(4)])[:4]
+        group = groups[index]
+        errors = {}
+        if user_input is not None:
+            try:
+                candidate = {"name": user_input.get("name", ""), "actions": [
+                    {"entity_id": user_input.get(f"entity_id_{slot}", ""), "time": user_input.get(f"time_{slot}", ""),
+                     "action": user_input.get(f"action_{slot}", "turn_on" if slot == 1 else "turn_off")}
+                    for slot in (1, 2)]}
+                cleaned = single_controls([candidate])[0]
+                registry = er.async_get(self.hass)
+                for action in cleaned["actions"]:
+                    target = registry.async_get(action.get("entity_id", ""))
+                    if target and target.platform == DOMAIN:
+                        raise ValueError("Recursive target")
+            except (ValueError, KeyError, TypeError):
+                errors["base"] = "invalid_single"
+            else:
+                groups[index] = cleaned
+                self._config["single_controls"] = groups
+                return self.async_create_entry(title="", data=self._config)
+        actions = (group.get("actions", []) + [{}, {}])[:2]
+        schema = {vol.Optional("name", default=group.get("name", "")): str}
+        for slot, action in enumerate(actions, 1):
+            schema[vol.Optional(f"entity_id_{slot}", default=action.get("entity_id", vol.UNDEFINED))] = selector.EntitySelector(selector.EntitySelectorConfig(
+                domain=["light", "switch", "input_boolean"],
+                exclude_entities=[entry.entity_id for entry in er.async_get(self.hass).entities.values() if entry.platform == DOMAIN]))
+            schema[vol.Optional(f"time_{slot}", default=action.get("time", vol.UNDEFINED))] = selector.TimeSelector()
+            schema[vol.Required(f"action_{slot}", default=action.get("action", "turn_on" if slot == 1 else "turn_off"))] = select([
+                {"value": "turn_on", "label": "Ein" if language(self) == 0 else "On"},
+                {"value": "turn_off", "label": "Aus" if language(self) == 0 else "Off"}])
+        return self.async_show_form(step_id=f"channel_{index+6}", data_schema=vol.Schema(schema), errors=errors)
+
+    async def async_step_channel_6(self, user_input=None):
+        return await self._single(0, user_input)
+
+    async def async_step_channel_7(self, user_input=None):
+        return await self._single(1, user_input)
+
+    async def async_step_channel_8(self, user_input=None):
+        return await self._single(2, user_input)
+
+    async def async_step_channel_9(self, user_input=None):
+        return await self._single(3, user_input)

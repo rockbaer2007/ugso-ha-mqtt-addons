@@ -26,6 +26,6 @@ async def _async_update(hass, entry):
 async def async_unload_entry(hass, entry):
     from homeassistant.const import Platform
     if await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH]):
-        entry.runtime_data.close()
+        await entry.runtime_data.async_stop()
         return True
     return False

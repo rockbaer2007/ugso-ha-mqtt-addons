@@ -17,7 +17,7 @@ from .engine import DEFAULTS
 from .validation import DEFAULT_IMAGE_FOLDER, editor_config, folder_parts, image_filename
 
 DOMAIN = "weihnachtssteuerung"
-VERSION = "0.1.12"
+VERSION = "0.1.13"
 MAX_IMAGE = 5 * 1024 * 1024
 
 
@@ -117,13 +117,18 @@ class EditorView(HomeAssistantView):
                 if len(content) > 128 * 1024:
                     raise ValueError("Einstellungen zu groß / settings too large")
             payload = json.loads(content)
-            config = editor_config(payload.get("config"))
             entry_id = payload.get("entry_id", "")
             entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
             if entry_id and (entry is None or entry.domain != DOMAIN):
                 raise ValueError("Eintrag nicht gefunden / entry not found")
+            raw_config = payload.get("config")
+            if isinstance(raw_config, dict) and "single_controls" not in raw_config and entry is not None:
+                # An older cached editor must not erase the new daily actions on save.
+                raw_config = raw_config | {"single_controls": (entry.data | entry.options).get("single_controls", [])}
+            config = editor_config(raw_config)
             registry = er.async_get(self.hass)
-            for channel in config["channels"]:
+            targets = config["channels"] + [a for group in config["single_controls"] for a in group["actions"]]
+            for channel in targets:
                 if not channel.get("entity_id"):
                     continue
                 registered = registry.async_get(channel["entity_id"])

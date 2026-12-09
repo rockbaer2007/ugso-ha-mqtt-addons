@@ -25,15 +25,19 @@ class Coordinator:
 
 class Store:
     data = None
+    actions = None
 
     def __init__(self, *args):
-        pass
+        self.single = str(args[-1]).endswith(".single_actions")
 
     async def async_load(self):
-        return deepcopy(Store.data)
+        return deepcopy(Store.actions if self.single else Store.data)
 
     async def async_save(self, value):
-        Store.data = deepcopy(value)
+        if self.single:
+            Store.actions = deepcopy(value)
+        else:
+            Store.data = deepcopy(value)
 
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
@@ -64,6 +68,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         channel = {"entity_id": "input_boolean.demo", "mode": "period", "on_time": "16:00", "off_time": "23:00", "holidays": []}
         self.entry = SimpleNamespace(entry_id="isolated-test", data=DEFAULTS | {"channels": [channel]}, options={})
         Store.data = None
+        Store.actions = None
         self.runtime = runtime.ChristmasRuntime(self.hass, self.entry)
         await self.runtime.async_load()
 
@@ -117,3 +122,100 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(calls), 5)
         self.assertEqual([c.args[1] for c in calls], ["turn_on", "turn_off", "turn_on", "turn_off", "turn_on"])
         self.assertEqual(len({c.args[2]["entity_id"] for c in calls}), 5)
+
+    def singles(self, actions=None):
+        self.runtime.channels = [{} for _ in range(5)]
+        self.runtime.single_controls[0] = {"actions": actions or [{"entity_id": "switch.kerzen_aus", "time": "22:00", "action": "turn_on"}]}
+        self.now = self.now.replace(hour=22)
+        self.state = "on"
+
+    async def test_daily_ir_sends_while_already_on_and_no_duplicate_tick(self):
+        self.singles()
+        await self.runtime._async_tick(None)
+        await self.runtime._async_tick(None)
+        self.hass.services.async_call.assert_awaited_once_with("switch", "turn_on", {"entity_id": "switch.kerzen_aus"}, blocking=True)
+        self.now = self.now.replace(day=2)
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 2)
+
+    async def test_unload_waits_for_inflight_action_and_skips_following_slots(self):
+        self.singles([{"entity_id": "switch.one", "time": "22:00", "action": "turn_on"},
+                      {"entity_id": "switch.two", "time": "22:00", "action": "turn_off"}])
+        started, finish = asyncio.Event(), asyncio.Event()
+        async def service(*args, **kwargs):
+            started.set()
+            await finish.wait()
+        self.hass.services.async_call.side_effect = service
+        tick = asyncio.create_task(self.runtime._async_tick(None))
+        await started.wait()
+        stop = asyncio.create_task(self.runtime.async_stop())
+        await asyncio.sleep(0)
+        self.assertFalse(stop.done())
+        finish.set()
+        await asyncio.gather(tick, stop)
+        self.assertEqual(self.hass.services.async_call.await_count, 1)
+        self.assertEqual(Store.actions["0:0"]["status"], "sent")
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 1)
+
+    async def test_restart_in_same_minute_does_not_repeat_and_pause_store_survives(self):
+        self.singles()
+        self.entry.options = {"channels": self.runtime.channels, "single_controls": self.runtime.single_controls}
+        await self.runtime._async_tick(None)
+        await self.runtime.async_enable(0, False)
+        replacement = type(self.runtime)(self.hass, self.entry)
+        await replacement.async_load()
+        await replacement._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 1)
+        self.assertEqual(replacement.enabled, {"0": False})
+
+    async def test_two_independent_actions_and_daily_outside_season(self):
+        self.singles([{"entity_id": "switch.one", "time": "22:00", "action": "turn_on"},
+                      {"entity_id": "light.two", "time": "22:01", "action": "turn_off"}])
+        self.now = self.now.replace(month=7)
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 1)
+        self.now = self.now.replace(minute=1)
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_args.args[:2], ("light", "turn_off"))
+
+    async def test_no_catchup_or_automatic_reset_and_pause_leaves_target_untouched(self):
+        self.singles()
+        self.now = self.now.replace(hour=21)
+        await self.runtime._async_tick(None)
+        self.now = self.now.replace(hour=22)
+        await self.runtime.async_enable(5, False)
+        self.hass.services.async_call.assert_not_awaited()
+        self.now = self.now.replace(minute=1)
+        await self.runtime.async_enable(5, True)
+        self.hass.services.async_call.assert_not_awaited()
+
+    async def test_service_error_is_recorded_without_blind_ir_retry(self):
+        self.singles()
+        self.hass.services.async_call.side_effect = RuntimeError("synthetic failure")
+        await self.runtime._async_tick(None)
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 1)
+        self.assertEqual(Store.actions["0:0"]["status"], "error")
+
+    async def test_unavailable_recursive_and_storage_failure_do_not_send(self):
+        self.singles()
+        self.state = "unavailable"
+        await self.runtime._async_tick(None)
+        self.hass.services.async_call.assert_not_awaited()
+        self.assertEqual(Store.actions["0:0"]["status"], "error")
+        self.now = self.now.replace(day=2)
+        self.state = "on"
+        self.registry.async_get = lambda entity: SimpleNamespace(platform="weihnachtssteuerung")
+        await self.runtime._async_tick(None)
+        self.hass.services.async_call.assert_not_awaited()
+        self.now = self.now.replace(day=3)
+        self.runtime.action_store.async_save = AsyncMock(side_effect=OSError("synthetic storage failure"))
+        await self.runtime._async_tick(None)
+        self.hass.services.async_call.assert_not_awaited()
+
+    async def test_all_eight_slots_execute_independently_with_existing_five(self):
+        action = {"entity_id": "switch.ir", "time": "17:00", "action": "turn_on"}
+        self.runtime.single_controls = [{"actions": [action, action | {"action": "turn_off"}]} for _ in range(4)]
+        await self.runtime._async_tick(None)
+        self.assertEqual(self.hass.services.async_call.await_count, 9)

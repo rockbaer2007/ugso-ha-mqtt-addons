@@ -1,4 +1,31 @@
-# Festtags-Card-Editor 0.1.12
+# Festtags-Card-Editor 0.1.13
+
+## Actions quotidiennes à heure fixe : commandes 6–9
+
+Les commandes 1–5 conservent leurs horaires, identifiants et réglages de pause.
+Les commandes 6–9 ajoutent chacune deux actions indépendantes : entité, heure et
+**Marche** (`turn_on`) ou **Arrêt** (`turn_off`). Une entité vide reste inutilisée.
+Chaque action nécessite une seule heure et fonctionne tous les jours, sans
+restriction de saison. L’éditeur web et les options de l’intégration les proposent ;
+la carte affiche la prochaine exécution et un interrupteur de pause.
+
+Avec [HAIR](https://github.com/DAB-LABS/HAIR), choisir `switch.kerzen_aus`,
+**22:00** et **Marche** si `turn_on` envoie le code infrarouge d’arrêt appris.
+Le premier emplacement peut rester vide. Associer des codes distincts, pas une
+bascule Marche/Arrêt. Le service est appelé chaque jour même si l’entité virtuelle
+est déjà dans cet état. Aucun ordre opposé n’est envoyé pour réinitialiser l’entité.
+
+Un marqueur est enregistré avant l’envoi pour éviter les doubles tentatives lors
+d’un rechargement/redémarrage ou de l’heure répétée en hiver. Une heure inexistante
+au printemps est décalée à la première minute valide. Les horaires manqués ne sont
+pas rattrapés ; les erreurs ou interruptions incertaines ne sont pas répétées
+automatiquement. Les erreurs sont affichées sur la carte. Un envoi ne confirme
+pas la réception par l’appareil infrarouge.
+
+Sauvegarder HA, mettre à jour l’app puis son intégration, redémarrer HA et
+réenregistrer la ressource de la carte. Images, horaires et identifiants conservés.
+Tests locaux : huit actions, conservation des réglages, redémarrage, pause,
+erreurs et changements d’heure. Aucun test matériel infrarouge de cette version.
 
 [Deutsch](../README.md) · [English](README.en.md)
 

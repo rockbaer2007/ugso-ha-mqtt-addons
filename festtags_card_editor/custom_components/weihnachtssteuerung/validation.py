@@ -1,10 +1,11 @@
 """Validate editor input and local image paths without trusting the browser."""
 from copy import deepcopy
 from pathlib import Path
+import re
 from urllib.parse import unquote
 
 from .catalog import COUNTRIES, EVENTS, REGIONS, country_events
-from .engine import DEFAULTS, bounds, custom_date, validate_channel
+from .engine import DEFAULTS, bounds, custom_date, parse_time, validate_channel
 
 DEFAULT_IMAGE_FOLDER = "/local/weihnachtssteuerung/bilder"
 
@@ -73,6 +74,34 @@ def period(config):
     bounds(config, 2026)
 
 
+def single_controls(value):
+    """Four optional daily pairs, separate from the five existing season schedules."""
+    if not isinstance(value, list) or len(value) > 4:
+        raise ValueError("Maximal vier Einzelzeit-Steuerungen / maximum four daily controls")
+    result = []
+    for group in value:
+        if not isinstance(group, dict) or not isinstance(group.get("name", ""), str) or len(group.get("name", "")) > 100:
+            raise ValueError("Ungültige Einzelzeit-Steuerung / invalid daily control")
+        actions = group.get("actions", [])
+        if not isinstance(actions, list) or len(actions) > 2:
+            raise ValueError("Maximal zwei Einzelaktionen / maximum two actions")
+        clean = []
+        for action in actions:
+            if not isinstance(action, dict) or not isinstance(action.get("entity_id", ""), str):
+                raise ValueError("Ungültige Einzelaktion / invalid action")
+            if not action.get("entity_id"):
+                clean.append({})
+                continue
+            if not re.fullmatch(r"(?:light|switch|input_boolean)\.[a-z0-9_]+", action["entity_id"]):
+                raise ValueError("Ungültige Zielentität / invalid target entity")
+            if action.get("action") not in ("turn_on", "turn_off") or not isinstance(action.get("time"), str):
+                raise ValueError("Uhrzeit und Aktion Ein/Aus erforderlich / time and On/Off action required")
+            parse_time(action["time"])
+            clean.append({key: action[key] for key in ("entity_id", "time", "action")})
+        result.append({"name": group.get("name", ""), "actions": (clean + [{}, {}])[:2]})
+    return result
+
+
 def editor_config(payload):
     """Keep only recognized settings; reject malformed targets, rules and paths."""
     if not isinstance(payload, dict):
@@ -116,6 +145,7 @@ def editor_config(payload):
             raise ValueError("Entität mehrfach verwendet / duplicate target")
         targets.add(clean["entity_id"])
         result["channels"].append(clean)
+    result["single_controls"] = single_controls(payload.get("single_controls", []))
     folder = payload.get("image_folder", DEFAULT_IMAGE_FOLDER)
     result["image_folder"] = "/local/" + "/".join(folder_parts(folder))
     result["effects"] = card_effects(payload.get("effects", {}), result["image_folder"])

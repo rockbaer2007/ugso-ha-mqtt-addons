@@ -4,6 +4,19 @@ from custom_components.weihnachtssteuerung.validation import editor_config, fold
 
 
 class ValidationTests(unittest.TestCase):
+    def test_four_daily_controls_preserve_five_schedules_and_allow_independent_slots(self):
+        action = {"entity_id": "switch.kerzen_aus", "time": "22:00", "action": "turn_on"}
+        channel = {"entity_id": "light.baum", "mode": "period", "on_time": "16:00", "off_time": "23:00"}
+        config = editor_config(DEFAULTS | {"channels": [channel], "single_controls": [{"actions": [{}, action]}] * 4})
+        self.assertEqual(config["channels"], [channel])
+        self.assertEqual(config["single_controls"][3]["actions"], [{}, action])
+        self.assertEqual(editor_config(DEFAULTS)["single_controls"], [])
+        for value in ("invalid", [{}] * 5, [{"actions": [action] * 3}], [{"actions": [action | {"action": "toggle"}]}],
+                      [{"actions": [action | {"time": ""}]}], [{"actions": [action | {"time": "22:00:01"}]}],
+                      [{"actions": [action | {"entity_id": "lock.door"}]}], [{"actions": "invalid"}]):
+            with self.subTest(value=value), self.assertRaises((ValueError, TypeError)):
+                editor_config(DEFAULTS | {"single_controls": value})
+
     def test_force_snow_is_explicit_boolean_and_does_not_enable_effects(self):
         self.assertFalse(editor_config(DEFAULTS)["effects"]["force_snow"])
         settings=editor_config(DEFAULTS | {"effects":{"force_snow":True}})["effects"]

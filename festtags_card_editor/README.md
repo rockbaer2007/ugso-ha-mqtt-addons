@@ -1,4 +1,35 @@
-# Festtags-Card-Editor 0.1.12
+# Festtags-Card-Editor 0.1.13
+
+## Neu: Steuerung 6–9 mit Einzelaktionen
+
+Steuerung **1–5** behalten ihre Zeitpläne, Entitäts-IDs und Pauseneinstellungen.
+Steuerung **6–9** ergänzen jeweils **zwei unabhängige tägliche Einzelaktionen**:
+Entität, Uhrzeit und Aktion **Ein** (`turn_on`) oder **Aus** (`turn_off`).
+Leere Entitäten bleiben unbenutzt. Jede Aktion braucht nur ihre eigene Uhrzeit,
+keine Anfangs-/Endzeit. Einzelaktionen gelten täglich, unabhängig von der Saison.
+Sie sind auch unter Integration → Konfigurieren erreichbar. Die Card zeigt beide
+Aktionen und die nächste Schaltung; jede Steuerung hat ihren eigenen Pausenschalter.
+
+**IR-Beispiel mit [HAIR](https://github.com/DAB-LABS/HAIR):** Steuerung 6,
+Einzelaktion 2, Entität `switch.kerzen_aus`, Uhrzeit **22:00**, Aktion **Ein**,
+wenn `turn_on` an dieser Entität den gelernten Ausschaltcode sendet. Einzelaktion 1
+kann leer bleiben. HAIR muss dem gewählten Dienst einen **diskreten Code** zuordnen.
+Ein Toggle-Code eignet sich nicht für wiederholtes gezieltes Ein-/Ausschalten.
+Die Zeitsteuerung ruft den Dienst täglich auch bei bereits gleichem virtuellem
+Zustand auf. Sie schaltet das Ziel niemals vorher aus/ein, um einen Reset zu erzwingen.
+
+Ausführungsmerker werden vor dem Senden separat gespeichert. Sie verhindern eine
+erneute Sendung bei Neuladen/Neustart in derselben Minute und in der doppelten
+Winterzeit-Stunde. Nicht vorhandene Sommerzeit-Uhrzeiten werden in die erste
+gültige Minute verschoben. Verpasste Uhrzeiten werden nicht nachgeholt. Bei Fehlern
+oder unklarem Abbruch gibt es keine automatische Wiederholung; Fehler sind in der
+Card sichtbar. Sendebefehle sind keine Empfangsbestätigung des IR-Geräts.
+
+Vor einem Update HA sichern, App aktualisieren und die Integration über die App
+aktualisieren. Danach HA neu starten und **Card-Ressource einrichten** ausführen.
+Eigene Bilder, die fünf Zeitpläne und bestehende IDs bleiben erhalten.
+Lokale Tests prüfen alle acht Aktionen, Bestandserhalt, Neuladen, Pausieren,
+Fehlerfälle und Zeitumstellungen. Kein IR-Hardwaretest dieser Veröffentlichung.
 
 Home-Assistant-App mit eigenem Editor, lokaler Weihnachtssteuerung und kompakter
 Dashboard-Card. Keine Cloud und keine eigenen Zugangsdaten. Bilder werden nicht
@@ -148,7 +179,7 @@ Vor Änderungen ein vollständiges HA-Backup erstellen.
 4. Über **Konfigurieren** zuerst den Saisonzeitraum und dann Steuerung 1–5
    einrichten. Die Entitätsauswahl leer lassen, wenn ein Platz unbenutzt bleibt.
 5. Unter **Dashboards → Ressourcen** als JavaScript-Modul hinzufügen:
-   `/local/weihnachtssteuerung/weihnachtssteuerung-card.js?v=0.1.12`.
+   `/local/weihnachtssteuerung/weihnachtssteuerung-card.js?v=0.1.13`.
 6. Die Card hinzufügen; der passende Sensor wird automatisch gefunden:
 
 ```yaml
@@ -189,7 +220,7 @@ python tools/build.py
 ```
 
 Der Build erzeugt vollständige DE-/EN-Formulare und
-`dist/Weihnachtssteuerung-0.1.12.zip` (Integration/Card) und
-`dist/Festtags-Card-Editor-0.1.12.zip` (HA-App). Details zum Test auf .193 stehen in
+`dist/Weihnachtssteuerung-0.1.13.zip` (Integration/Card) und
+`dist/Festtags-Card-Editor-0.1.13.zip` (HA-App). Details zum früheren Test auf .193 stehen in
 `docs/TEST-193.md`. Die Entwicklungsquelle bleibt in einem eigenen lokalen Repo;
 die HA-App wird über das gemeinsame App-Repository verteilt.

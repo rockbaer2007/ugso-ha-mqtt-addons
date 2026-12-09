@@ -1,4 +1,4 @@
-/* Weihnachtssteuerung 0.1.12 - no libraries, trackers or bundled pictures. */
+/* Weihnachtssteuerung 0.1.13 - no libraries, trackers or bundled pictures. */
 export function statusIcon(state){
   return state==="on"?"mdi:lightbulb":state==="off"?"mdi:lightbulb-outline":"mdi:alert-circle-outline";
 }
@@ -72,7 +72,7 @@ class WeihnachtssteuerungCard extends HTMLElement {
     const entity = this.config.entity ? hass.states[this.config.entity] :
       Object.values(hass.states).find(e => e.attributes?.christmas_control);
     const signature=JSON.stringify([this.config,de,entity?.state,entity?.attributes,
-      ...(entity?.attributes?.channels||[]).map(c=>[hass.states[c.entity_id]?.state,hass.states[c.switch_entity]?.state])]);
+      ...(entity?.attributes?.channels||[]).map(c=>[hass.states[c.entity_id]?.state,hass.states[c.switch_entity]?.state,...(c.actions||[]).map(a=>hass.states[a.entity_id]?.state)])]);
     if(signature===this._renderSignature)return;
     this._renderSignature=signature;
     const style = document.createElement("style");
@@ -117,7 +117,7 @@ class WeihnachtssteuerungCard extends HTMLElement {
       if(sources.length)content.append(this._media);
       add("div", `${tr("Saison", "Season")}: ${format(a.season_start)} – ${format(a.season_end)} · ${a.season_active ? tr("aktiv", "active") : tr("außerhalb", "outside season")}`, "meta");
       const channels = (a.channels || []).filter(c => c.configured);
-      if (!channels.length) add("p", tr("Noch keine Steuerung eingerichtet. Unter Integration → Konfigurieren bis zu fünf Entitäten auswählen.", "No controls configured. Select up to five entities under Integration → Configure."));
+      if (!channels.length) add("p", tr("Noch keine Steuerung eingerichtet. Zeitpläne und Einzelaktionen im Festtags-Card-Editor auswählen.", "No controls configured. Select schedules and timed actions in Festtags Card Editor."));
       for (const channel of channels) {
         const row = add("div", "", "row");
         const info = add("div", "", "", row);
@@ -132,7 +132,13 @@ class WeihnachtssteuerungCard extends HTMLElement {
           name.style.cssText="display:flex;align-items:center;gap:8px";
         }
         add("span",`${channel.number}. ${channel.name}`,"",name);
-        add("div", `${channel.mode === "holidays" ? tr("Nur Festtage", "Observances only") : tr("Täglich im Zeitraum", "Daily in range")} · ${channel.on_time.slice(0,5)}–${channel.off_time.slice(0,5)} · ${targetState}`, "detail", info);
+        if(channel.mode==="single"){
+          for(const action of channel.actions||[]){
+            const state=hass.states[action.entity_id]?.state||action.state;
+            add("div",`${action.number}. ${action.time.slice(0,5)} · ${action.action==="turn_on"?tr("Ein","On"):tr("Aus","Off")} · ${action.entity_id} · ${state}`,"detail",info);
+          }
+          add("div",tr("Täglich · unabhängig von der Saison","Daily · independently of the season"),"detail",info);
+        }else add("div", `${channel.mode === "holidays" ? tr("Nur Festtage", "Observances only") : tr("Täglich im Zeitraum", "Daily in range")} · ${channel.on_time.slice(0,5)}–${channel.off_time.slice(0,5)} · ${targetState}`, "detail", info);
         if (channel.mode === "period") add("div", `${format(channel.start)} – ${format(channel.end)}`, "detail", info);
         if (channel.mode === "holidays") add("div", channel.holidays.join(", "), "detail", info);
         add("div", channel.enabled ? `${tr("Nächste Schaltung", "Next switch")}: ${format(channel.next_switch)}` : tr("Steuerung pausiert", "Control paused"), "detail", info);

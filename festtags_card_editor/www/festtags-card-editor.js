@@ -1,4 +1,13 @@
-/* Festtags-Card-Editor 0.1.12. No bundled pictures or remote assets. */
+/* Festtags-Card-Editor 0.1.13. No bundled pictures or remote assets. */
+export function prepareEditorConfig(value){
+  const config=structuredClone(value);
+  config.channels=[...(config.channels||[]),{},{},{},{},{}].slice(0,5);
+  config.single_controls=Array.from({length:4},(_,n)=>{
+    const group=config.single_controls?.[n]||{};
+    return {...group,actions:[...(group.actions||[]),{},{}].slice(0,2)};
+  });
+  return config;
+}
 export function filterEntityTargets(targets,query){
   const words=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   return targets.filter(target=>{
@@ -124,8 +133,7 @@ class FesttagsCardEditor extends HTMLElement {
       this.model = await this.request("editor");
       this._entry = this.model.entries.find(e => e.entry_id === this._entry?.entry_id) || this.model.entries[0] ||
         {entry_id:"",title:"Weihnachtssteuerung",config:structuredClone(this.model.defaults)};
-      this.config = structuredClone(this._entry.config);
-      this.config.channels = [...(this.config.channels || []), {}, {}, {}, {}, {}].slice(0,5);
+      this.config = prepareEditorConfig(this._entry.config);
       this.config.country_images ||= {};
       this._imageCountry ||= this.config.country;
       this._imageRegion = this.model.countries[this._imageCountry][0];
@@ -194,7 +202,7 @@ class FesttagsCardEditor extends HTMLElement {
     const message=this.node("p","",bar);message.dataset.message="";message.style.cssText="flex-basis:100%;margin:0;overflow-wrap:anywhere";
     message.setAttribute("role","status");message.setAttribute("aria-live","polite");
     if(this._statusMessage)this.status(this._statusMessage.message,this._statusMessage.error);
-    if(this.model.entries.length>1) this.field(main,this.t("Konfiguration","Configuration"),this._entry.entry_id,value=>{this._entry=this.model.entries.find(e=>e.entry_id===value);this.config=structuredClone(this._entry.config);this.render();},{options:this.model.entries.map(e=>[e.entry_id,e.title])});
+    if(this.model.entries.length>1) this.field(main,this.t("Konfiguration","Configuration"),this._entry.entry_id,value=>{this._entry=this.model.entries.find(e=>e.entry_id===value);this.config=prepareEditorConfig(this._entry.config);this.render();},{options:this.model.entries.map(e=>[e.entry_id,e.title])});
     const c=this.config, lang=this.de?0:1;
     const location=this.node("section","",main,"box");this.node("h2",this.t("Region und Land","Region and country"),location);
     const locGrid=this.node("div","",location,"grid");
@@ -206,6 +214,7 @@ class FesttagsCardEditor extends HTMLElement {
     this.node("p",this.t("Fest- und Brauchtumstermine; keine vollständige Liste gesetzlicher Feiertage.","Observances and traditions; not a complete statutory holiday list."),location,"muted");
     const season=this.node("section","",main,"box");this.node("h2",this.t("Standardzeitraum der Saison","Default season range"),season);this.periodFields(season,c);
     for(let n=0;n<5;n++) this.channel(main,n);
+    for(let n=0;n<4;n++) this.singleControl(main,n);
     this.images(main);
     this.effects(main);
     const card=this.node("section","",main,"box"); this.node("h2",this.t("Anzeige-Card","Display card"),card);
@@ -222,6 +231,28 @@ class FesttagsCardEditor extends HTMLElement {
     this.field(grid,this.t("Eigenes Anfangsdatum","Custom start date"),target.start_date,value=>{target.start_date=value;},{disabled:target.start_rule!=="custom"});
     this.field(grid,this.t("Ende einschließlich","End inclusive"),target.end_rule,value=>{target.end_rule=value;this.render();},{options});
     this.field(grid,this.t("Eigenes Enddatum","Custom end date"),target.end_date,value=>{target.end_date=value;},{disabled:target.end_rule!=="custom"});
+  }
+  singleControl(parent,index) {
+    const group=this.config.single_controls[index],n=index+5;
+    const details=this.node("details","",parent,"channel");details.dataset.channel=String(n);details.open=this._openChannel===n;
+    details.ontoggle=()=>{if(details.open){this._openChannel=n;for(const other of this.shadowRoot.querySelectorAll("details.channel"))if(other!==details)other.open=false;}};
+    this.node("summary",`${this.t("Steuerung","Control")} ${n+1} · ${group.name||this.t("Einzelaktionen zur Uhrzeit","Daily timed actions")}`,details);
+    this.node("p",this.t("Täglich, unabhängig vom Saisonzeitraum. Jede Aktion hat ihre eigene Entität und Uhrzeit. Leere Entitäten bleiben unbenutzt.","Daily, independently of the season. Each action has its own entity and time. Empty entities remain unused."),details,"muted");
+    this.field(details,this.t("Name","Name"),group.name||"",value=>{group.name=value;});
+    const columns=this.node("div","",details,"grid");
+    group.actions.forEach((action,slot)=>{
+      const box=this.node("section","",columns,"box");
+      this.node("h3",`${this.t("Einzelaktion","Timed action")} ${slot+1}`,box);
+      const targets=[...(this.model.targets||[])];
+      if(action.entity_id&&!targets.some(t=>t.entity_id===action.entity_id))targets.push({entity_id:action.entity_id,name:action.entity_id});
+      this.entityPicker(box,targets,action.entity_id||"",value=>{
+        group.actions[slot]=value?{time:"",action:slot===0?"turn_on":"turn_off",...action,entity_id:value}:{};
+        this.markDirty();this.render();
+      },`single-${index}-${slot}`);
+      this.field(box,this.t("Uhrzeit","Time"),(action.time||"").slice(0,5),value=>{action.time=value;},{type:"time",disabled:!action.entity_id});
+      this.field(box,this.t("Aktion","Action"),action.action||(slot===0?"turn_on":"turn_off"),value=>{action.action=value;},{options:[["turn_on",this.t("Ein","On")],["turn_off",this.t("Aus","Off")]],disabled:!action.entity_id});
+    });
+    this.node("p",this.t("HAIR: Ein ruft turn_on, Aus ruft turn_off auf. Für einen separaten IR-Ausschaltcode gegebenenfalls Ein wählen. Diskrete Codes zuordnen, keine Toggle-Codes. Kein automatisches Zurücksetzen des Schalters.","HAIR: On calls turn_on, Off calls turn_off. A separate IR off-code switch may require On. Map discrete codes rather than toggle codes. The switch is never reset automatically."),details,"muted");
   }
   channel(parent,n) {
     const c=this.config, channel=c.channels[n];

@@ -1,7 +1,7 @@
 name: Festtags-Card-Editor
-version: "0.1.12"
+version: "0.1.13"
 slug: festtags_card_editor
-description: Weihnachtssteuerung mit fünf Zeitplänen und eigenen Festtagsbildern je Land
+description: Fünf Saisonzeitpläne, vier tägliche Einzelzeit-Steuerungen und eigene Festtagsbilder
 url: https://github.com/rockbaer2007/ugso-ha-mqtt-addons/tree/master/festtags_card_editor
 arch:
   - aarch64

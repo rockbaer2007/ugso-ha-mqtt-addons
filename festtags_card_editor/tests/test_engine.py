@@ -3,12 +3,23 @@ import unittest
 from zoneinfo import ZoneInfo
 
 from custom_components.weihnachtssteuerung.catalog import COUNTRIES, EVENTS, REGIONS, country_events, event_dates, observances
-from custom_components.weihnachtssteuerung.engine import DEFAULTS, bounds, channel_status, season, validate_channel
+from custom_components.weihnachtssteuerung.engine import DEFAULTS, bounds, channel_status, season, validate_channel, single_due, next_single_time
 
 UTC = timezone.utc
 
 
 class CalendarTests(unittest.TestCase):
+    def test_single_actions_dst_gap_fold_and_next_day(self):
+        tz = ZoneInfo("Europe/Berlin")
+        action = {"entity_id": "switch.ir", "time": "02:30", "action": "turn_on"}
+        self.assertTrue(single_due(action, datetime(2026, 3, 29, 3, 0, tzinfo=tz)))
+        first = datetime(2026, 10, 25, 2, 30, tzinfo=tz, fold=0)
+        self.assertTrue(single_due(action, first))
+        self.assertFalse(single_due(action, first.replace(fold=1)))
+        self.assertEqual(next_single_time(action, first, True).day, 26)
+        self.assertEqual(next_single_time(action, first.replace(hour=3)).day, 26)
+        self.assertFalse(single_due({}, first))
+
     def setUp(self):
         self.config = dict(DEFAULTS)
         self.channel = {"entity_id": "input_boolean.christmas_test", "mode": "period", "on_time": "16:00:00", "off_time": "23:00:00", "holidays": ["advent_2", "nicholas"]}

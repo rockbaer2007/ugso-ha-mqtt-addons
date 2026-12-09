@@ -1,12 +1,13 @@
 from importlib import import_module
 from io import BytesIO
 import asyncio
+import json
 from pathlib import Path
 import sys
 import tempfile
 from types import ModuleType, SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from aiohttp import web
 from PIL import Image
@@ -19,6 +20,30 @@ def stub(name, **attributes):
 
 
 class ImageTests(unittest.TestCase):
+    def test_saving_from_old_editor_preserves_single_actions_and_checks_their_targets(self):
+        from custom_components.weihnachtssteuerung.engine import DEFAULTS
+        actions = [{"actions": [{"entity_id": "switch.kerzen_aus", "time": "22:00", "action": "turn_on"}]}]
+        entry = SimpleNamespace(domain="weihnachtssteuerung", entry_id="existing", data=DEFAULTS, options={"single_controls": actions})
+        self.hass.config_entries = SimpleNamespace(async_get_entry=lambda key: entry, async_update_entry=Mock())
+        self.hass.states = SimpleNamespace(get=lambda entity: SimpleNamespace(state="on"))
+        payload = {"entry_id": "existing", "config": {k: v for k, v in DEFAULTS.items() if k != "single_controls"}}
+        class Content:
+            async def iter_chunked(self, size):
+                yield json.dumps(payload).encode()
+        class Request(dict):
+            content = Content()
+        request = Request(hass_user=SimpleNamespace(is_admin=True))
+        view = self.editor.EditorView(self.hass)
+        view.json = lambda data, status_code=200: (data, status_code)
+        registry = SimpleNamespace(async_get=lambda entity: None)
+        with patch.object(self.editor.er, "async_get", return_value=registry, create=True):
+            self.assertEqual(asyncio.run(view.post(request))[1], 200)
+            saved = self.hass.config_entries.async_update_entry.call_args.kwargs["options"]
+            self.assertEqual(saved["single_controls"][0]["actions"][0], actions[0]["actions"][0])
+            registry.async_get = lambda entity: SimpleNamespace(platform="weihnachtssteuerung")
+            self.assertEqual(asyncio.run(view.post(request))[1], 400)
+            self.assertEqual(self.hass.config_entries.async_update_entry.call_count, 1)
+
     def setUp(self):
         self.modules = patch.dict(sys.modules, {
             "homeassistant": stub("homeassistant"),

@@ -34,7 +34,11 @@
           "channel_2": "Control 2",
           "channel_3": "Control 3",
           "channel_4": "Control 4",
-          "channel_5": "Control 5"
+          "channel_5": "Control 5",
+          "channel_6": "Control 6",
+          "channel_7": "Control 7",
+          "channel_8": "Control 8",
+          "channel_9": "Control 9"
         }
       },
       "location": {
@@ -151,13 +155,66 @@
           "end_rule": "End on (inclusive)",
           "end_date": "Custom end date (DD.MM.)"
         }
+      },
+      "channel_6": {
+        "title": "Control 6 · timed actions",
+        "description": "Two independent daily actions without a season restriction. Empty entities remain unused. On/Off selects the target service, not the IR code name. Discrete HAIR codes can be sent again each day; no automatic switch resets or retries after failures.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entity 1",
+          "time_1": "Time 1",
+          "action_1": "Action 1",
+          "entity_id_2": "Entity 2",
+          "time_2": "Time 2",
+          "action_2": "Action 2"
+        }
+      },
+      "channel_7": {
+        "title": "Control 7 · timed actions",
+        "description": "Two independent daily actions without a season restriction. Empty entities remain unused. On/Off selects the target service, not the IR code name. Discrete HAIR codes can be sent again each day; no automatic switch resets or retries after failures.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entity 1",
+          "time_1": "Time 1",
+          "action_1": "Action 1",
+          "entity_id_2": "Entity 2",
+          "time_2": "Time 2",
+          "action_2": "Action 2"
+        }
+      },
+      "channel_8": {
+        "title": "Control 8 · timed actions",
+        "description": "Two independent daily actions without a season restriction. Empty entities remain unused. On/Off selects the target service, not the IR code name. Discrete HAIR codes can be sent again each day; no automatic switch resets or retries after failures.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entity 1",
+          "time_1": "Time 1",
+          "action_1": "Action 1",
+          "entity_id_2": "Entity 2",
+          "time_2": "Time 2",
+          "action_2": "Action 2"
+        }
+      },
+      "channel_9": {
+        "title": "Control 9 · timed actions",
+        "description": "Two independent daily actions without a season restriction. Empty entities remain unused. On/Off selects the target service, not the IR code name. Discrete HAIR codes can be sent again each day; no automatic switch resets or retries after failures.",
+        "data": {
+          "name": "Name",
+          "entity_id_1": "Entity 1",
+          "time_1": "Time 1",
+          "action_1": "Action 1",
+          "entity_id_2": "Entity 2",
+          "time_2": "Time 2",
+          "action_2": "Action 2"
+        }
       }
     },
     "error": {
       "invalid_date": "Invalid date. Use DD.MM.; February 29 is not supported.",
       "invalid_channel": "Use valid, different times with zero seconds and select at least one observance in observance mode.",
       "duplicate_target": "Another control already uses this entity.",
-      "recursive_target": "This integration's own enable/pause switches cannot be targets."
+      "recursive_target": "This integration's own enable/pause switches cannot be targets.",
+      "invalid_single": "For each selected entity, choose a valid time with zero seconds and On/Off. Own control switches cannot be targets."
     },
     "abort": {
       "invalid_country": "Invalid country for this region."

@@ -38,6 +38,16 @@ def forms(de):
             ["entity_id", "name", "show_status_icon", "mode", "on_time", "off_time", "holidays", "use_default_period", *period],
             text("Entität leer lassen, um diesen Platz nicht zu verwenden. Datumsfelder gelten nur für Täglich im Zeitraum. Bei Standardzeitraum werden die Datumsfelder darunter ignoriert. Ein eigenes Datum gilt nur bei Auswahl 'Eigenes Datum'. Ausschaltzeit vor Einschaltzeit bedeutet die folgende Nacht. Pausieren lässt die Entität unverändert; Aktivieren stellt den Zeitplan wieder her.",
                  "Leave the entity empty to leave this slot unused. Date fields apply only to daily-in-range mode. With default season enabled, the date fields below are ignored. Custom dates apply only when 'Custom date' is selected. An earlier off time means the next night. Pause leaves the target untouched; enabling resumes its schedule."))
+    errors["invalid_single"] = text("Für jede gewählte Entität eine gültige Uhrzeit ohne Sekunden und Ein/Aus wählen. Eigene Steuerschalter sind kein Ziel.", "For each selected entity, choose a valid time with zero seconds and On/Off. Own control switches cannot be targets.")
+    for slot in (1, 2):
+        fields[f"entity_id_{slot}"] = text(f"Entität {slot}", f"Entity {slot}")
+        fields[f"time_{slot}"] = text(f"Uhrzeit {slot}", f"Time {slot}")
+        fields[f"action_{slot}"] = text(f"Aktion {slot}", f"Action {slot}")
+    for n in range(6, 10):
+        channels[f"channel_{n}"] = step(text(f"Steuerung {n} · Einzelaktionen", f"Control {n} · timed actions"),
+            ["name", *[f"{key}_{slot}" for slot in (1, 2) for key in ("entity_id", "time", "action")]],
+            text("Zwei unabhängige tägliche Aktionen ohne Saisonbegrenzung. Leere Entitäten bleiben unbenutzt. Ein/Aus bezeichnet den Dienst am Ziel, nicht den Namen des IR-Codes. Diskrete HAIR-Codes können täglich erneut gesendet werden; keine automatischen Schalter-Resets oder Wiederholungen nach Fehlern.",
+                 "Two independent daily actions without a season restriction. Empty entities remain unused. On/Off selects the target service, not the IR code name. Discrete HAIR codes can be sent again each day; no automatic switch resets or retries after failures."))
     return {"title": "Weihnachtssteuerung",
         "config": {"step": {"user": step(text("Region auswählen", "Select region"), ["region"]),
                              "country": {**countries, "data": {**countries["data"], "name": fields["name"]}}},
@@ -45,7 +55,7 @@ def forms(de):
         "options": {"step": {"init": {"title": text("Weihnachtssteuerung konfigurieren", "Configure Christmas controls"),
             "menu_options": {"location": text("Region / Land / Tradition", "Region / country / tradition"),
                              "season": text("Standardzeitraum der Saison", "Default season date range"),
-                             **{f"channel_{n}": text(f"Steuerung {n}", f"Control {n}") for n in range(1, 6)}}},
+                             **{f"channel_{n}": text(f"Steuerung {n}", f"Control {n}") for n in range(1, 10)}}},
             "location": step(text("Region auswählen", "Select region"), ["region"]), "country": countries,
             "season": step(text("Standardzeitraum der Saison", "Default season date range"), period,
                 text("Beispiel: Beginn 1. Advent, Ende Eigenes Datum 10.01. Termine werden jährlich neu berechnet, auch über den Jahreswechsel.",
