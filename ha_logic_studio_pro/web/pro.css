@@ -1,5 +1,5 @@
 @import url('./entity-picker.css?v=0.1.131');
-@import url('./template-icon.css?v=0.1.153');
+@import url('./template-icon.css?v=0.1.154');
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #0e1726; color: #e4edf9; }
 body { margin: 0; }
@@ -388,9 +388,11 @@ dialog.virtual-points-dialog { width: min(76rem, calc(100% - 2rem)); max-width: 
 .template-tools{display:flex;flex:1;flex-direction:column;min-height:0;height:100%;padding:0!important}
 #editor .template-frame{border:0;width:100%;height:100%;min-height:0;flex:1;display:block;background:var(--page,#0b1320)}
 #ha-template-tree details{margin:2px 0}
+#ha-template-tree [data-template-folder="packages"]>[data-template-source]{margin-inline-start:14px}
+#ha-template-tree [data-template-source]>.project-row{margin-inline-start:14px}
 #ha-template-tree>details{border-top:1px solid #324155;padding-top:8px}
 #ha-template-tree summary>.project-row-actions{margin-left:auto}
-#ha-template-tree .project-type-icon{color:#4cc9d7;font-size:.75rem;margin-right:4px}
+#ha-template-tree .project-type-icon{color:var(--template-symbol-color);font-size:.75rem;margin-right:4px}
 #ha-template-tree p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .template-new-dialog form{display:grid;gap:12px;min-width:min(420px,80vw)}
 .template-new-dialog label{display:grid;gap:5px}

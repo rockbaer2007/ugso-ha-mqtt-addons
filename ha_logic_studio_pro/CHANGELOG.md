@@ -1,5 +1,11 @@
 # HA Logic Studio Pro
 
+## 0.1.154 – 16.12.2026
+
+- YAML-Quellen im Template-Baum mit YAML-Logo statt Ordnersymbol; Package-Dateien und darunterliegende Templates klar eingerückt.
+- Einheitliche Symbolfarbe für YAML und Templates mit dunklerem Türkis im hellen Theme; echte Ordner behalten ihr Ordnersymbol.
+- Nur Darstellung und Version geändert. Bestehende Projekte, Dateiinhalte, Einstellungen und Freigaben bleiben erhalten.
+
 ## 0.1.153 – 16.12.2026
 
 - „YAML-Code anzeigen“ als schreibgeschütztes Popup für die vollständige geplante Zieldatei; eindeutige Richtungsbeschriftungen „Code → Bausteine“ und „Bausteine → Code“ in DE/EN/FR.

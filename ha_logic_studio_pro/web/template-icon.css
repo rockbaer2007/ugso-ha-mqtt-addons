@@ -1,11 +1,23 @@
-.template-type-icon {
+:root { --template-symbol-color: #4cc9d7; }
+@media (prefers-color-scheme: light) {
+  :root { --template-symbol-color: #127583; }
+}
+.template-type-icon, .yaml-file-icon {
   display: inline-block;
   flex: none;
   width: 1.15em;
   height: 1.15em;
-  color: #4cc9d7;
+  color: var(--template-symbol-color);
   background: currentColor;
   vertical-align: -.15em;
+}
+.template-type-icon {
   -webkit-mask: url('./template.svg') center / contain no-repeat;
   mask: url('./template.svg') center / contain no-repeat;
+}
+.yaml-file-icon {
+  width: 1.8rem;
+  height: .62rem;
+  -webkit-mask: url('./yaml.svg') center / contain no-repeat;
+  mask: url('./yaml.svg') center / contain no-repeat;
 }

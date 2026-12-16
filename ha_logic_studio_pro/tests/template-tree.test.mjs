@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate} from '../web/template-studio.js';
 
-test('template navigation uses the project tree rows, folder icons and compact actions',async()=>{
+test('template navigation distinguishes YAML files from folders and keeps compact actions',async()=>{
  const dom=new JSDOM('<nav id="tree" class="project-tree"></nav>');
  const oldDocument=globalThis.document,oldFetch=globalThis.fetch;globalThis.document=dom.window.document;
  globalThis.fetch=async()=>({ok:true,json:async()=>({sources:[{path:'template.yaml',items:[{key:'0:sensor:0',name:'Power',domain:'sensor',config:{}}]},{path:'packages/existing.yaml',items:[]}],packageDirectories:['packages']})});
@@ -12,7 +12,8 @@ test('template navigation uses the project tree rows, folder icons and compact a
   const options={locale:'de',open:(source,item)=>opened=[source.path,item.key],show:()=>{},refresh:()=>{}};
   renderTemplateTree(root,projects,options);
   assert.equal(root.querySelectorAll('.project-row').length,1);
-  assert.equal(root.querySelectorAll('.project-folder-icon').length,4);
+  assert.equal(root.querySelectorAll('.project-folder-icon').length,2);
+  assert.equal(root.querySelectorAll('[data-template-source] > summary .yaml-file-icon').length,2);
   const row=root.querySelector('.project-row');assert.equal(row.querySelectorAll(':scope>.project-row-name').length,1);
   assert.ok(row.querySelector('.project-row-actions button svg'));
   row.querySelector('button').click();assert.deepEqual(opened,['template.yaml','0:sensor:0']);

@@ -23,6 +23,12 @@ React DOM (MIT). Dependencies are bundled locally in web/vendor; no CDN is used.
 The complete production dependency license texts are included in
 web/vendor/THIRD-PARTY-LICENSES.txt. The React Flow attribution remains visible.
 Sources: https://reactflow.dev/ and https://github.com/xyflow/xyflow .
+
+YAML wordmark (web/yaml.svg): adapted from Oren Ben-Kiki's yaml-spec logo,
+https://github.com/orenbenkiki/yaml-spec/blob/master/logo.svg
+Original SVG blob: 2231e54bfd1d6cb0043ef2de3e3ccc07391553d2.
+Adaptation retains the four letter polygons, removes the background/strokes
+and uses a CSS mask for the current light/dark theme color.
 Build: npm ci, then npm run build (Node 22+). Running the packaged Python/HA
 app does not require Node.js, npm, or access to the npm registry.
 
