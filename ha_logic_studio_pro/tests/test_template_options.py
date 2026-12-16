@@ -105,6 +105,30 @@ class TemplateOptionTests(unittest.TestCase):
         after=yaml.safe_load(self.store.review(request)['after'])[0]
         self.assertEqual(after['binary_sensor'][0]['attributes'],{'note':'last entity'})
         self.assertEqual(after['variables']['factor'],5)
+        self.assertIn('factor: 5 # variable comment',self.store.review(request)['after'])
+
+    def test_nested_attribute_action_and_trigger_comments_survive_scalar_edits(self):
+        self.path.write_text('''- triggers:
+    - trigger: event
+      event_type: first_event # trigger comment
+  actions:
+    - variables:
+        result: 2 # action comment
+  sensor:
+    - name: First
+      unique_id: first
+      state: '{{ result }}'
+      attributes:
+        note: first # attribute comment
+''',encoding='utf-8')
+        request=self.request();request['config']['attributes']['note']='second'
+        request['shared']['triggers'][0]['event_type']='second_event'
+        request['shared']['actions'][0]['variables']['result']=3
+        request['sharedConfirmed']=True
+        after=self.store.review(request)['after']
+        for token in ['# trigger comment','# action comment','# attribute comment']:
+            self.assertIn(token,after)
+        self.assertEqual(yaml.safe_load(after)[0]['actions'][0]['variables']['result'],3)
 
     def test_shared_secret_fields_remain_byte_preserved_and_cannot_be_rewritten(self):
         self.path.write_text(self.path.read_text().replace('factor: 2 # variable comment','factor: 2 # variable comment\n    secret_value: !secret keep_me'),encoding='utf-8')

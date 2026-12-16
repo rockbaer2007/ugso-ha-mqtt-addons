@@ -226,39 +226,7 @@ class TemplateStore:
             validate_options(domain, config, shared, previous_shared)
             node = item['_node']
             edits = mapping_edits(text, item['_block'], previous_shared, shared) if changed_shared else []
-            known = {k.value: (k, v) for k, v in node.value}
-            for field, value in config.items():
-                if field in known and value == item['config'].get(field):
-                    continue
-                if field in known:
-                    k, v = known[field]
-                    if isinstance(value, (list, dict)):
-                        replacement = '\n' + '\n'.join(' ' * (k.start_mark.column + 2) + line for line in dumped(value).splitlines()) + '\n'
-                    else:
-                        # JSON quoting keeps multiline Jinja on one YAML line and
-                        # avoids implicit YAML bool/null/number conversions.
-                        import json
-                        replacement = json.dumps(value, ensure_ascii=False)
-                    if v.end_mark.line > v.start_mark.line:
-                        replacement = replacement.rstrip('\n') + '\n' + ' '*v.end_mark.column
-                    edits.append((v.start_mark.index, v.end_mark.index, replacement))
-                else:
-                    indent = node.start_mark.column
-                    addition = '\n'.join(' ' * indent + line for line in dumped({field: value}).splitlines()) + '\n'
-                    position, addition = insertion(text, node.end_mark, addition)
-                    edits.append((position, position, addition))
-            for field in set(item['config']) - set(config):
-                k, v = known[field]
-                start = text.rfind('\n', 0, k.start_mark.index) + 1
-                end = v.end_mark.index
-                line = text.rfind('\n', 0, end) + 1
-                if not text[line:end].strip():
-                    end = line
-                else:
-                    following = text.find('\n', end)
-                    end = len(text) if following < 0 else following + 1
-                comments = ''.join(line + '\n' for line in text[start:end].splitlines() if line.lstrip().startswith('#'))
-                edits.append((start, end, comments))
+            edits.extend(mapping_edits(text, node, item['config'], config))
             for start, end, value in sorted(edits, reverse=True):
                 text = text[:start] + value.replace('\n', newline) + text[end:]
         else:

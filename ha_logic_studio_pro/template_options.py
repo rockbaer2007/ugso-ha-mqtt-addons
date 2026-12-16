@@ -57,10 +57,7 @@ def mapping_edits(text, node, before, after):
             continue
         if field in known:
             k, v = known[field]
-            replacement = json.dumps(value, ensure_ascii=False) if not isinstance(value, (dict, list)) else '\n' + '\n'.join(' '*(k.start_mark.column+2)+line for line in dumped(value).splitlines())+'\n'
-            if v.end_mark.line > v.start_mark.line:
-                replacement = replacement.rstrip('\n')+'\n'+' '*v.end_mark.column
-            edits.append((v.start_mark.index, v.end_mark.index, replacement))
+            edits.extend(node_edits(text, v, before[field], value))
         else:
             addition = '\n'.join(' '*node.start_mark.column+line for line in dumped({field: value}).splitlines())+'\n'
             position, addition = insertion(text, node.end_mark, addition)
@@ -74,3 +71,18 @@ def mapping_edits(text, node, before, after):
         comments = ''.join(line+'\n' for line in text[start:end].splitlines() if line.lstrip().startswith('#'))
         edits.append((start, end, comments))
     return edits
+
+
+def node_edits(text, node, before, after):
+    if before == after:
+        return []
+    if isinstance(before, dict) and isinstance(after, dict) and isinstance(node, yaml.MappingNode) and not node.flow_style:
+        return mapping_edits(text, node, before, after)
+    if isinstance(before, list) and isinstance(after, list) and isinstance(node, yaml.SequenceNode) and not node.flow_style and len(before) == len(after):
+        return [edit for child, old, new in zip(node.value, before, after) for edit in node_edits(text, child, old, new)]
+    # A changed scalar stays a scalar; JSON quoting avoids YAML implicit type changes.
+    # Changed collection shapes use valid flow YAML; untouched sibling ranges stay exact.
+    replacement = json.dumps(after, ensure_ascii=False)
+    if node.end_mark.line > node.start_mark.line:
+        replacement += '\n'+' '*node.end_mark.column
+    return [(node.start_mark.index, node.end_mark.index, replacement)]
