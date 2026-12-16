@@ -1,5 +1,10 @@
 # HA Logic Studio Pro
 
+## 0.1.156 – 16.12.2026
+
+- Importierte Helfer-Symbolnamen vor HTML-Darstellung auf die bekannte Typenliste begrenzen. Unbekannte Typen verwenden das neutrale MQTT-Symbol; keine ungeprüften Attribute übernehmen.
+- Korrigierter Paketstand nach 0.1.155; gleiche Optionen, Projekte und Package-Funktionen. Vollständige Python-Prüfung funktioniert unter Windows und Linux.
+
 ## 0.1.155 – 16.12.2026
 
 - Templates und Helfer: eingebundene input_datetime-, input_number-, input_boolean-, input_text-, timer-, utility_meter- und MQTT-Definitionen im Package-Baum öffnen, bearbeiten und neu hinzufügen. Eigene Symbole im Baum, Tab und Editor.

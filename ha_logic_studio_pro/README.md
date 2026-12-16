@@ -2,7 +2,11 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.155** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.155) · [English](README.en.md)
+**Version 0.1.156** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.156) · [English](README.en.md)
+
+## Neu in 0.1.156
+
+Importierte Symbolnamen sind auf die bekannten Helfer-Typen begrenzt. Dieses korrigierte Update ersetzt 0.1.155; Package-Funktionen und vorhandene Projekte bleiben erhalten. [Prüfbericht](TESTREPORT-0.1.156.md).
 
 ## Neu in 0.1.155
 
