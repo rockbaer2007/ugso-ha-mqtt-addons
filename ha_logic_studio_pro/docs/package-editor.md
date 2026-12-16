@@ -50,6 +50,8 @@ abgelehnt. Include-/Secret-Tags bleiben erhalten, können nicht neu eingeschleus
 Nach gültiger Prüfung wird nur der jeweilige Bereich neu geladen. Falls HA kein
 Reload anbietet, meldet der Editor die nötige manuelle Aktion. `utility_meter`
 braucht einen geplanten Neustart; die App startet HA niemals automatisch neu.
+Auch YAML-Zähler benötigen unter HA 2026.12.2 einen geplanten Core-Neustart:
+Es gibt keine `counter.reload`-Aktion. Klassische Gruppen unterstützen `group.reload`.
 Die Runtime-Freigaben werden nicht verändert. UI- und Discovery-Entitäten ohne
 YAML-Definition werden nicht als Package-Einträge dargestellt.
 
@@ -102,6 +104,8 @@ be injected through entity fields.
 After validation, only the affected domain reloads. If HA has no reload action,
 the editor reports the manual step. `utility_meter` requires a planned restart;
 the app never restarts HA automatically. Runtime permissions remain unchanged.
+YAML counters also need a planned Core restart on HA 2026.12.2: there is no
+`counter.reload` action. Classic groups support `group.reload`.
 UI/discovery entities without YAML definitions are not package entries.
 
 Still open: modern platform groups, further actual template types and dedicated graphical editing of attributes, shared
@@ -158,6 +162,9 @@ l’éditeur indique l’étape manuelle. `utility_meter` nécessite un redémar
 l’application ne redémarre jamais HA automatiquement. Les autorisations runtime
 restent inchangées. Les entités UI/discovery sans définition YAML ne figurent pas
 comme entrées de package.
+
+Les compteurs YAML nécessitent aussi un redémarrage Core planifié sous HA 2026.12.2 :
+aucune action `counter.reload` n’existe. Les groupes classiques acceptent `group.reload`.
 
 À venir : groupes de plateforme modernes, autres types template et édition graphique dédiée des attributs, déclencheurs/actions et délais.
 Les options existantes des capteurs/binaires sont déjà accessibles dans le YAML complet.

@@ -1,5 +1,10 @@
 # Logic Studio Pro 0.1.157 – verification, 16.12.2026
 
+Follow-up after the initial test below: the user subsequently approved the .193
+Core restart. Counter and classic group runtime checks passed; see the separate
+[runtime follow-up report](RUNTIME-TESTREPORT-0.1.157.md). The initial scope and
+original release ZIP remain recorded unchanged below.
+
 ## Implemented and locally checked
 
 - input_select, input_button, counter, schedule and classic group definitions:
