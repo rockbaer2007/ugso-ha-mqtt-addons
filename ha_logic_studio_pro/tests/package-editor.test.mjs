@@ -6,8 +6,8 @@ import {fields,helperDomains,defaults,packageIcons,packageIcon} from '../web/pac
 import {packageMessages} from '../web/package-locales.js';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate} from '../web/template-studio.js';
 
-test('all seven package types have distinct icons, forms and translated field labels',()=>{
- assert.equal(helperDomains.length,7);assert.equal(new Set(Object.values(packageIcons)).size,7);
+test('all twelve package types have distinct icons, forms and translated field labels',()=>{
+ assert.equal(helperDomains.length,12);assert.equal(new Set(Object.values(packageIcons)).size,12);
  for(const domain of helperDomains){assert.ok(fields[domain]);assert.ok(defaults(domain,'Example','id'));}
  for(const locale of ['de','en','fr'])for(const spec of Object.values(fields))for(const field of Object.keys(spec))assert.ok(packageMessages[locale].labels[field],locale+': '+field);
  assert.equal(defaults('input_boolean','Example','id').initial,undefined);
@@ -18,7 +18,7 @@ test('all seven package types have distinct icons, forms and translated field la
 test('package tree uses domain icons while templates keep their template icon',async()=>{
  const dom=new JSDOM('<nav id="root"></nav>');const old={document:globalThis.document,fetch:globalThis.fetch};
  globalThis.document=dom.window.document;globalThis.fetch=async()=>({ok:true,json:async()=>({sources:[{path:'packages/helpers.yaml',kind:'package',items:helperDomains.map(domain=>({key:domain,name:domain,domain,editor:'package'}))},{path:'template.yaml',kind:'list',items:[{key:'template',name:'Template'}]}],packageDirectories:['packages']})});
- try{await refreshTemplateSources();renderTemplateTree(document.getElementById('root'),new Map(),{locale:'de',open:()=>{},show:()=>{},refresh:()=>{}});assert.equal(document.querySelectorAll('.package-type-icon').length,7);assert.equal(document.querySelectorAll('.template-type-icon').length,1);}
+ try{await refreshTemplateSources();renderTemplateTree(document.getElementById('root'),new Map(),{locale:'de',open:()=>{},show:()=>{},refresh:()=>{}});assert.equal(document.querySelectorAll('.package-type-icon').length,12);assert.equal(document.querySelectorAll('.template-type-icon').length,1);}
  finally{Object.assign(globalThis,old);dom.window.close();}
 });
 
@@ -28,6 +28,26 @@ test('new helpers can only target packages, not the template include list',async
  dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  try{const pending=chooseNewTemplate('de');await new Promise(r=>setImmediate(r));const dialog=document.querySelector('dialog'),selects=dialog.querySelectorAll('select'),kind=selects[1];kind.value='input_number';kind.onchange();assert.equal(selects[0].value,'packages/mixed.yaml');assert.equal(selects[0].options[0].disabled,true);dialog.returnValue='create';dialog.onclose();const draft=await pending;assert.equal(draft.graph.editor,'package');assert.equal(draft.graph.domain,'input_number');assert.equal(draft.graph.config.state,undefined);assert.equal(draft.graph.config.initial,undefined);assert.equal(draft.graph.source.path,'packages/mixed.yaml');}
  finally{Object.assign(globalThis,old);dom.window.close();}
+});
+
+test('only studio drafts expose deletion, with the correct project callback and no file writes',async()=>{
+ const dom=new JSDOM('<nav id="root"></nav>');const old={document:globalThis.document,fetch:globalThis.fetch};let removed;
+ globalThis.document=dom.window.document;globalThis.fetch=async()=>({ok:true,json:async()=>({sources:[{path:'template.yaml',kind:'list',items:[{key:'saved',name:'Saved'}]}],packageDirectories:[]})});
+ try{await refreshTemplateSources();const projects=new Map([['1',{type:'template',name:'Draft',graph:{source:{path:'packages/new.yaml'},config:{}}}],['2',{type:'template',name:'Saved',graph:{source:{path:'template.yaml',key:'saved'}}}]]);renderTemplateTree(document.getElementById('root'),projects,{locale:'de',open:()=>{},show:()=>{},refresh:()=>{},remove:id=>removed=id});assert.equal(document.querySelectorAll('[data-template-draft-delete]').length,1);document.querySelector('[data-template-draft-delete]').click();assert.equal(removed,'1');assert.ok(document.querySelector('[data-template-source]'));for(const locale of ['de','en','fr'])assert.match(packageMessages[locale].confirmDeleteDraft,/\{name\}/);}
+ finally{Object.assign(globalThis,old);dom.window.close();}
+});
+
+test('new helper forms preserve list strings, counter integers and schedule data without executing actions',async()=>{
+ const html=await readFile(new URL('../web/package-editor.html',import.meta.url),'utf8'),dom=new JSDOM(html,{url:'http://localhost/package-editor.html?lang=de'});
+ const names=['document','window','location','Event','CustomEvent','fetch'],old=Object.fromEntries(names.map(k=>[k,globalThis[k]]));for(const name of names.filter(k=>k!=='fetch'))globalThis[name]=dom.window[name];
+ let changed,calls=0;globalThis.fetch=async()=>{calls++;throw Error('No action expected');};
+ try{document.addEventListener('template-change',event=>changed=event.detail);await import('../web/package-editor.js?helpers='+Date.now());const load=(domain,config)=>document.dispatchEvent(new CustomEvent('template-load',{detail:{editor:'package',source:{path:'packages/helpers.yaml'},entryId:'test',domain,config,writeEnabled:true}}));
+ load('input_select',{name:'Select',options:['on','off'],initial:'off'});const options=document.querySelector('[aria-label="Auswahloptionen (eine pro Zeile)"]');options.value='on\noff\n0';await options.onchange();assert.deepEqual(changed.config.options,['on','off','0']);assert.equal(changed.config.initial,'off');
+ load('counter',{step:1,restore:true});const step=document.querySelector('[aria-label="Schrittweite"]');step.value='1.5';await step.onchange();assert.equal(document.getElementById('status').dataset.error,'true');assert.equal(document.getElementById('code').value.includes('1.5'),false);step.value='2';await step.onchange();assert.equal(changed.config.step,2);
+ load('schedule',{name:'Plan',monday:[{from:'08:00:00',to:'12:00:00',data:{brightness:70}}]});const end=document.querySelector('[aria-label="Montag Bis 1"]');end.value='24:00';await end.onchange();assert.equal(changed.config.monday[0].to,'24:00');assert.deepEqual(changed.config.monday[0].data,{brightness:70});
+ load('group',{entities:['input_boolean.test']});const entities=document.querySelector('[aria-label="Entitäten (eine pro Zeile)"]');entities.value='input_boolean.test\ninput_boolean.other';await entities.onchange();assert.equal(changed.config.entities.length,2);
+ load('input_button',{name:'Press'});assert.equal(calls,0);assert.equal(document.querySelectorAll('#fields input').length,2);
+ }finally{Object.assign(globalThis,old);dom.window.close();}
 });
 
 test('package editor reviews and saves exact form changes; invalid YAML keeps last valid draft',async()=>{

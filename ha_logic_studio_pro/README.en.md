@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.156** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.156) · [Deutsch](README.md)
+**Version 0.1.157** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.157) · [Deutsch](README.md)
+
+## New in 0.1.157
+
+Edit `input_select`, `input_button`, `counter`, `schedule` and classic `group:` entries with distinct icons. Options and members use one line per entry; counters have integer fields and weekly schedules have time blocks per day. Additional data remains in YAML. Saving checks options, bounds and overlapping slots; existing IDs and permissions are preserved.
+
+A trash icon under **Drafts** removes only the Studio project after confirmation. Saved HA YAML remains intact. The editor never presses buttons or controls group members. [DE/EN/FR guide](docs/package-editor.md).
 
 ## New in 0.1.156
 

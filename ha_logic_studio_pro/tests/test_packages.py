@@ -138,5 +138,58 @@ mqtt:
         request=self.entry('input_boolean');request.pop('key');request.update(path='../escape.yaml',revision=revision(''),entryId='another')
         with self.assertRaises(ValueError):self.store.review(request)
 
+    def test_new_helper_types_lists_schedules_and_null_buttons(self):
+        self.package.write_text('''# retain file
+input_select:
+  mode:
+    options: ["on", "off", "0"]
+    initial: "off"
+input_button:
+  press: # retain comment
+  compact: {}
+counter:
+  hits:
+    step: 1
+    restore: true
+schedule:
+  weekly:
+    name: Weekly
+    monday:
+      - from: "08:00:00"
+        to: "12:00:00"
+        data:
+          brightness: 70
+group:
+  lamps:
+    name: Lamps
+    entities:
+      - input_boolean.test
+    all: false
+''')
+        catalog=self.store.catalog()
+        source=next(s for s in catalog['sources'] if s['path']=='packages/helpers.yaml')
+        self.assertEqual(len(source['items']),6)
+        changes={'input_select':{'options':['on','off','new','0']},'input_button':{'name':'Press'},'counter':{'maximum':20},'schedule':{'monday':[{'from':'09:00:00','to':'24:00:00','data':{'brightness':70}}]},'group':{'all':True}}
+        for domain,fields in changes.items():
+            request=self.entry(domain,**fields)
+            result=self.store.review(request)
+            self.assertIn('# retain file',result['after'])
+            self.assertIn('# retain comment',result['after'])
+            after=yaml.safe_load(result['after'])
+            if domain=='schedule':self.assertEqual(after['schedule']['weekly']['monday'][0]['data'],{'brightness':70})
+            if domain=='input_select':self.assertEqual(after['input_select']['mode']['options'],['on','off','new','0'])
+            new=copy.deepcopy(request);new.pop('key');new.update(path='packages/new_helpers.yaml',revision=revision(''),entryId='another')
+            self.assertIn(domain,yaml.safe_load(self.store.review(new)['after']))
+        null=next(i for i in source['items'] if i.get('entryId')=='compact')
+        request={'path':source['path'],'revision':source['revision'],'editor':'package','domain':'input_button','key':null['key'],'config':{'name':'Compact'}}
+        self.assertEqual(yaml.safe_load(self.store.review(request)['after'])['input_button']['compact']['name'],'Compact')
+
+    def test_invalid_new_helpers_do_not_write_files(self):
+        from ha_packages import validate_helper
+        for domain,config in [('input_select',{'options':[]}),('input_select',{'options':['on','on']}),('input_select',{'options':['A'],'initial':'B'}),('counter',{'step':0}),('counter',{'initial':1.5}),('counter',{'minimum':5,'maximum':2}),('group',{'entities':['invalid']}),('schedule',{'monday':[{'from':'22:00','to':'08:00'}]}),('schedule',{'monday':[{'from':'08:00','to':'10:00'},{'from':'09:00','to':'11:00'}]})]:
+            with self.subTest(domain=domain,config=config):
+                with self.assertRaises(ValueError):validate_helper(domain,config)
+        validate_helper('schedule',{'monday':[{'from':'08:00','to':'10:00'},{'from':'10:00','to':'24:00'}]})
+
 
 if __name__=='__main__':unittest.main()

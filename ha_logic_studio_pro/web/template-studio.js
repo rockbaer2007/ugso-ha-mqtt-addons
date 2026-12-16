@@ -13,7 +13,7 @@ export async function refreshTemplateSources(){
  const response=await fetch('./api/ha-templates');const value=await response.json();if(!response.ok)throw Error(value.error||response.status);
  catalog=value;return catalog;
 }
-export function renderTemplateTree(root,projects,{locale,open,show,refresh,query='',active}){
+export function renderTemplateTree(root,projects,{locale,open,show,refresh,remove,query='',active}){
  const expanded=new Map([...root.querySelectorAll('details')].map(node=>[node.dataset.templateFolder,node.open]));
  const text=templateText(locale);root.replaceChildren();
  const group=treeFolder(packageText(locale).tree,'root',expanded);
@@ -31,7 +31,11 @@ export function renderTemplateTree(root,projects,{locale,open,show,refresh,query
   }
   if(source.path.includes('/'))packages.append(folder);else group.append(folder);
  }
- for(const [id,p]of projects){if(p.type==='template'&&!used.has(id))drafts.append(treeRow(p.name,()=>show(id),id===active,p.graph?.editor==='package'?p.graph.domain:undefined));}
+ for(const [id,p]of projects){if(p.type==='template'&&!used.has(id)){
+  const row=treeRow(p.name,()=>show(id),id===active,p.graph?.editor==='package'?p.graph.domain:undefined);
+  if(remove){const trash=iconButton(packageText(locale).deleteDraft+': '+p.name,'M9 3h6l1 2h5v2H3V5h5zm-4 6h14l-1 12H6z',()=>remove(id));trash.dataset.templateDraftDelete='';row.querySelector('.project-row-actions').prepend(trash);}
+  drafts.append(row);
+ }}
  if(packages.children.length>1)group.append(packages);
  if(drafts.children.length>1)group.append(drafts);
  if(!catalog.sources.length)group.append(make('p',text.noSources));

@@ -1,5 +1,13 @@
 # HA Logic Studio Pro
 
+## 0.1.157 – 16.12.2026
+
+- input_select, input_button, counter, schedule und klassische group:-Definitionen mit eigenen Symbolen, Formularen und vollständigem YAML ergänzen und bearbeiten.
+- Mehrzeilige Auswahl-/Entitätenlisten, Ganzzahl-Zähler und Zeitfenster je Wochentag mit erhaltenen Zusatzdaten. Überlappungen, ungültige Auswahlwerte und Zählergrenzen vor dem Schreiben ablehnen.
+- Leere Tasterdefinitionen (null und {}) bearbeiten; unberührte Einträge und Kommentare erhalten. Keine Tasterbetätigung und kein Schalten von Gruppenmitgliedern durch den Editor.
+- Papierkorb für Studio-Entwürfe mit übersetzter Bestätigung. HA-YAML bleibt erhalten; Quelleneinträge bekommen keine Datei-Löschaktion.
+- MQTT-Mehrzeilenfelder ohne Schreibzugriff auf die schreibgeschützte textarea.type-Eigenschaft rendern.
+
 ## 0.1.156 – 16.12.2026
 
 - Importierte Helfer-Symbolnamen vor HTML-Darstellung auf die bekannte Typenliste begrenzen. Unbekannte Typen verwenden das neutrale MQTT-Symbol; keine ungeprüften Attribute übernehmen.

@@ -19,19 +19,30 @@ async function post(command,data){const response=await fetch('./api/ha-templates
 function renderFields(){
  const root=$('fields');root.replaceChildren();
  for(const [key,type]of Object.entries(fields[draft.domain]||{})){
-  const label=make('label',t.labels[key]||key),input=make(Array.isArray(type)||type==='boolean'?'select':type==='textarea'?'textarea':'input');
+  if(type==='schedule'){
+   const day=make('fieldset');day.className='schedule-day';day.append(make('legend',t.labels[key]));
+   for(const [index,slot]of (draft.config[key]||[]).entries()){
+    const row=make('div');row.className='schedule-slot';
+    for(const side of ['from','to']){const label=make('label',t[side]),input=make('input');input.type='text';input.placeholder='HH:MM:SS';input.value=slot[side]||'';input.setAttribute('aria-label',t.labels[key]+' '+t[side]+' '+(index+1));input.disabled=draft.readOnly===true;input.onchange=guard(()=>{requireValid();draft.config[key][index]={...draft.config[key][index],[side]:input.value};$('code').value=yaml(draft.config);emit();});label.append(input);row.append(label);}
+    const remove=button(t.removeSlot,()=>{requireValid();draft.config[key].splice(index,1);$('code').value=yaml(draft.config);emit();renderFields();});remove.disabled=draft.readOnly===true;remove.setAttribute('aria-label',t.labels[key]+' '+t.removeSlot+' '+(index+1));row.append(remove);day.append(row);
+   }
+   const add=button(t.addSlot,()=>{requireValid();(draft.config[key]??=[]).push({from:'',to:''});$('code').value=yaml(draft.config);emit();renderFields();});add.disabled=draft.readOnly===true;day.append(add);root.append(day);continue;
+  }
+  const label=make('label',t.labels[key]||key),input=make(Array.isArray(type)||type==='boolean'?'select':['textarea','lines'].includes(type)?'textarea':'input');
   input.setAttribute('aria-label',t.labels[key]||key);
   if(input.tagName==='SELECT')for(const [value,caption]of [['',type==='boolean'?t.booleanDefault:'—'],...(type==='boolean'?[['true','true'],['false','false']]:type.map(v=>[v,v]))]){const option=make('option',caption);option.value=value;input.append(option);}
-  else input.type=type==='number'?'number':'text';
-  if(type==='number')input.step='any';input.value=draft.config[key]??'';
+  else if(input.tagName==='INPUT')input.type=['number','integer'].includes(type)?'number':'text';
+  if(type==='number')input.step='any';if(type==='integer')input.step='1';input.value=type==='lines'?(draft.config[key]||[]).join('\n'):draft.config[key]??'';
+  if(type==='lines')input.placeholder=t.onePerLine;
   input.disabled=draft.readOnly===true||(key==='unique_id'&&Boolean(draft.source?.key))||(key==='name'&&draft.domain==='mqtt'&&Boolean(draft.source?.key)&&!draft.config.unique_id);
-  input.onchange=guard(()=>{requireValid();if(input.value==='')delete draft.config[key];else draft.config[key]=type==='number'||key==='qos'?Number(input.value):type==='boolean'?input.value==='true':input.value;$('code').value=yaml(draft.config);emit();});
+  input.onchange=guard(()=>{requireValid();if(type==='integer'&&input.value!==''&&!Number.isSafeInteger(Number(input.value)))throw Error(t.integerRequired);if(type==='lines')draft.config[key]=input.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);else if(input.value==='')delete draft.config[key];else draft.config[key]=['number','integer'].includes(type)||key==='qos'?Number(input.value):type==='boolean'?input.value==='true':input.value;$('code').value=yaml(draft.config);emit();});
   label.append(input);root.append(label);
  }
 }
 function show(){
  $('title').innerHTML=packageIcon(draft.domain);$('title').append(document.createTextNode(t.title+' · '+draft.domain+(draft.mqttDomain?' / '+draft.mqttDomain:'')));
  $('path').textContent=draft.source.path+(draft.entryId?' · '+draft.entryId:'');$('code').value=yaml(draft.config);$('code').readOnly=draft.readOnly===true;renderFields();
+ $('hint').textContent=t.hint+(draft.domain==='group'?' '+t.groupHint:draft.domain==='input_button'?' '+t.buttonHint:draft.domain==='schedule'?' '+t.scheduleHint:'');
  save.disabled=!draft.writeEnabled||draft.readOnly===true;
  report(draft.readOnly?common.unsupported:!draft.writeEnabled?common.readonly:common.ready);
 }

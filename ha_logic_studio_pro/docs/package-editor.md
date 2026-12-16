@@ -2,6 +2,21 @@
 
 ## Deutsch
 
+Ab **0.1.157** zusätzlich `input_select`, `input_button`, `counter`, `schedule` und
+klassische `group:`-Definitionen mit eigenen Icons im Baum, Tab und Editor.
+Auswahloptionen/Gruppenmitglieder stehen zeilenweise im Formular; Optionen wie
+`on`, `off` und `0` bleiben Zeichenketten. Zähler verwenden Ganzzahlen und erhalten
+`restore`. Wochenpläne bieten Zeitfenster je Wochentag; bis `24:00` ist erlaubt,
+überlappende oder rückwärts laufende Fenster werden abgelehnt. Nachtschichten in
+zwei Tage aufteilen. Vorhandenes `data` eines Fensters bleibt erhalten und ist im
+YAML editierbar. Der Taster speichert nur seine Konfiguration; er wird nicht gedrückt.
+`group:` meint klassische YAML-Gruppen, nicht `light:`/`sensor:` mit `platform: group`.
+Durch Bearbeiten werden keine Gruppenmitglieder geschaltet.
+
+Unter **Entwürfe** löscht der Papierkorb nach Bestätigung nur den Studio-Entwurf.
+Die HA-YAML bleibt erhalten. Eingelesene Dateieinträge erhalten keine Datei-Löschaktion.
+Leere vorhandene Tasterdefinitionen mit `null` oder `{}` sind ebenfalls bearbeitbar.
+
 Ab 0.1.155 zeigt **Templates und Helfer → Packages → Datei** auch `input_datetime`,
 `input_number`, `input_boolean`, `input_text`, `timer`, `utility_meter` und MQTT.
 Die sieben eigenen Symbole erscheinen im Baum, Tab und Editorkopf. Die YAML-Dateien
@@ -38,12 +53,24 @@ braucht einen geplanten Neustart; die App startet HA niemals automatisch neu.
 Die Runtime-Freigaben werden nicht verändert. UI- und Discovery-Entitäten ohne
 YAML-Definition werden nicht als Package-Einträge dargestellt.
 
-Noch offen: weitere Helfer `input_select`, `input_button`, `counter`, `schedule`,
-`group`; weitere echte Template-Typen sowie eigene grafische Editoren für Attribute,
+Noch offen: moderne Plattformgruppen, weitere echte Template-Typen sowie eigene grafische Editoren für Attribute,
 Trigger/Aktionen und Verzögerungen. Bestehende Sensor-/Binärsensor-Optionen bleiben
 bereits im vollständigen YAML zugänglich.
 
 ## English
+
+**0.1.157** additionally supports `input_select`, `input_button`, `counter`, `schedule`
+and classic `group:` definitions with distinct icons in the tree, tab and editor.
+Options/members use one line per entry; `on`, `off` and `0` remain strings. Counters
+use integers and retain `restore`. Weekly schedules have per-day time blocks;
+ending at `24:00` is allowed, overlaps and reversed blocks are rejected. Split
+overnight blocks across days. Existing slot `data` is preserved and editable in
+YAML. Editing never presses a button or controls group members. `group:` means
+classic YAML groups, not `light:`/`sensor:` with `platform: group`.
+
+The trash icon under **Drafts** deletes only the Studio draft after confirmation.
+HA YAML remains intact. File-source rows do not expose file deletion. Existing
+empty button definitions using `null` or `{}` can also be edited.
 
 From 0.1.155, **Templates and helpers → Packages → file** also lists `input_datetime`,
 `input_number`, `input_boolean`, `input_text`, `timer`, `utility_meter` and MQTT.
@@ -77,12 +104,25 @@ the editor reports the manual step. `utility_meter` requires a planned restart;
 the app never restarts HA automatically. Runtime permissions remain unchanged.
 UI/discovery entities without YAML definitions are not package entries.
 
-Still open: `input_select`, `input_button`, `counter`, `schedule`, `group`; further
-actual template types and dedicated graphical editing of attributes, shared
+Still open: modern platform groups, further actual template types and dedicated graphical editing of attributes, shared
 triggers/actions and delays. Existing sensor/binary-sensor options remain accessible
 in full YAML already.
 
 ## Français
+
+**0.1.157** ajoute `input_select`, `input_button`, `counter`, `schedule` et les
+définitions classiques `group:`, avec des icônes distinctes dans l’arbre, l’onglet
+et l’éditeur. Options/membres : une entrée par ligne ; `on`, `off` et `0` restent
+des chaînes. Les compteurs utilisent des entiers et conservent `restore`.
+Le planning hebdomadaire propose des plages par jour, avec fin à `24:00` possible.
+Chevauchements et plages inversées sont refusés ; couper les plages nocturnes entre
+deux jours. Le `data` existant reste conservé et modifiable en YAML. Modifier ne
+déclenche aucun bouton et ne commande aucun membre. `group:` désigne les groupes
+YAML classiques, pas `light:`/`sensor:` avec `platform: group`.
+
+La corbeille dans **Brouillons** supprime seulement le projet Studio après confirmation.
+Le YAML HA reste intact ; les lignes sources ne proposent pas de suppression de
+fichier. Les boutons existants vides (`null` ou `{}`) sont également modifiables.
 
 Depuis 0.1.155, **Modèles et assistants → Packages → fichier** affiche également
 `input_datetime`, `input_number`, `input_boolean`, `input_text`, `timer`,
@@ -119,8 +159,7 @@ l’application ne redémarre jamais HA automatiquement. Les autorisations runti
 restent inchangées. Les entités UI/discovery sans définition YAML ne figurent pas
 comme entrées de package.
 
-À venir : `input_select`, `input_button`, `counter`, `schedule`, `group` ; autres types
-template et édition graphique dédiée des attributs, déclencheurs/actions et délais.
+À venir : groupes de plateforme modernes, autres types template et édition graphique dédiée des attributs, déclencheurs/actions et délais.
 Les options existantes des capteurs/binaires sont déjà accessibles dans le YAML complet.
 
 ## References

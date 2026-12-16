@@ -16,6 +16,7 @@ import {checkHaYaml} from './yaml-ha-check.js?v=0.1.91';
 import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.152';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate,mountTemplateProject} from './template-studio.js';
 import {packageIcon} from './package-model.js';
+import {packageText} from './package-locales.js';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
@@ -1487,7 +1488,11 @@ function renderProjectList() {
     list.append(emptyFilter);
   }
   list.append(templateTree);
-  renderTemplateTree(templateTree,projects,{locale,open:openTemplateSource,show,refresh:refreshTemplates,query,active});
+  renderTemplateTree(templateTree,projects,{locale,open:openTemplateSource,show,refresh:refreshTemplates,query,active,remove:id=>{
+    const project=projects.get(id);if(!project||project.type!=='template')return;
+    if(!window.confirm(packageText(locale).confirmDeleteDraft.replace('{name}',project.name)))return;
+    closeTab(id);projects.delete(id);checkpoints.delete(id);unsavedProjects.delete(id);saveProjects();renderNavigation();
+  }});
 }
 
 async function refreshTemplates(){

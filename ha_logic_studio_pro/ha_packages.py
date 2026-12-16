@@ -7,7 +7,50 @@ import yaml
 from ha_templates import TemplateStore, document, dumped, insertion, member, revision
 from ha_import import bounded
 
-HELPERS = ('input_datetime', 'input_number', 'input_boolean', 'input_text', 'timer', 'utility_meter')
+HELPERS = ('input_datetime', 'input_number', 'input_boolean', 'input_text', 'timer', 'utility_meter',
+           'input_select', 'input_button', 'counter', 'schedule', 'group')
+WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+
+
+def validate_helper(domain, config):
+    if domain == 'input_select':
+        options = config.get('options')
+        if not isinstance(options, list) or not options or any(not isinstance(v, str) or not v for v in options) or len(set(options)) != len(options):
+            raise ValueError('input_select: options must be distinct, nonempty strings')
+        if 'initial' in config and config['initial'] not in options:
+            raise ValueError('input_select: initial must be an option')
+    if domain == 'counter':
+        for field in ('initial', 'step', 'minimum', 'maximum'):
+            if field in config and type(config[field]) is not int:
+                raise ValueError('counter: integer required for ' + field)
+        if config.get('step', 1) <= 0 or config.get('minimum', float('-inf')) > config.get('maximum', float('inf')):
+            raise ValueError('counter: invalid step or bounds')
+    if domain == 'group':
+        if not isinstance(config.get('entities'), list) or any(not isinstance(v, str) or not re.fullmatch(r'[a-z_]+\.[a-z0-9_]+', v) for v in config['entities']):
+            raise ValueError('group: entities must be a list of entity IDs')
+    if domain == 'schedule':
+        def seconds(value, end=False):
+            if not isinstance(value, str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?', value):
+                if end and value in ('24:00', '24:00:00'):
+                    return 86400
+                raise ValueError('schedule: time must be HH:MM or HH:MM:SS')
+            parts = [int(p) for p in value.split(':')]
+            return parts[0]*3600 + parts[1]*60 + (parts[2] if len(parts) == 3 else 0)
+        for day in WEEKDAYS:
+            blocks = config.get(day, [])
+            if not isinstance(blocks, list):
+                raise ValueError('schedule: day must be a list')
+            spans = []
+            for block in blocks:
+                if not isinstance(block, dict) or ('data' in block and not isinstance(block['data'], dict)):
+                    raise ValueError('schedule: invalid block or data mapping')
+                start, end = seconds(block.get('from')), seconds(block.get('to'), True)
+                if end <= start:
+                    raise ValueError('schedule: end must follow start; split overnight blocks')
+                spans.append((start, end))
+            ordered = sorted(spans)
+            if any(a[1] > b[0] for a, b in zip(ordered, ordered[1:])):
+                raise ValueError('schedule: overlapping time blocks')
 MQTT = ('sensor', 'binary_sensor', 'switch', 'button', 'number', 'select', 'text', 'light',
         'cover', 'climate', 'fan', 'lock', 'alarm_control_panel', 'camera', 'device_tracker',
         'event', 'image', 'siren', 'vacuum', 'water_heater', 'humidifier', 'date', 'datetime',
@@ -41,15 +84,18 @@ class PackageStore(TemplateStore):
             data, node = document(source['_text'])
             def item(path, domain, entry_id=None, mqtt_domain=None):
                 config, entry_node = at(data, path), node_at(node, path)
-                if not isinstance(config, dict) or '$haTag' in config:
+                empty = config is None and domain in HELPERS
+                compact_empty = isinstance(entry_node, yaml.MappingNode) and not entry_node.value and entry_node.flow_style
+                if not (isinstance(config, dict) or empty) or isinstance(config, dict) and '$haTag' in config:
                     return
+                config = {} if empty else config
                 key = 'package:' + json.dumps(path, separators=(',', ':'))
                 if any(i['key'] == key for i in source['items']):
                     return
                 source['items'].append({'key': key, 'name': str(config.get('name') or entry_id or config.get('unique_id') or key),
                     'domain': domain, 'entryId': entry_id, 'mqttDomain': mqtt_domain, 'editor': 'package',
-                    'config': config, 'editable': not entry_node.flow_style,
-                    '_node': entry_node, '_path': path})
+                    'config': config, 'editable': empty or compact_empty or not entry_node.flow_style,
+                    '_node': entry_node, '_path': path, '_null': empty or compact_empty})
 
             domains = (included_domain,) if included_domain else (*HELPERS, 'mqtt')
             for domain in domains:
@@ -130,6 +176,7 @@ class PackageStore(TemplateStore):
         if not isinstance(config, dict):
             raise ValueError('Entity configuration must be a mapping')
         bounded(config)
+        validate_helper(domain, config)
         key = payload.get('key')
         item = next((i for i in source['items'] if i['key'] == key and i.get('editor') == 'package'), None) if key else None
         if key and (not item or not item['editable'] or item['domain'] != domain):
@@ -158,6 +205,21 @@ class PackageStore(TemplateStore):
         if item:
             parent = at(expected, item['_path'][:-1])
             parent[item['_path'][-1]] = config
+            if item.get('_null'):
+                if not config:
+                    return source, text
+                entry_node = item['_node']
+                parent_node = node_at(node, item['_path'][:-1])
+                entity_key = next(k for k, v in parent_node.value if k.value == item['_path'][-1])
+                newline = '\r\n' if '\r\n' in text else '\n'
+                end = text.find('\n', entry_node.end_mark.index)
+                end = len(text) if end < 0 else end+1
+                addition = newline.join(' '*(entity_key.start_mark.column+2)+line for line in dumped(config).splitlines())+newline
+                text = text[:end]+('' if text[:end].endswith('\n') else newline)+addition+text[end:]
+                text = text[:entry_node.start_mark.index]+text[entry_node.end_mark.index:]
+                if document(text)[0] != expected:
+                    raise ValueError('Lossless edit not possible; no file changed')
+                return source, text
             edits = []
             known = {k.value: (k, v) for k, v in item['_node'].value}
             for field, value in config.items():
