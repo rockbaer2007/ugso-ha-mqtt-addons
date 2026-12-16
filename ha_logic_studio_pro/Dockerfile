@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY runtime/ ./runtime/
 COPY server.py shared_ha.py LICENSE THIRD-PARTY.txt ./
-COPY ha_import.py ha_templates.py template_parser.py requirements.txt ./
+COPY ha_import.py ha_templates.py ha_packages.py template_parser.py requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY web/ ./web/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

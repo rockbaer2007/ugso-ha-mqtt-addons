@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.155 – 16.12.2026
+
+- Templates und Helfer: eingebundene input_datetime-, input_number-, input_boolean-, input_text-, timer-, utility_meter- und MQTT-Definitionen im Package-Baum öffnen, bearbeiten und neu hinzufügen. Eigene Symbole im Baum, Tab und Editor.
+- Formular und vollständiges Entitäts-YAML; unbekannte Optionen, andere Abschnitte, bestehende Schlüssel und Unique-IDs bleiben erhalten. Änderungsvorschau, Sicherung, Konfliktschutz und HA-Konfigurationsprüfung gelten auch für Helfer.
+- Domainbezogenes Neuladen statt pauschalem Template-Reload. Utility Meter wird gespeichert und geprüft; erforderlichen HA-Neustart ausdrücklich planen, niemals automatisch auslösen.
+- Lokal mit 283 Node- und 47 Python-Tests sowie Browseransicht geprüft. .197 nur lesend untersucht; dort keine Konfiguration geändert und kein Update installiert.
+
 ## 0.1.154 – 16.12.2026
 
 - YAML-Quellen im Template-Baum mit YAML-Logo statt Ordnersymbol; Package-Dateien und darunterliegende Templates klar eingerückt.

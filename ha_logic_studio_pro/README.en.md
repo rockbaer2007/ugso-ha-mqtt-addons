@@ -2,7 +2,15 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.154** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.154) · [Deutsch](README.md)
+**Version 0.1.155** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.155) · [Deutsch](README.md)
+
+## New in 0.1.155
+
+**Templates and helpers** adds `input_datetime`, `input_number`, `input_boolean`, `input_text`, `timer`, `utility_meter` and MQTT entities to the package tree, each with its own icon. Open existing definitions or create helpers in an existing/new package using **New logic → HA template**. Forms and YAML edit the same definition; advanced options remain accessible in YAML.
+
+Backups, exact change review, conflict detection and HA configuration checking remain mandatory. Existing IDs and unrelated package content are preserved. Helpers reload their own domain; Utility Meter requires a deliberately scheduled HA restart. The existing **Edit templates** option covers these domains and remains off by default. No runtime write permissions are required. [DE/EN/FR guide](docs/package-editor.md).
+
+Verified locally. .197 was inspected read-only: no file changes, update installation or helper reloads there.
 
 ## New in 0.1.154
 

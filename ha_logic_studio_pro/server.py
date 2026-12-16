@@ -20,6 +20,7 @@ import webbrowser
 import yaml
 from ha_import import SourceReader,parse_documents
 from ha_templates import TemplateStore
+from ha_packages import PackageStore
 from template_parser import template_plan
 from shared_ha import SharedHA
 
@@ -460,7 +461,7 @@ class LogicServer(ThreadingHTTPServer):
         self.runtime.memory_root = Path(data_dir).resolve() / 'fbd-memory'
         self.supervisor, self.demo = supervisor, demo
         self.sources=SourceReader(config_root,Path(data_dir)/'ha-source-backups') if config_root else None
-        self.templates = TemplateStore(config_root, Path(data_dir)/'ha-template-backups') if config_root else None
+        self.templates = PackageStore(config_root, Path(data_dir)/'ha-template-backups') if config_root else None
         self.template_write = template_write
         self.runtime_options = Path(data_dir) / 'options.json'
         self.entity_lock = threading.Lock()
@@ -945,8 +946,17 @@ class Handler(SimpleHTTPRequestHandler):
                 if not self.server.template_write_enabled():
                     self.reply(403, {'error': 'Template-Schreibfreigabe in den App-Einstellungen aktivieren.'})
                     return
-                result = self.server.templates.save(payload, self.server.validate_template_config,
-                    lambda: self.server.template_ha('services/template/reload', {}))
+                domain = payload.get('domain', 'sensor') if payload.get('editor') == 'package' else 'template'
+                # Utility meters require a manually scheduled restart, never an
+                # automatic restart from a file editor save.
+                def reload_domain():
+                    if domain == 'utility_meter':
+                        raise ValueError('Restart required')
+                    self.server.template_ha('services/' + domain + '/reload', {})
+                result = self.server.templates.save(payload, self.server.validate_template_config, reload_domain)
+                if payload.get('editor') == 'package' and not result.get('reloaded'):
+                    result['warning'] = 'Saved and validated. Reload ' + domain + ' in HA or plan a restart.'
+                    result['restartRequired'] = domain == 'utility_meter'
             self.reply(200, result)
         except (ValueError, TypeError, KeyError) as error:
             self.reply(400, {'error': str(error) or 'Ungültiges Template.'})
@@ -1106,7 +1116,7 @@ def main():
     parser.add_argument('--ha-app', action='store_true')
     parser.add_argument('--demo-entities', action='store_true')
     parser.add_argument('--data-dir', default=str(ROOT / 'userdata'))
-    parser.add_argument('--ha-config-root',default=None,help='Optionaler ausschließlich lesend verwendeter HA-Konfigurationsordner')
+    parser.add_argument('--ha-config-root',default=None,help='Optionaler HA-Konfigurationsordner; Schreiben nur mit separater App-Freigabe')
     args = parser.parse_args()
     host = '0.0.0.0' if args.ha_app else '127.0.0.1'
     with LogicServer((host, args.port), '/data' if args.ha_app else args.data_dir, args.ha_app, args.demo_entities, '/ha-config' if args.ha_app else args.ha_config_root) as server:

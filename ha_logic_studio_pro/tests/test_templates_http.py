@@ -47,5 +47,26 @@ class TemplateHTTPTests(unittest.TestCase):
         self.assertEqual(code,200);self.assertTrue(saved['reloaded'])
         self.assertEqual(calls,['config/core/check_config','services/template/reload'])
 
+    def test_helpers_reload_their_domain_and_utility_meter_never_restarts(self):
+        root=self.server.templates.reader.root
+        (root/'configuration.yaml').write_text('homeassistant:\n  packages: !include_dir_named packages\n')
+        (root/'packages').mkdir()
+        path=root/'packages'/'helpers.yaml'
+        path.write_text('input_number:\n  test:\n    min: 0\n    max: 10\nutility_meter:\n  energy:\n    source: sensor.energy\n    cycle: daily\n')
+        self.server.template_write=True
+        calls=[]
+        self.server.template_ha=lambda route,payload,raw=False: calls.append(route) or {'result':'valid'}
+        for domain,field,value in [('input_number','max',20.5),('utility_meter','cycle','monthly')]:
+            source=self.request('/api/ha-templates')[1]['sources'][0]
+            item=next(i for i in source['items'] if i['domain']==domain)
+            request={'editor':'package','path':source['path'],'revision':source['revision'],'key':item['key'],
+                     'domain':domain,'config':dict(item['config'],**{field:value})}
+            code,review=self.request('/api/ha-templates/review',request);self.assertEqual(code,200)
+            request['reviewHash']=review['reviewHash']
+            code,saved=self.request('/api/ha-templates/save',request);self.assertEqual(code,200)
+            self.assertEqual(saved['reloaded'],domain=='input_number')
+            if domain=='utility_meter':self.assertTrue(saved['restartRequired'])
+        self.assertEqual(calls,['config/core/check_config','services/input_number/reload','config/core/check_config'])
+
 
 if __name__=='__main__':unittest.main()

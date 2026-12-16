@@ -1,7 +1,7 @@
 configuration:
   template_editor_write:
     name: Edit templates
-    description: Allows reviewed changes to actually included template and package files. Files are backed up before access; saving requires a change preview, conflict check and HA configuration check. Off by default. Runtime permissions remain separate.
+    description: Allows reviewed changes to templates, input_datetime, input_number, input_boolean, input_text, timer, utility_meter and MQTT in included files. Backup before access; saving requires an exact preview, conflict check and HA configuration check. Never restarts HA automatically. Off by default; runtime permissions remain separate.
   runtime_read_all:
     name: READ – read all entities
     description: Enables access to read all entities. The READ list is ignored and its entries are preserved. Off by default.

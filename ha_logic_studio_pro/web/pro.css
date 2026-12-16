@@ -390,6 +390,8 @@ dialog.virtual-points-dialog { width: min(76rem, calc(100% - 2rem)); max-width: 
 #ha-template-tree details{margin:2px 0}
 #ha-template-tree [data-template-folder="packages"]>[data-template-source]{margin-inline-start:14px}
 #ha-template-tree [data-template-source]>.project-row{margin-inline-start:14px}
+.package-type-icon{width:16px;height:16px;flex-shrink:0;fill:none;stroke:var(--template-symbol-color);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.project-row-name .package-type-icon{margin-inline-end:6px}
 #ha-template-tree>details{border-top:1px solid #324155;padding-top:8px}
 #ha-template-tree summary>.project-row-actions{margin-left:auto}
 #ha-template-tree .project-type-icon{color:var(--template-symbol-color);font-size:.75rem;margin-right:4px}

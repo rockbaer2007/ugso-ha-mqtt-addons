@@ -72,6 +72,8 @@ class TemplateStore:
             text = self.read(name)
             data, node = document(text)
             root = node if kind == 'list' else member(node, 'template')
+            if root is not None and root.tag.startswith('!'):
+                root = None
             if isinstance(root, yaml.ScalarNode) and root.tag == 'tag:yaml.org,2002:null':
                 root = None
             items = []
@@ -120,6 +122,7 @@ class TemplateStore:
             if data is not None and not isinstance(data, dict):
                 raise ValueError('Package must be a mapping: ' + name)
             if isinstance(data, dict) and isinstance(data.get('template'), dict) and '$haTag' in data['template']:
+                source(name, 'package')
                 templates(data['template'], name)
             else:
                 source(name, 'package')

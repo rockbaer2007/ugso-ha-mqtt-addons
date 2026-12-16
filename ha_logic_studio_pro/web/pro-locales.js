@@ -2,6 +2,8 @@ import {messages as flowMessages} from './locales.js';
 
 const messages = {
   'HA-Template': ['HA template', 'Template HA'],
+  'Templates und Helfer bearbeiten': ['Edit templates and helpers', 'Modifier les modèles et assistants'],
+  'Templates und Helfer': ['Templates and helpers', 'Modèles et assistants'],
   'Sensoren grafisch erstellen': ['Create sensors visually', 'Créer des capteurs graphiquement'],
   'HA: bereit (zentral)': ['HA: ready (shared)', 'HA : prêt (partagé)'],
   'HA: wartet auf vollständigen Start': ['HA: waiting for startup', 'HA : attente du démarrage complet'],
