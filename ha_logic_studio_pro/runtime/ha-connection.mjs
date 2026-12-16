@@ -296,7 +296,10 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       try {
         candidate = await open();
         if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
-        for (const type of subscriptions) await candidate.subscribe(type);
+        for (const type of subscriptions) {
+          await candidate.subscribe(type);
+          if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
+        }
         if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
         if (!candidate.connected()) continue;
       } catch (error) {

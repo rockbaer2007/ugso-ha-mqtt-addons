@@ -17,11 +17,13 @@ function connectionFixture() {
  const sockets=[],events=[],errors=[],online=[];let release,reached;
  const pending=new Promise(resolve=>{reached=resolve;});
  class Socket extends EventTarget {
+  commands=[];
   constructor(){super();sockets.push(this);queueMicrotask(()=>this.receive({type:'auth_required'}));}
   receive(body){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(body)}));}
   close(){this.closed=true;this.dispatchEvent(new Event('close'));}
   send(raw){
    const command=JSON.parse(raw);
+   this.commands.push(command);
    const response=()=>this.receive(command.type==='auth'?{type:'auth_ok'}:{type:'result',id:command.id,success:true,
     result:command.type==='get_config'?{state:'RUNNING',time_zone:'UTC'}:command.type==='get_states'?[]:null});
    if(command.type==='call_service'||sockets.length>1&&command.event_type==='probe_event') {release=response;reached();}
@@ -29,7 +31,7 @@ function connectionFixture() {
   }
  }
  return {sockets,events,errors,online,pending,release:()=>release(),
-  connect:()=>connectHomeAssistant({token:'offline-only',readable:[],writable:['rest_command.probe'],events:['probe_event']},
+  connect:()=>connectHomeAssistant({token:'offline-only',readable:[],writable:['rest_command.probe'],events:['probe_event','later_event']},
    e=>events.push(e),e=>errors.push(e),Socket,value=>online.push(value))};
 }
 test('closing a project rejects late HTTP completion and blocks new subscriptions and reads',async()=>{
@@ -43,11 +45,12 @@ test('closing a project rejects late HTTP completion and blocks new subscription
  await sleep(10);assert.deepEqual(f.events,[]);assert.deepEqual(f.errors,[]);
 });
 test('stop during restored subscription cannot resurrect a closed HA connection',async()=>{
- const f=connectionFixture(),ha=await f.connect();ha.start();ha.subscribe('probe_event');
+ const f=connectionFixture(),ha=await f.connect();ha.start();ha.subscribe('probe_event');ha.subscribe('later_event');
  await sleep(5);f.sockets[0].close();await f.pending;
  ha.close();f.release();await sleep(20);
  assert.equal(ha.connected(),false);assert.equal(f.sockets[1].closed,true);
  assert.deepEqual(f.online,[false]);assert.deepEqual(f.errors,[]);
+ assert.equal(f.sockets[1].commands.some(c=>c.event_type==='later_event'),false);
 });
 test('timer durations reject NaN strings fractions negatives infinity overflow and zero intervals',async()=>{
  for(const value of [NaN,Infinity,-1,0.5,'100','bad',null,2147483648]) {
