@@ -2,7 +2,32 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.151** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.151) · [English](README.en.md)
+**Version 0.1.153** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.153) · [English](README.en.md)
+
+## Neu in 0.1.153
+
+**HA-Template** ergänzt den grafischen Editor im Stil des Funktionsplans: dieselbe Zeichenfläche, Raster, Verbindungen und Bausteinfarben. Der Ordnerbaum zeigt eingebundene Template-Dateien und die einzelnen Package-Dateien im Stil der Projektliste. Die Höhe nutzt den verfügbaren Bildschirmplatz; Palette und Eigenschaften lassen sich einklappen.
+
+Sensoren und Binärsensoren erstellen oder bestehende Vorlagen bearbeiten. Neue Einträge können an `template.yaml`, eine vorhandene Package-Datei ohne bisherigen Template-Abschnitt oder eine neue Datei im eingebundenen Package-Verzeichnis angehängt werden. Einfache Jinja-Ausdrücke werden zu Bausteinen; komplexe Vorlagen bleiben als Code erhalten. Auslöser, Aktionen und andere Package-Inhalte bleiben bestehen.
+
+Schreiben ist separat über **Templates bearbeiten** freizugeben. Vor dem Lesen wird gesichert. Speichern erfordert Änderungsvorschau, Prüfung der Dateiversion, gültige HA-Konfiguration und anschließendes Template-Neuladen. Bei fehlgeschlagener Konfigurationsprüfung wird die Originaldatei wiederhergestellt. Vorhandene Unique-IDs bleiben erhalten; Runtime-Freigaben werden nicht erweitert. Die Berechnung läuft anschließend direkt in HA.
+
+**Auf .193 mit HA 2026.12.2 geprüft (16.12.2026):** Anhängen an eine Template-Liste ohne `template:`-Wrapper; bestehendes Package ohne Template-Abschnitt ergänzen; vorhandenen Abschnitt ohne Duplikat erweitern; neue Package-Datei mit genau einem `template:`-Abschnitt. HA bestätigte 33.25, 41.25, 51.5 und 63.75 sowie automatische Aktualisierung von 6.25 auf 8.5. Konfliktschutz, erneutes Einlesen und DE/EN/FR geprüft. Alle 82 bisherigen Projekte, fünf Ordner und Optionen erhalten; vier eigene Beispiele ergänzt. Schreibfreigabe nach dem Test wieder aus.
+
+[Anleitung DE/EN/FR](docs/templates.md) · [Prüfbericht](TESTREPORT-0.1.153.md).
+
+**YAML-Code anzeigen** öffnet die vollständige geplante Zieldatei schreibgeschützt im Popup. Vorhandene Einträge und `template:`-Struktur sind vor dem Speichern sichtbar. **Code → Bausteine** und **Bausteine → Code** bezeichnen die jeweilige Übernahmerichtung im Editor; sie speichern nichts in HA.
+
+## Neu in 0.1.152
+
+Die App hält auch ohne laufende Projekte eine gemeinsame HA-WebSocket-Verbindung. JavaScript, TypeScript, Blocks JS, Funktionsplan und Sensorzustand-Brücke teilen Zustände und Bereitschaftsprüfung. Projekte verbinden sich erst nach HA `RUNNING` und dem vollständigen ersten Zustandsabbild. **Beim Projektstart** prüft benötigte Entitäten weiterhin zusätzlich; `unknown`, `unavailable` und fehlende Werte warten, `off` und `0` sind gültig.
+
+Jedes Projekt bleibt getrennt. Projektstopp beendet die gemeinsame Verbindung nicht. Nach Trennung werden Zustände und Abonnements erneuert; unbestätigte Schaltbefehle werden nicht automatisch wiederholt. Ein erfolgreicher Projektstart wird nicht nochmals ausgeführt. Projekte, IDs, Ordner, Optionen, Freigaben und Autostart-Auswahl bleiben erhalten. Die linke Statusanzeige ist DE/EN/FR. Einzelne REST-Anfragen bleiben unverändert; native Blocks-A-Automationen laufen weiter in HA.
+
+<!-- shared-ha-live-result -->
+Im finalen Stand 0.1.153 auf .193 unter HA 2026.12.2 geprüft: zentrale HA-Bereitschaft auch ohne laufende Projekte und nach App-Neuaufbau. Lokale Mehrprozess-, Start-, Rechte- und Wiederverbindungstests erfolgreich; bestehende Autostart-Auswahl erhalten.
+
+[DE/EN/FR](docs/shared-ha.md) · [TESTREPORT-0.1.152](TESTREPORT-0.1.152.md).
 
 ## Neu in 0.1.151
 

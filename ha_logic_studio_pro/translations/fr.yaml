@@ -1,4 +1,7 @@
 configuration:
+  template_editor_write:
+    name: Modifier les templates
+    description: Autorise les modifications vérifiées des fichiers template et package réellement inclus. Sauvegarde avant accès, aperçu des modifications, contrôle des conflits et validation HA obligatoires. Désactivé par défaut. Les autorisations de la runtime restent distinctes.
   runtime_read_all:
     name: READ – lire toutes les entités
     description: Autorise la lecture de toutes les entités. La liste READ est ignorée et ses entrées sont conservées. Désactivé par défaut.

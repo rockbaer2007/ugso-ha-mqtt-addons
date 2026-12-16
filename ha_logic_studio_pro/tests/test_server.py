@@ -7,8 +7,48 @@ from unittest.mock import Mock, patch
 import io
 import threading
 import yaml
+from shared_ha import SharedHA
 
 from server import RUNTIME_LOG_MAX_BYTES, ScriptRuntime, LogicServer, ProjectStore, runtime_source, public_entity, search_entities
+
+
+class SharedHATests(unittest.TestCase):
+    def process(self):
+        process = Mock()
+        process.poll.return_value = None
+        process.stdout = io.StringIO('{"type":"status","status":{"ready":false}}\n{"type":"listening"}\n')
+        process.stderr = io.StringIO('')
+        process.stdin = io.StringIO()
+        return process
+
+    def test_one_daemon_and_stable_capability_without_rewriting_config(self):
+        runtime = SharedHA(Path(__file__).resolve().parents[1])
+        config = {'token': 'unit-test-only', 'readable': ['sensor.test']}
+        before = json.dumps(config)
+        process = self.process()
+        with patch('shared_ha.subprocess.Popen', return_value=process) as popen:
+            a = runtime.ensure(config)
+            b = runtime.ensure(config)
+            self.assertEqual(popen.call_count, 1)
+            self.assertEqual(a['shared'], b['shared'])
+            self.assertEqual(json.dumps(config), before)
+            self.assertNotIn('secret', runtime.status())
+            self.assertNotIn('token', runtime.status())
+            sent = json.loads(process.stdin.getvalue())
+            self.assertEqual(sent['config'], config)
+            self.assertEqual(sent['port'], a['shared']['port'])
+            runtime.close()
+            process.terminate.assert_called_once()
+
+    def test_daemon_restart_keeps_worker_endpoint_and_capability(self):
+        runtime = SharedHA(Path(__file__).resolve().parents[1])
+        first, second = self.process(), self.process()
+        with patch('shared_ha.subprocess.Popen', side_effect=[first, second]):
+            a = runtime.ensure({'token':'unit-test-only'})
+            first.poll.return_value = 1
+            b = runtime.ensure({'token':'unit-test-only'})
+            self.assertEqual(a['shared'], b['shared'])
+            runtime.close()
 
 
 class BlocksAutostartTests(unittest.TestCase):
@@ -56,7 +96,7 @@ class BlocksAutostartTests(unittest.TestCase):
             server = LogicServer(('127.0.0.1', 0), directory, supervisor=True)
             options = {'readable': ['sensor.test'], 'writable': [], 'writeAll': False}
             try:
-                with patch.object(server, 'live_runtime_config', return_value=options), patch.object(server.runtime, 'control') as control:
+                with patch.object(server, 'shared_runtime_config', return_value=options), patch.object(server.runtime, 'control') as control:
                     server.start_configured_projects()
                 control.assert_called_once()
                 args, kwargs = control.call_args
@@ -91,7 +131,7 @@ class SensorBridgeTests(unittest.TestCase):
             config = {'token': 'unit-test-only', 'writeAll': False, 'writable': ['sensor.test']}
             process = Mock()
             process.poll.return_value = None
-            with patch.object(server, 'live_runtime_config', side_effect=lambda: config), patch('subprocess.Popen', return_value=process) as popen:
+            with patch.object(server, 'shared_runtime_config', side_effect=lambda: config), patch('subprocess.Popen', return_value=process) as popen:
                 server.sync_sensor_bridge()
                 self.assertEqual(popen.call_count, 1)
                 self.assertEqual(json.loads(process.stdin.write.call_args.args[0]), config)
@@ -110,7 +150,7 @@ class SensorBridgeTests(unittest.TestCase):
             process = Mock()
             process.poll.return_value = None
             server.sensor_bridge = process
-            with patch.object(server, 'live_runtime_config', side_effect=ValueError('invalid options')):
+            with patch.object(server, 'shared_runtime_config', side_effect=ValueError('invalid options')):
                 server.sync_sensor_bridge()
             process.terminate.assert_called_once()
             server.server_close()

@@ -65,7 +65,9 @@ export function sendtoCommand(operation, args, {mqttTopics, writeTargets, permit
 
 async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
   const {token} = config;
-  const socket = new Socket(endpoint);
+  const shared = config.shared;
+  if (shared && (!Number.isInteger(shared.port) || shared.port < 1 || shared.port > 65535 || typeof shared.secret !== 'string' || shared.secret.length < 32)) throw Error('Ungültige zentrale HA-Verbindung.');
+  const socket = new Socket(shared ? `ws://127.0.0.1:${shared.port}` : endpoint);
   const {readable: allowed, events: permittedEvents, writable: writeTargets, mqttTopics} = runtimePermissions(config);
   const sendtoPermissions = {mqttTopics, writeTargets, permittedEvents};
   const states = new Map();
@@ -91,7 +93,7 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
     socket.addEventListener('message', message => {
       try {
         const reply = JSON.parse(message.data);
-        if (reply.type === 'auth_required') socket.send(JSON.stringify({type: 'auth', access_token: token}));
+        if (reply.type === 'auth_required') socket.send(JSON.stringify({type: 'auth', access_token: shared ? shared.secret : token}));
         else if (reply.type === 'auth_ok') resolve();
         else if (reply.type === 'auth_invalid') reject(new Error('HA-WebSocket-Anmeldung abgelehnt.'));
       } catch { rejectConnection(); }
@@ -140,7 +142,7 @@ async function openHomeAssistant(config, dispatch, fail, disconnected, Socket) {
   let authTimeout;
   try {
     await Promise.race([authenticated, new Promise((_, reject) => {
-      authTimeout = setTimeout(() => reject(new Error('Zeitlimit für HA-WebSocket-Anmeldung.')), 8000);
+      authTimeout = setTimeout(() => reject(new Error('Zeitlimit für HA-WebSocket-Anmeldung.')), shared ? 65000 : 8000);
     })]);
     const config = await send({type: 'get_config'});
     if (allowed.all || allowed.size) {
@@ -263,7 +265,7 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
   const writeSensorState = createSensorStateWriter(config);
   const subscriptions = new Set();
   const {readable: entities, events: permittedEvents} = runtimePermissions(config);
-  let current, previous, started = false, reconnecting = false;
+  let current, previous, started = false, reconnecting = false, disposed = false;
   const notifications = createNotificationRequests(config, {
     subscribe: async type => {
       if (!current) throw Error('HA disconnected');
@@ -277,6 +279,7 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
   });
   const open = () => openHomeAssistant(config, event => { notifications.dispatch(event);dispatch(event); }, fail, lost, Socket);
   async function lost(error) {
+    if (disposed) return;
     notifications.disconnect();
     if (current) previous = current.snapshot();
     current = undefined;
@@ -285,9 +288,11 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
     connectionChanged(false, error);
     for (let delay = 1000; ; delay = Math.min(delay * 2, 30000)) {
       await new Promise(resolve => setTimeout(resolve, delay));
+      if (disposed) return;
       let candidate;
       try {
         candidate = await open();
+        if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
         for (const type of subscriptions) await candidate.subscribe(type);
         if (!candidate.connected()) continue;
       } catch (error) {
@@ -315,11 +320,12 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       current = await open();
       break;
     } catch (error) {
-      if (!config.startupRetry || attempt >= 9) throw error;
+      if (!config.shared && (!config.startupRetry || attempt >= 9)) throw error;
       await new Promise(resolve => setTimeout(resolve, Math.min(1000 * 2 ** attempt, 15000)));
     }
   }
   return {
+    close() { disposed = true; notifications.disconnect(); current?.close(new Error('Runtime stopped')); current = undefined; },
     waitForReady: (ids = []) => waitForHomeAssistant({connected: () => Boolean(current?.connected()),
       status: () => current?.coreStatus(), state: id => current?.state(id)}, ids),
     coreStatus: () => current?.coreStatus(),

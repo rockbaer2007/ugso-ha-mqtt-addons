@@ -1,4 +1,5 @@
 @import url('./entity-picker.css?v=0.1.131');
+@import url('./template-icon.css?v=0.1.153');
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #0e1726; color: #e4edf9; }
 body { margin: 0; }
@@ -125,15 +126,15 @@ aside { display: flex; flex-direction: column; min-width: 0; padding: 0 .75rem .
 #project-filters [data-script-type][aria-pressed="true"] .project-type-icon { filter: drop-shadow(0 0 .2rem currentColor); }
 #projects .empty-project-filter { color: #a7bfdc; font-size: .85rem; }
 #projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; overflow: hidden auto; scrollbar-gutter: stable; padding-bottom: .45rem; }
-#projects summary { display: flex; align-items: center; gap: .3rem; list-style: none; cursor: pointer; padding: .25rem 0; font-size: .85rem; }
-#projects summary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-tree summary { display: flex; align-items: center; gap: .3rem; list-style: none; cursor: pointer; padding: .25rem 0; font-size: .85rem; }
+.project-tree summary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #projects .project-folder-rename { display: grid; place-items: center; flex: none; width: 1.65rem; padding: .2rem; margin-left: auto; border: 0; background: transparent; }
 #projects .project-folder-rename:not(:disabled):hover { background: #a2ccff26; }
 #projects .project-folder-rename svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-#projects summary::-webkit-details-marker { display: none; }
-#projects .project-folder-icon { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-#projects details:not([open]) > summary .folder-open,
-#projects details[open] > summary .folder-closed { display: none; }
+.project-tree summary::-webkit-details-marker { display: none; }
+.project-tree .project-folder-icon { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.project-tree details:not([open]) > summary .folder-open,
+.project-tree details[open] > summary .folder-closed { display: none; }
 #projects .folder-label-common { color: #fff1a6; }
 #projects .folder-label-global { color: #89e6a0; }
 @media (prefers-color-scheme: light) {
@@ -141,10 +142,10 @@ aside { display: flex; flex-direction: column; min-width: 0; padding: 0 .75rem .
   #projects .folder-label-common { color: #664900; background: #fff3c4; }
   #projects .folder-label-global { color: #17542c; background: #e0f6e6; }
 }
-#projects .project-row { display: flex; min-width: 0; height: 28px; }
-#projects .project-row:hover { background: #1a283b; }
-#projects .project-row:has(.project-row-name[aria-current="true"]) { background: #23497c; }
-#projects .project-row-name {
+.project-tree .project-row { display: flex; min-width: 0; height: 28px; }
+.project-tree .project-row:hover { background: #1a283b; }
+.project-tree .project-row:has(.project-row-name[aria-current="true"]) { background: #23497c; }
+.project-tree .project-row-name {
   min-width: 0;
   flex: 1;
   padding: 0 .4rem 0 .55rem;
@@ -156,18 +157,18 @@ aside { display: flex; flex-direction: column; min-width: 0; padding: 0 .75rem .
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#projects .project-row-actions { display: flex; align-self: stretch; flex: none; gap: .15rem; margin-left: auto; }
-#projects .project-row-actions button { display: grid; place-items: center; width: 1.65rem; padding: 0; border: 0; background: transparent; }
-#projects .project-row-actions button:not(:disabled):hover { background: #a2ccff26; }
-#projects .project-row button:focus-visible { outline-offset: -2px; }
-#projects .project-row-actions svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.project-tree .project-row-actions { display: flex; align-self: stretch; flex: none; gap: .15rem; margin-left: auto; }
+.project-tree .project-row-actions button { display: grid; place-items: center; width: 1.65rem; padding: 0; border: 0; background: transparent; }
+.project-tree .project-row-actions button:not(:disabled):hover { background: #a2ccff26; }
+.project-tree .project-row button:focus-visible { outline-offset: -2px; }
+.project-tree .project-row-actions svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #projects [data-project-run] { color: #ff6767; }
 #projects [data-project-run="running"] { color: #7de1a1; opacity: 1; }
 #projects [data-project-delete] { color: #fff; }
 #projects :is([data-project-run], [data-project-delete]) svg { fill: currentColor; stroke: none; }
-#projects details details > summary { margin-left: .75rem; }
-#projects details details .project-row-name { padding-left: 1.3rem; }
-#projects button { text-align: left; overflow-wrap: anywhere; }
+.project-tree details details > summary { margin-left: .75rem; }
+.project-tree details details .project-row-name { padding-left: 1.3rem; }
+.project-tree button { text-align: left; overflow-wrap: anywhere; }
 #editor { padding: .8rem; }
 #editor iframe { width: 100%; height: 78vh; border: 0; }
 .editor-toolbar { padding-left: 0; }
@@ -273,6 +274,7 @@ dialog::backdrop { background: #080d16b8; }
 :is(.cards [value="javascript"], [data-script-type="javascript"]) { --script-color: #f6d66c; }
 :is(.cards [value="typescript"], [data-script-type="typescript"]) { --script-color: #86c5ff; }
 :is(.cards [value="yaml"], [data-script-type="yaml"]) { --script-color: #82dfc8; }
+:is(.cards [value="template"], [data-script-type="template"]) { --script-color: #4cc9d7; }
 :is(.card-icon, .project-type-icon) { color: var(--script-color); }
 .project-type-icon { display: inline-block; min-width: 1.15em; text-align: center; font-weight: 750; }
 :is(.cards [value="blocks"], .cards [value="blocks-js"], [data-script-type="blocks"], [data-script-type="blocks-js"]) {
@@ -373,3 +375,23 @@ dialog.virtual-points-dialog { width: min(76rem, calc(100% - 2rem)); max-width: 
 @media(max-width: 1000px) { .virtual-point-row { grid-template-columns: minmax(9rem, 1.5fr) minmax(4rem, .5fr) minmax(6rem, 1fr); } .virtual-point-mapping { grid-column: 1 / 3; } .virtual-point-actions { grid-column: 3; } }
 @media(max-width: 600px) { .virtual-point-row { grid-template-columns: minmax(0, 1fr); } .virtual-point-mapping, .virtual-point-actions { grid-column: auto; } .virtual-point-tree details { margin-left: .2rem; padding-left: .3rem; } }
 @media(max-width: 600px) { .virtual-point-head { display: none; } }
+:root .studio-ha-status { margin: 4px 10px 8px; padding: 6px 8px; font-size: 12px; color: #ffcb66; border-left: 2px solid currentColor; overflow-wrap: anywhere; }
+:root .studio-ha-status[data-ready="true"] { color: #59d6ad; }
+/* HA templates use the same function-plan canvas inside an isolated editor. */
+.work-area:has(.template-tools){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+.work-area:has(.template-tools)>:is(.top,#tabs){flex:none}
+.work-area:has(.template-tools) #editor-layout{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.work-area:has(.template-tools) #editor-layout[data-dock="right"]{grid-template-rows:minmax(0,1fr)}
+.work-area:has(.template-tools) #editor{min-height:0;height:100%;overflow:hidden;display:flex;flex-direction:column}
+.work-area:has(.template-tools) #protocol{min-height:5rem;max-height:18dvh;overflow:auto;flex:none}
+.work-area:has(.template-tools) #editor-layout[data-dock="right"] #protocol{height:100%;max-height:none;align-self:stretch}
+.template-tools{display:flex;flex:1;flex-direction:column;min-height:0;height:100%;padding:0!important}
+#editor .template-frame{border:0;width:100%;height:100%;min-height:0;flex:1;display:block;background:var(--page,#0b1320)}
+#ha-template-tree details{margin:2px 0}
+#ha-template-tree>details{border-top:1px solid #324155;padding-top:8px}
+#ha-template-tree summary>.project-row-actions{margin-left:auto}
+#ha-template-tree .project-type-icon{color:#4cc9d7;font-size:.75rem;margin-right:4px}
+#ha-template-tree p{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.template-new-dialog form{display:grid;gap:12px;min-width:min(420px,80vw)}
+.template-new-dialog label{display:grid;gap:5px}
+.template-new-dialog p{max-width:450px}

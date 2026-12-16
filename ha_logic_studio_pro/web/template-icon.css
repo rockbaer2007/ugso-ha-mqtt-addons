@@ -1,0 +1,11 @@
+.template-type-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: #4cc9d7;
+  background: currentColor;
+  vertical-align: -.15em;
+  -webkit-mask: url('./template.svg') center / contain no-repeat;
+  mask: url('./template.svg') center / contain no-repeat;
+}

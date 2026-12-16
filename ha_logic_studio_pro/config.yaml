@@ -1,5 +1,5 @@
 name: HA Logic Studio Pro
-version: "0.1.151"
+version: "0.1.153"
 slug: ha_logic_studio_pro
 description: Logikeditor und Runtime für Home Assistant mit Funktionsplan, Rules, Blocks, HA-YAML, JavaScript und TypeScript
 stage: stable
@@ -24,6 +24,7 @@ options:
   runtime_events: []
   runtime_mqtt_all: false
   runtime_mqtt_topics: []
+  template_editor_write: false
 schema:
   runtime_read_all: bool
   runtime_read_entities:
@@ -37,7 +38,8 @@ schema:
   runtime_mqtt_all: bool
   runtime_mqtt_topics:
     - str
+  template_editor_write: bool
 map:
   - type: homeassistant_config
-    read_only: true
+    read_only: false
     path: /ha-config

@@ -9,20 +9,22 @@ import {openVirtualPoints,setVirtualMapping} from './virtual-points.js';
 import {parseDocument} from './vendor/pro-yaml.js';
 import {makeYaml, validateYaml, importHaJson, readRuleFields, makeRulesJavaScript, ruleWeekdays, maxRuleGroupDepth} from './pro-yaml-model.js?v=0.1.100';
 import {connectLanguage, locales, translate} from './i18n.js';
-import {translatePro} from './pro-locales.js?v=0.1.151';
+import {translatePro} from './pro-locales.js?v=0.1.152';
 import {mountCodeEditor} from './vendor/pro-code.js';
 import {mountYamlEditor} from './vendor/yaml-editor.js?v=0.1.92';
 import {checkHaYaml} from './yaml-ha-check.js?v=0.1.91';
-import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.151';
+import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.152';
+import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate,mountTemplateProject} from './template-studio.js';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
+const templateTree = $('ha-template-tree');
 const studioLayout = $('studio-layout');
 const projectSidebar = $('project-sidebar');
 const projectSplitter = $('project-splitter');
 const projects = new Map();
 const openTabs = new Set();
-const icons = {yaml: '{ }', rules: 'ϟ', blocks: '', 'blocks-js': '', flow: '', javascript: 'JS', typescript: 'TS'};
+const icons = {yaml: '{ }', rules: 'ϟ', blocks: '', 'blocks-js': '', flow: '', javascript: 'JS', typescript: 'TS', template:''};
 const runnable = type => ['javascript', 'typescript', 'blocks-js', 'flow'].includes(type);
 const checkpoints = new Map();
 const unsavedProjects = new Set();
@@ -456,7 +458,7 @@ const projectFilters = [
 function scriptTypeButton(type, action) {
   const control = button('', action);
   const icon = element('span', icons[type]);
-  icon.className = 'project-type-icon';
+  icon.className = 'project-type-icon' + (type === 'template' ? ' template-type-icon' : '');
   icon.setAttribute('aria-hidden', 'true');
   control.dataset.scriptType = type;
   control.append(icon);
@@ -549,6 +551,19 @@ function syncRuntime(next) {
 }
 
 let runtimePollGeneration = 0;
+async function pollSharedHA() {
+  try {
+    const response = await fetch('./api/ha-runtime');
+    if (!response.ok) return;
+    const status = await response.json();
+    const label = $('ha-runtime-status');
+    if (!label) return;
+    const text = status.ready ? 'HA: bereit (zentral)' : status.connected ? 'HA: wartet auf vollständigen Start' : 'HA: Verbindung wird hergestellt';
+    label.textContent = translatePro(text, locale);
+    label.dataset.ready = String(status.ready === true);
+    label.hidden = !status.running;
+  } catch {}
+}
 async function pollRuntime() {
   if (runtimeRequest || protocolClearing) return;
   const generation = runtimePollGeneration;
@@ -594,6 +609,8 @@ async function controlRuntime(id, command) {
 
 void pollRuntime();
 setInterval(pollRuntime, 1500);
+setInterval(pollSharedHA, 1500);
+pollSharedHA();
 
 function editorTools(row, project, {undo, redo} = {}) {
   const left = element('div'), right = element('div');
@@ -1402,8 +1419,8 @@ function renderProjectList() {
     filter.setAttribute('aria-pressed', String(filter.dataset.filter === projectFilter?.id));
   }
   const query = searchProjects.value.trim().toLocaleLowerCase();
-  const visible = [...projects].filter(([id, project]) => sortingProjects ||
-    ((!projectFilter || projectFilter.matches(project, id)) && project.name.toLocaleLowerCase().includes(query)));
+  const visible = [...projects].filter(([id, project]) => project.type !== 'template' && (sortingProjects ||
+    ((!projectFilter || projectFilter.matches(project, id)) && project.name.toLocaleLowerCase().includes(query))));
   const list = $('projects');
   list.replaceChildren();
   let rootGroup;
@@ -1465,6 +1482,16 @@ function renderProjectList() {
     emptyFilter.className = 'empty-project-filter';
     list.append(emptyFilter);
   }
+  list.append(templateTree);
+  renderTemplateTree(templateTree,projects,{locale,open:openTemplateSource,show,refresh:refreshTemplates,query,active});
+}
+
+async function refreshTemplates(){
+  try { await refreshTemplateSources(); renderProjectList(); }
+  catch(error) { projectMessage(error.message); }
+}
+function openTemplateSource(source,item){
+  add({type:'template',name:item.name,folder:'',graph:{source:{path:source.path,key:item.key,revision:source.revision},domain:item.domain,config:item.config,shared:item.shared,readOnly:item.editable===false,plan:{blocks:[],links:[]}}});
 }
 
 function refreshTabSaveState() {
@@ -1548,6 +1575,11 @@ function show(id, refresh = false) {
   renderProtocol();
   const project = projects.get(id);
   if (!checkpoints.has(id)) checkpoints.set(id, snapshot(project));
+  if (project.type === 'template') {
+    const panel=element('section');panel.className='project-panel template-tools';editor.prepend(panel);
+    mountTemplateProject(panel,project,{locale,changed:()=>{refreshTabSaveState();},saved:refreshTemplates,saveDraft:()=>commitEditor(id)});
+    return;
+  }
   if (project.type === 'flow') {
     const panel = element('section');
     panel.className = 'project-panel flow-tools';
@@ -1666,7 +1698,7 @@ function show(id, refresh = false) {
       flowFrame = element('iframe');
       flowProjectId = id;
       flowFrame.title = 'Funktionsplan';
-      flowFrame.src = './funktionsplan.html?v=0.1.151&pro=' + locale;
+      flowFrame.src = './funktionsplan.html?v=0.1.152&pro=' + locale;
       flowFrame.addEventListener('pro-fbd-ready', () => { loadFlow(); syncOutput(); syncLanguage(); });
       flowFrame.addEventListener('load', () => {
         const doc = flowFrame.contentDocument;
@@ -2657,7 +2689,7 @@ async function renderBlocks(panel, project, id) {
   panel.append(workspace);
   try {
     const [{mountBlocks, importIoBroker, validateBlockSnapshot}, callmebotCatalogs] = await Promise.all([
-      import('./vendor/pro-blocks.js?v=0.1.151'),
+      import('./vendor/pro-blocks.js?v=0.1.152'),
       project.type === 'blocks-js' ? fetch('./api/callmebot', {signal: AbortSignal.timeout(3000)})
         .then(response => response.ok ? response.json() : {}).catch(() => ({})) : {},
     ]);
@@ -3076,6 +3108,9 @@ $('project-dialog').onclose = () => {
       chooseProjectDetails({type: 'flow', name: 'Funktionsplan', graph: {plan: emptyPlan()}});
       break;
     }
+    case 'template':
+      chooseNewTemplate(locale).then(draft=>{if(draft)add(draft);}).catch(error=>projectMessage(error.message));
+      break;
     case 'javascript':
       chooseProjectDetails({type: 'javascript', name: 'Neues JavaScript', running: false, source:
         'const motion = ha.readState("binary_sensor.bewegung");\nif (motion === "on") ha.callAction("light.turn_on", "light.flur");\nha.log(motion);\n'});
@@ -3115,6 +3150,7 @@ const empty = element('p', 'Ein Skript aus der Projektliste öffnen oder mit ＋
 empty.className = 'empty-editor';
 editor.append(empty);
 await restoreProjects();
+void refreshTemplates();
 syncExpertMode();
 renderProjectList();
 syncLanguage();
@@ -3134,10 +3170,12 @@ const language = connectLanguage({
   translateText: translatePro,
   setLanguage: value => {
     locale = value;
+    pollSharedHA();
     try { localStorage.setItem(languageKey, value); } catch {}
     syncLanguage();
     refreshTabSaveState();
     const project = projects.get(active);
-    if (['blocks', 'blocks-js', 'rules'].includes(project?.type)) show(active, true);
+    if (['blocks', 'blocks-js', 'rules', 'template'].includes(project?.type)) show(active, true);
+    else renderProjectList();
   },
 });

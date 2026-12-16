@@ -1,5 +1,25 @@
 # HA Logic Studio Pro
 
+## 0.1.153 – 16.12.2026
+
+- „YAML-Code anzeigen“ als schreibgeschütztes Popup für die vollständige geplante Zieldatei; eindeutige Richtungsbeschriftungen „Code → Bausteine“ und „Bausteine → Code“ in DE/EN/FR.
+
+- HA-Template als neuer Editor mit derselben Funktionsplan-Zeichenfläche, typgeprüften Anschlüssen und 27 wiederverwendeten Wertbausteinen sowie Jinja- und Template-Ausgang.
+- Automatisch erkannte Template-Dateien und Packages im kompakten Projektbaum mit Ordnersymbolen; neue Templates auch in bestehende Package-Dateien ohne Template-Abschnitt einfügen.
+- Einfache Jinja-Ausdrücke verlustfrei als Rechenplan einlesen; komplexe Vorlagen als Code erhalten. Gemeinsame Auslöser/Aktionen, andere Package-Abschnitte und bestehende Unique-IDs erhalten.
+- Separate Schreibfreigabe, Sicherung vor Dateizugriff, exakte Änderungsvorschau, Konfliktprüfung, atomare Speicherung, HA-Konfigurationsprüfung mit Rücknahme bei Fehler und Template-Neuladen.
+- Dynamische Editorhöhe bis zum unteren Fensterrand, einklappbare Palette/Eigenschaften und DE/EN/FR. Projekte, Optionen und Autostart bleiben erhalten.
+- Auf .193 unter HA 2026.12.2 alle vier Datei-/Package-Fälle, echte Dezimalzustände, automatische Aktualisierung, Konfliktschutz und DE/EN/FR geprüft. Alle 82 bisherigen Projekte, fünf Ordner und Optionen erhalten; Schreibfreigabe anschließend aus.
+- HTTP-kompatible ID-Erzeugung und direkte Synchronisierung der Werteingaben mit YAML. Nach Codeänderung Funktionsplan ausdrücklich aktualisieren; Quelldatei neu einlesen mit erhaltenem Konfliktschutz.
+
+## 0.1.152 – 13.12.2026
+
+- Gemeinsame dauerhafte HA-WebSocket-Verbindung und Zustandsabbild für JavaScript, TypeScript, Blocks JS, Funktionsplan und Sensorzustand-Brücke.
+- Gemeinsame Bereitschaftsprüfung vor Projektanmeldung: HA RUNNING und vollständige erste Zustände. Benötigte Entitäten werden weiterhin projektbezogen geprüft.
+- Wiederverbindung mit frischen Zuständen und Ereignissen; unbestätigte Schaltbefehle werden nicht automatisch wiederholt.
+- Statusanzeige DE/EN/FR und credentialfreie Diagnose; Projekte, IDs, Optionen und Freigaben erhalten.
+- Mehrprozess-, Start-, Rechte-, Snapshot- und Wiederverbindungstests; Live-Prüfung auf .193 im Prüfbericht.
+
 ## 0.1.151 – 04.12.2026
 
 - STATE_OUT: neuer numerischer Modus Sensorzustand mit Dezimalzahlen, erhaltener Attributstruktur, HA-Auswahl und bestehenden WRITE-Freigaben. Kein zusätzlicher Helfer erforderlich.

@@ -17,7 +17,11 @@ from urllib.parse import parse_qs, quote, urlsplit
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 import webbrowser
+import yaml
 from ha_import import SourceReader,parse_documents
+from ha_templates import TemplateStore
+from template_parser import template_plan
+from shared_ha import SharedHA
 
 ROOT = Path(__file__).resolve().parent
 VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
@@ -164,7 +168,7 @@ class ProjectStore(Store):
                     if not isinstance(value, str):
                         raise ValueError('Ungültiger Ordner.')
                 elif not re.fullmatch(r'[0-9]{1,15}', entry_id) or not isinstance(value, dict) or not isinstance(value.get('name'), str) or value.get('type') not in (
-                        'yaml', 'rules', 'blocks', 'blocks-js', 'flow', 'javascript', 'typescript'):
+                        'yaml', 'rules', 'blocks', 'blocks-js', 'flow', 'javascript', 'typescript', 'template'):
                     raise ValueError('Ungültiges Projekt.')
                 if key == 'projects' and (type(value.get('autostart', False)) is not bool or
                         (value.get('autostart') and value['type'] not in ('javascript', 'typescript', 'flow', 'blocks-js'))):
@@ -446,15 +450,18 @@ class ScriptRuntime:
 class LogicServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, data_dir, supervisor=False, demo=False, config_root=None):
+    def __init__(self, address, data_dir, supervisor=False, demo=False, config_root=None, template_write=False):
         super().__init__(address, Handler)
         self.store = Store(data_dir)
         self.projects = ProjectStore(data_dir)
         self.runtime = ScriptRuntime(Path(data_dir) / 'runtime-logs')
+        self.shared_ha = SharedHA(ROOT)
         self.next_log_prune = 0
         self.runtime.memory_root = Path(data_dir).resolve() / 'fbd-memory'
         self.supervisor, self.demo = supervisor, demo
         self.sources=SourceReader(config_root,Path(data_dir)/'ha-source-backups') if config_root else None
+        self.templates = TemplateStore(config_root, Path(data_dir)/'ha-template-backups') if config_root else None
+        self.template_write = template_write
         self.runtime_options = Path(data_dir) / 'options.json'
         self.entity_lock = threading.Lock()
         self.entity_cache = []
@@ -464,6 +471,29 @@ class LogicServer(ThreadingHTTPServer):
         self.sensor_bridge = None
         self.sensor_bridge_config = None
         self.next_bridge_check = 0
+
+    def template_write_enabled(self):
+        if not self.supervisor:
+            return self.template_write
+        options = json.loads(self.runtime_options.read_text(encoding='utf-8')) if self.runtime_options.exists() else {}
+        return options.get('template_editor_write') is True
+
+    def template_ha(self, path, payload, raw=False):
+        if not self.supervisor or not os.environ.get('SUPERVISOR_TOKEN'):
+            raise ValueError('Live template preview and configuration check require Home Assistant')
+        request = Request('http://supervisor/core/api/' + path, data=json.dumps(payload).encode('utf-8'),
+                          headers={'Authorization': 'Bearer '+os.environ['SUPERVISOR_TOKEN'],
+                                   'Content-Type': 'application/json'}, method='POST')
+        with build_opener(NoRedirect).open(request, timeout=60) as response:
+            result = response.read(MAX_BODY + 1)
+        if len(result) > MAX_BODY:
+            raise ValueError('HA response too large')
+        return result.decode('utf-8') if raw else json.loads(result)
+
+    def validate_template_config(self):
+        result = self.template_ha('config/core/check_config', {})
+        if not isinstance(result, dict) or result.get('result') != 'valid':
+            raise ValueError('HA configuration is invalid')
 
     def service_actions(self):
         now = monotonic()
@@ -506,7 +536,7 @@ class LogicServer(ThreadingHTTPServer):
 
     def sync_sensor_bridge(self):
         try:
-            config = self.live_runtime_config()
+            config = self.shared_runtime_config()
             enabled = config['writeAll'] or bool(config['writable'])
             if self.sensor_bridge and self.sensor_bridge.poll() is None and config == self.sensor_bridge_config:
                 return
@@ -539,7 +569,12 @@ class LogicServer(ThreadingHTTPServer):
     def server_close(self):
         self.stop_sensor_bridge()
         self.runtime.close()
+        self.shared_ha.close()
         super().server_close()
+
+    def shared_runtime_config(self):
+        config = self.live_runtime_config()
+        return self.shared_ha.ensure(config) if config is not None else None
 
     def start_configured_projects(self):
         if not self.supervisor:
@@ -547,7 +582,7 @@ class LogicServer(ThreadingHTTPServer):
         for user, project_id, project in self.projects.autostart_projects():
             try:
                 source, language = runtime_source(project)
-                options = self.live_runtime_config()
+                options = self.shared_runtime_config()
                 libraries = shared_scripts(self.projects.read(user), project.get('sharedScripts', []), project_id)
                 self.runtime.control(user, project_id, 'start', source, language,
                                      {**options, 'startupRetry': True}, libraries, project_snapshot=project)
@@ -801,6 +836,12 @@ class Handler(SimpleHTTPRequestHandler):
             elif route.path == '/api/pro-runtime' and self.runtime_user():
                 user = self.user()
                 self.reply(200, self.server.runtime.status(user, lambda: self.server.projects.read(user)))
+            elif route.path == '/api/ha-runtime' and self.runtime_user():
+                self.reply(200, self.server.shared_ha.status())
+            elif route.path == '/api/ha-templates' and self.runtime_user():
+                result = self.server.templates.catalog() if self.server.templates else {'sources': [], 'packageDirectories': []}
+                self.reply(200, {**result, 'writeEnabled': self.server.template_write_enabled(),
+                                 'connected': self.server.supervisor})
             elif route.path == '/api/ha-sources':
                 if not self.server.sources:raise ValueError('Kein HA-Konfigurationsordner eingebunden. YAML-Datei oder Text importieren.')
                 kind=parse_qs(route.query).get('kind',['automation'])[0]
@@ -861,6 +902,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/pro-yaml-link':
             self.control_yaml_link()
             return
+        if path in ('/api/ha-templates/review', '/api/ha-templates/save', '/api/ha-templates/preview', '/api/ha-templates/parse'):
+            self.control_templates(path.rsplit('/', 1)[-1])
+            return
         if path!='/api/parse-ha':
             self.reply(404,{'error':'Nur lesender YAML-Import erlaubt.'});return
         try:
@@ -874,6 +918,40 @@ class Handler(SimpleHTTPRequestHandler):
 
     def runtime_user(self):
         return not self.server.supervisor or bool(self.headers.get('X-Remote-User-Id'))
+
+    def control_templates(self, command):
+        if not self.runtime_user():
+            self.reply(403, {'error': 'Benutzerkennung fehlt.'})
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= MAX_BODY:
+                raise ValueError('Maximal 1 MB.')
+            payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict):
+                raise ValueError('JSON object required')
+            if command == 'parse':
+                result = template_plan(payload.get('template'))
+            elif command == 'preview':
+                text = payload.get('template')
+                if not isinstance(text, str) or not text or len(text) > 20000:
+                    raise ValueError('Template required (maximum 20 KB)')
+                result = {'result': self.server.template_ha('template', {'template': text}, raw=True)}
+            elif not self.server.templates:
+                raise ValueError('Kein HA-Konfigurationsordner eingebunden.')
+            elif command == 'review':
+                result = self.server.templates.review(payload)
+            else:
+                if not self.server.template_write_enabled():
+                    self.reply(403, {'error': 'Template-Schreibfreigabe in den App-Einstellungen aktivieren.'})
+                    return
+                result = self.server.templates.save(payload, self.server.validate_template_config,
+                    lambda: self.server.template_ha('services/template/reload', {}))
+            self.reply(200, result)
+        except (ValueError, TypeError, KeyError) as error:
+            self.reply(400, {'error': str(error) or 'Ungültiges Template.'})
+        except (OSError, yaml.YAMLError):
+            self.reply(503, {'error': 'Template-Datei oder Home Assistant nicht verfügbar.'})
 
     def control_yaml_link(self):
         if not self.server.supervisor or not self.runtime_user() or not os.environ.get('SUPERVISOR_TOKEN'):
@@ -933,7 +1011,7 @@ class Handler(SimpleHTTPRequestHandler):
                 source, language = runtime_source(project, payload.get('source'))
                 libraries = shared_scripts(saved, project.get('sharedScripts', []), project_id)
                 self.server.runtime.control(user, project_id, command, source, language,
-                                            self.server.live_runtime_config(), libraries, project_snapshot=project)
+                                            self.server.shared_runtime_config(), libraries, project_snapshot=project)
             self.reply(200, self.server.runtime.status(user, lambda: self.server.projects.read(user)))
         except (ValueError, UnicodeError) as error:
             self.reply(400, {'error': str(error)})
@@ -1036,6 +1114,8 @@ def main():
         if not args.no_browser and not args.ha_app:
             webbrowser.open(f'http://127.0.0.1:{args.port}/')
         try:
+            if server.supervisor:
+                server.sync_sensor_bridge()
             server.start_configured_projects()
             server.serve_forever()
         except KeyboardInterrupt:

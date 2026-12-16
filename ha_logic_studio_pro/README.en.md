@@ -2,7 +2,32 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.151** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.151) · [Deutsch](README.md)
+**Version 0.1.153** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.153) · [Deutsch](README.md)
+
+## New in 0.1.153
+
+**HA template** adds a visual editor using the function-plan canvas, grid, connections and block colors. Included template files and individual packages appear in the same compact folder tree as projects. The editor fills the available screen height; the palette and properties panels can be collapsed.
+
+Create sensors and binary sensors or edit existing templates. Append new entries to `template.yaml`, an existing package without a template section, or a new file in an included package directory. Simple Jinja expressions become connected blocks; complex templates remain editable code. Shared triggers, actions and unrelated package sections are retained.
+
+Enable **Edit templates** separately to write files. Files are backed up before reading. Saving requires an exact change review, file revision check, successful HA configuration check and template reload. Failed validation restores the original file. Existing unique IDs are preserved and runtime permissions remain unchanged. The resulting calculation runs directly in HA.
+
+**Verified on .193 with HA 2026.12.2 (16 December 2026):** appending to a template list without a `template:` wrapper; adding the section to an existing package; extending an existing section without duplication; and creating a new package with exactly one `template:` section. HA confirmed 33.25, 41.25, 51.5 and 63.75, plus automatic updates from 6.25 to 8.5. Conflict protection, source reload and DE/EN/FR verified. All 82 existing projects, five folders and options preserved; four examples added. Write permission disabled again after testing.
+
+[DE/EN/FR guide](docs/templates.md) · [Test report](TESTREPORT-0.1.153.md).
+
+**Show YAML code** opens the complete planned destination file in a read-only popup. Existing entries and the `template:` structure are visible before saving. **Code → blocks** and **Blocks → code** identify the transfer direction inside the editor; neither saves to HA.
+
+## New in 0.1.152
+
+The app maintains one shared HA WebSocket even without running projects. JavaScript, TypeScript, Blocks JS, function plans and the sensor-state bridge share states and readiness checks. Projects connect after HA `RUNNING` and the complete initial snapshot. **When project starts** still additionally checks required entities; missing states, `unknown` and `unavailable` wait, while `off` and `0` are valid.
+
+Projects remain isolated. Stopping a project does not close the shared connection. Reconnection refreshes states and subscriptions; unconfirmed commands are not automatically replayed. A successful project-start action is not run again. Projects, IDs, folders, options, permissions and autostart selections are preserved. The sidebar status supports DE/EN/FR. Individual REST requests remain unchanged; native Blocks A automations still run in HA.
+
+<!-- shared-ha-live-result -->
+Verified in the final 0.1.153 build on .193 with HA 2026.12.2: shared HA readiness without running projects and after rebuilding the app. Local multi-process, startup, permission and reconnect tests passed; existing autostart selections preserved.
+
+[DE/EN/FR](docs/shared-ha.md) · [TESTREPORT-0.1.152](TESTREPORT-0.1.152.md).
 
 ## New in 0.1.151
 

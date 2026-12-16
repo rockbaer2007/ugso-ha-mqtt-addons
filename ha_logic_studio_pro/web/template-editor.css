@@ -1,0 +1,62 @@
+body {
+  --palette-width: 190px;
+  --properties-width: 340px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+body > header { min-height: 48px; flex-wrap: wrap; }
+#source-path { font: 12px monospace; overflow-wrap: anywhere; max-width: 35vw; }
+main { min-height: 0; min-width: 0; grid-template-columns: var(--palette-width) minmax(0, 1fr) var(--properties-width); }
+main > aside { min-width: 0; }
+#center { min-width: 0; min-height: 0; }
+#right { overflow: auto; }
+#viewport { min-height: 0; }
+.planbar { flex-wrap: wrap; }
+body[data-palette-hidden="true"] { --palette-width: 0px; }
+body[data-properties-hidden="true"] { --properties-width: 0px; }
+body[data-palette-hidden="true"] #left,
+body[data-properties-hidden="true"] #right { display: none; }
+#template-code { padding: 10px; }
+#template-code label { display: block; margin: 10px 0; font-size: 12px; }
+#template-code textarea { display: block; width: 100%; min-height: 76px; font: 12px/1.5 monospace; resize: vertical; margin-top: 5px; }
+#template-code input:not([type="checkbox"]), #template-code select { display: block; width: 100%; margin-top: 5px; }
+#template-code input[type="checkbox"] { margin-right: 7px; }
+#template-code details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#entity-config { min-height: 220px !important; }
+#status { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 6rem; overflow: auto; }
+#status[data-error="true"] { color: #ff9797; }
+.template-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+.template-diff textarea { display: block; width: 100%; height: 50dvh; margin-top: 8px; }
+#review { width: min(1200px, 95vw); max-width: 95vw; }
+#review header, #review footer { padding: 12px; }
+#yaml-preview { width: min(1200px, 95vw); max-width: 95vw; max-height: 92dvh; }
+#yaml-preview header, #yaml-preview footer, #yaml-preview-hint { padding: 12px; }
+#yaml-preview header { flex-wrap: wrap; gap: 12px; }
+#yaml-preview-path { font: 12px monospace; overflow-wrap: anywhere; }
+#yaml-preview-code { display: block; width: calc(100% - 24px); height: 60dvh; margin: 0 12px; font: 13px/1.6 monospace; tab-size: 2; resize: vertical; }
+#palette .choice { width: 100%; text-align: left; }
+#flow-root .block header strong { overflow: hidden; text-overflow: ellipsis; }
+#properties input, #properties textarea, #properties select { max-width: 100%; }
+.template-hint { font-size: 12px; color: var(--muted, #adc3da); line-height: 1.5; }
+button { min-height: 30px; }
+.actions { flex-wrap: wrap; }
+.actions > button { min-width: 90px; }
+#right-tabs { position: sticky; top: 0; background: var(--panel, #111d2d); z-index: 2; }
+#right-tabs button { flex: 1; }
+#properties[hidden], #template-code[hidden] { display: none; }
+@media (max-width: 1100px) {
+  body { --palette-width: 155px; --properties-width: 270px; }
+  .actions > button { min-width: 70px; padding: 5px 7px; }
+  #source-path { max-width: 25vw; }
+}
+@media (max-width: 740px) {
+  body { --palette-width: min(155px, 42vw); --properties-width: min(290px, 72vw); }
+  main { min-height: 0; }
+  #right { grid-column: auto; max-height: none; }
+  .template-diff { grid-template-columns: 1fr; }
+  .template-diff textarea { height: 28dvh; }
+  #source-path { max-width: 90vw; }
+}

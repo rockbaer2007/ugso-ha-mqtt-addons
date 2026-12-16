@@ -4,7 +4,12 @@ export async function waitForHomeAssistant({status, state, connected}, entities 
   if (!Array.isArray(entities) || entities.length > 200 || entities.some(id => typeof id !== 'string' || !/^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id))) throw Error('Invalid readiness entities');
   const until = now() + timeout;
   while (true) {
-    if (connected() && await status() === 'RUNNING' && entities.every(id => {
+    let running = false;
+    if (connected()) {
+      try { running = await status() === 'RUNNING'; }
+      catch (error) { if (connected()) throw error; }
+    }
+    if (running && connected() && entities.every(id => {
       const current = state(id);
       return current && !['unknown','unavailable'].includes(current.state);
     })) return true;

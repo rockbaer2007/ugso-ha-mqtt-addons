@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HA-Template</title><link rel="stylesheet" href="ha-style.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="vendor/flow-editor.css"><link rel="stylesheet" href="entity-picker.css"><link rel="stylesheet" href="template-editor.css"></head>
+<body><header><strong id="title">HA-Template</strong><span id="source-path"></span><div class="actions" id="actions"></div></header>
+<main><aside id="left"><h2 id="palette-title"></h2><input id="search" type="search"><div id="palette"></div></aside>
+<section id="center"><div class="planbar" id="planbar"></div><div id="viewport"><div id="flow-root"></div></div><footer id="status" role="status"></footer></section>
+<aside id="right"><nav id="right-tabs"></nav><section id="properties"></section><section id="template-code"></section></aside></main>
+<dialog id="review"><header><strong id="review-title"></strong></header><div class="template-diff"><label id="before-label"><textarea id="before" readonly></textarea></label><label id="after-label"><textarea id="after" readonly></textarea></label></div><footer id="review-actions"></footer></dialog>
+<dialog id="yaml-preview" aria-labelledby="yaml-preview-title"><header><strong id="yaml-preview-title"></strong><span id="yaml-preview-path"></span></header><p id="yaml-preview-hint" class="template-hint"></p><textarea id="yaml-preview-code" readonly spellcheck="false" wrap="off"></textarea><footer id="yaml-preview-actions"></footer></dialog>
+<script type="module" src="template-editor.js"></script></body></html>

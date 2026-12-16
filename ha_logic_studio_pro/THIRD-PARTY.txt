@@ -1,3 +1,12 @@
+Template expression parsing: Jinja2 3.1.6 (BSD-3-Clause),
+https://github.com/pallets/jinja . Expressions are parsed, never rendered by the
+app. Jinja2 and its MarkupSafe dependency retain their bundled license metadata
+in the Python installation inside the container.
+
+Shared HA connection service: ws 8.23.2, MIT license,
+https://github.com/websockets/ws . Pinned runtime dependency; license included
+in node_modules/ws/LICENSE in the built container.
+
 Declarative block schemas adapted from ioBroker/ioBroker.javascript:
 https://github.com/ioBroker/ioBroker.javascript
 Revision a1dde1a3a5a7c14be2f99f34f523a01b75f79384 (10.5.0)
