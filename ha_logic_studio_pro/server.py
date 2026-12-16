@@ -381,9 +381,7 @@ class ScriptRuntime:
             if previous and previous['process'] and previous['process'].poll() is None:
                 if command == 'start':
                     raise ValueError('Skript läuft bereits.')
-                previous['state'] = 'stopped'
-                previous['process'].terminate()
-                previous['process'].wait(timeout=2)
+                self.stop_job(previous)
             if command == 'stop':
                 return
             if sum(job['process'] is not None and job['process'].poll() is None for job in self.jobs.values()) >= 4:
@@ -424,7 +422,7 @@ class ScriptRuntime:
             for line in stream:
                 message = json.loads(line)
                 with self.lock:
-                    if job['state'] == 'stopped':
+                    if self.jobs.get(key) is not job or job['state'] == 'stopped':
                         continue
                     kind = message['type']
                     if kind == 'fbd-diagnosis':
@@ -441,11 +439,23 @@ class ScriptRuntime:
             elif job['state'] != 'error':
                 job['state'] = 'stopped'
 
+    @staticmethod
+    def stop_job(job):
+        # A replacement may start only after the previous isolated worker has exited.
+        job['state'] = 'stopped'
+        process = job['process']
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=2)
+
     def close(self):
         with self.lock:
             for job in self.jobs.values():
-                if job['process'] and job['process'].poll() is None:
-                    job['process'].terminate()
+                self.stop_job(job)
 
 
 class LogicServer(ThreadingHTTPServer):

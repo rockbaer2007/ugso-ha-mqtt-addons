@@ -266,6 +266,8 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
   const subscriptions = new Set();
   const {readable: entities, events: permittedEvents} = runtimePermissions(config);
   let current, previous, started = false, reconnecting = false, disposed = false;
+  const active = () => { if (disposed) throw Error('Runtime stopped'); };
+  const guarded = async request => { active(); const result = await request(); active(); return result; };
   const notifications = createNotificationRequests(config, {
     subscribe: async type => {
       if (!current) throw Error('HA disconnected');
@@ -277,7 +279,8 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       return current.mobileNotify(service,data);
     },
   });
-  const open = () => openHomeAssistant(config, event => { notifications.dispatch(event);dispatch(event); }, fail, lost, Socket);
+  const open = () => openHomeAssistant(config, event => { if (!disposed) { notifications.dispatch(event);dispatch(event); } },
+    error => { if (!disposed) fail(error); }, lost, Socket);
   async function lost(error) {
     if (disposed) return;
     notifications.disconnect();
@@ -294,6 +297,7 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
         candidate = await open();
         if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
         for (const type of subscriptions) await candidate.subscribe(type);
+        if (disposed) { candidate.close(new Error('Runtime stopped')); return; }
         if (!candidate.connected()) continue;
       } catch (error) {
         candidate?.close(error);
@@ -331,17 +335,18 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
     coreStatus: () => current?.coreStatus(),
     timezone: current.timezone,
     connected: () => Boolean(current?.connected()),
-    start() { started = true; current?.start(); },
+    start() { active(); started = true; current?.start(); },
     state(entity) {
       if (!entities.has(entity)) throw new Error('HA-Entität nicht freigegeben: ' + entity);
       return current?.state(entity) ?? null;
     },
     subscribe(type) {
+      active();
       if (!eventPattern.test(type) || type === 'state_changed' || !permittedEvents.has(type)) {
         throw new Error('HA-Ereignis nicht freigegeben: ' + type);
       }
       subscriptions.add(type);
-      current?.subscribe(type)?.catch(fail);
+      current?.subscribe(type)?.catch(error => { if (!disposed) fail(error); });
     },
     call(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.call(...args); },
     callRecoverable(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.callRecoverable(...args); },
@@ -350,13 +355,14 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
       const connection = current;
       const before = connection.state(entity);
       const confirmed = await writeSensorState(entity, value);
+      active();
       if (current === connection) connection.confirmState(entity, before, confirmed);
       return confirmed.state;
     },
     sendto(...args) { if (!current) throw new Error('HA-Verbindung getrennt.'); return current.sendto(...args); },
-    notifyWithActions: notifications.notify,
-    calendarEvents: (...args) => readCalendar(config,...args),
-    entitiesBy: (...args) => readEntitySelection(config,...args),
+    notifyWithActions: (...args) => guarded(() => notifications.notify(...args)),
+    calendarEvents: (...args) => guarded(() => readCalendar(config,...args)),
+    entitiesBy: (...args) => guarded(() => readEntitySelection(config,...args)),
     confirmManagedState(confirmed) {
       if (!current) throw Error('HA disconnected');
       const before=current.state(confirmed.entity_id);
@@ -365,11 +371,13 @@ export async function connectHomeAssistant(config, dispatch, fail, Socket = WebS
     },
     async scriptResponse(action, data) {
       if (!current) throw new Error('HA-Verbindung getrennt.');
-      return current.scriptResponse(action, data);
+      const connection = current;
+      return guarded(() => connection.scriptResponse(action, data));
     },
     async httpGet(action, payload, urlSuffix) {
       if (!current) throw new Error('HA-Verbindung getrennt.');
-      return current.httpGet(action, payload, urlSuffix);
+      const connection = current;
+      return guarded(() => connection.httpGet(action, payload, urlSuffix));
     },
     async history(...args) {
       const connection = current;

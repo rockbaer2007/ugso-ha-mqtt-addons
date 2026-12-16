@@ -3,9 +3,9 @@ import {emptyPlan} from './core.js?v=0.1.160';
 import {categoryEntities} from './iobroker-category.js';
 import {createEntityPicker, loadEntityPage} from './entity-picker.js?v=0.1.131';
 import {entityList, toggleEntityList} from './block-entity-list.js';
-import {helperDomains, helperSpec, provisionHelper} from './iobroker-create-state.js';
+import {helperDomains, helperSpec, helperIssue, provisionHelper} from './iobroker-create-state.js';
 import {ioBrokerSources} from './iobroker-import-format.js';
-import {openVirtualPoints,setVirtualMapping} from './virtual-points.js';
+import {openVirtualPoints,virtualPoints,setVirtualMapping,jsonMessages} from './virtual-points.js';
 import {parseDocument} from './vendor/pro-yaml.js';
 import {makeYaml, validateYaml, importHaJson, readRuleFields, makeRulesJavaScript, ruleWeekdays, maxRuleGroupDepth} from './pro-yaml-model.js?v=0.1.100';
 import {connectLanguage, locales, translate} from './i18n.js';
@@ -876,6 +876,7 @@ function currentHa() {
 
 
 function reviewIoBrokerImport(name, workspace) {
+  const definitions = new Map(virtualPoints(workspace).map(point=>[point.id,point]));
   const content = element('div');
   const rows = element('ol');
   const mappings = new Map();
@@ -1174,7 +1175,7 @@ function reviewIoBrokerImport(name, workspace) {
       });
       target.dataset.userText = '';
       target.setAttribute('aria-label', 'HA-Entität zuordnen · ' + path + ' · ' + source);
-      const domains = block.type === 'iob_direct' && field === 'TARGET1' ? helperDomains : allowedDomains[block.type];
+      const domains = createsHelper && helperIssue(block) ? ['input_text'] : block.type === 'iob_direct' && field === 'TARGET1' ? helperDomains : allowedDomains[block.type];
       linked.push({block, field, target, label: mappingLabel, domains});
       line.append(element('code', source), ' → ', target);
       row.append(line);
@@ -1183,7 +1184,10 @@ function reviewIoBrokerImport(name, workspace) {
         const status = element('p');
         status.setAttribute('role', 'status');
         status.dataset.userText = '';
-        const spec = helperSpec(block, source.replace(/^0_userdata\.0\./, '').replaceAll('.', ' ').slice(0, 100));
+        const definition = definitions.get(source);
+        const spec = definition?.invalidDefinition || definition?.definitionConflict ? undefined : helperSpec(block, source.replace(/^0_userdata\.0\./, '').replaceAll('.', ' ').slice(0, 100));
+        const issue = definition?.issue ?? helperIssue(block);
+        if(issue)status.textContent=(jsonMessages[locale]??jsonMessages.en)[issue];
         let hass;
         try { hass = window.parent.document.querySelector('home-assistant')?.hass; } catch { /* isolated preview */ }
         const form = element('div');
@@ -1204,6 +1208,7 @@ function reviewIoBrokerImport(name, workspace) {
           form.hidden = false;
           helperName.focus();
         });
+        if(issue&&!spec)create.disabled=true;
         const confirm = button(helperLabels[1], async () => {
           if (pendingCreation || form.dataset.created || !helperName.value.trim()) return;
           if (linked.some(item => item.domains && !item.domains.includes(spec.domain))) {
@@ -2720,7 +2725,7 @@ async function renderBlocks(panel, project, id) {
   panel.append(workspace);
   try {
     const [{mountBlocks, importIoBroker, validateBlockSnapshot}, callmebotCatalogs] = await Promise.all([
-      import('./vendor/pro-blocks.js?v=0.1.152'),
+      import('./vendor/pro-blocks.js?v=0.1.161'),
       project.type === 'blocks-js' ? fetch('./api/callmebot', {signal: AbortSignal.timeout(3000)})
         .then(response => response.ok ? response.json() : {}).catch(() => ({})) : {},
     ]);

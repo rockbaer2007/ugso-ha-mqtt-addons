@@ -1,0 +1,11 @@
+import ts from 'typescript';
+import {readFile,writeFile} from 'node:fs/promises';
+const path=process.argv[2]??'web/vendor/pro-blocks.js',source=await readFile(path,'utf8');
+if(source.includes('registerTimerInputs'))throw Error('Timer input extension already installed');
+const tree=ts.createSourceFile(path,source,99,true),nodes=[];
+function walk(node){nodes.push(node);ts.forEachChild(node,walk);}walk(tree);
+const anchors=nodes.filter(n=>ts.isCallExpression(n)&&n.expression.getText(tree)==='registerProjectVariables');
+if(anchors.length!==1)throw Error('Ambiguous timer registration anchor');
+const call=anchors[0],at=call.parent.end;
+const code=`registerTimerInputs(${call.arguments[0].getText(tree)});`;
+await writeFile(path,'import {registerTimerInputs} from "../timer-inputs.js";\n'+source.slice(0,at)+code+source.slice(at));

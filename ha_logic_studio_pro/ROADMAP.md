@@ -1,6 +1,6 @@
 # Roadmap für HA Logic Studio Pro
 
-Offene Aufgaben nach 0.1.159. Die Änderungen stehen im [Changelog](CHANGELOG.md).
+Offene Aufgaben nach 0.1.161. Die Änderungen stehen im [Changelog](CHANGELOG.md).
 
 ## Prioritäten
 

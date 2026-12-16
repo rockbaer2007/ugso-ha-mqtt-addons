@@ -12,6 +12,7 @@ import {textTemplateSource} from '../web/text-template.js';
 import {temperatureSource} from '../web/selection-colour.js';
 import {createProjectData} from './project-data.mjs';
 import {createProjectVariables,variableValue} from './project-variables.mjs';
+import {timerDuration} from './timer-duration.mjs';
 
 function report(type, text = '', line) {
   process.stdout.write(JSON.stringify({type, text: text.slice(0, 1000), line}) + '\n');
@@ -221,8 +222,8 @@ try {
         handlers.push({type, target, attribute, callback});
       };
       function timer(name, delay, callback, repeat) {
+        timerDuration(delay, repeat);
         if ((typeof name !== 'symbol' && (typeof name !== 'string' || name.length > 128)) || typeof callback !== 'function' ||
-            !Number.isSafeInteger(delay) || delay < 0 || delay > 2147483647 ||
             (!timers.has(name) && timers.size >= 32)) throw new Error('Invalid timer');
         const period = Math.max(50, delay);
         timers.set(name, {due: Date.now() + period, period, callback, repeat});
@@ -239,6 +240,7 @@ try {
       const localDataPoints = new Map();
       const localVariables = new Map();
       ${variableValue.toString()}
+      ${timerDuration.toString()}
       const dataPoint = key => { if (!localDataPoints.has(key)) throw Error('Data point must be defined first'); return localDataPoints.get(key); };
       ${stateToolsSource}
       ${valueToolsSource}

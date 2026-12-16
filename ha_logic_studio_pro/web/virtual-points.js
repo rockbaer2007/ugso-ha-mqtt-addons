@@ -1,4 +1,4 @@
-import {helperSpec,helperDomains,provisionHelper} from './iobroker-create-state.js';
+import {helperSpec,helperIssue,helperDomains,provisionHelper} from './iobroker-create-state.js';
 
 const entityId=id=>typeof id==='string'&&/^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id);
 const virtualId=id=>typeof id==='string'&&/^(?:0_userdata\.0|javascript\.\d+)\.[^.\s]+(?:\.[^.\s]+)*$/.test(id)&&id.length<=512;
@@ -26,6 +26,9 @@ export function virtualPoints(snapshot,states={}) {
       const point=points.get(source),domains=block.type==='iob_direct'&&field==='TARGET1'?helperDomains:restrictions[block.type];
       point.refs.push({block,field,inactive,domains});
       if(block.type==='iob_create_state'){
+        const issue=helperIssue(block);
+        if(!point.issue||issue&&issue!=='json-text')point.issue=issue;
+        if(point.issue&&point.issue!=='json-text')point.invalidDefinition=true;
         const spec=helperSpec(block,source.replace(/^0_userdata\.0\./,'').replaceAll('.',' ').slice(0,100));
         try{const common=block.inputs?.COMMON?.block??block.inputs?.COMMON?.shadow;if(common?.type==='text'){const name=JSON.parse(common.fields.TEXT).name;if(typeof name==='string'&&name.trim()){point.name=name.slice(0,100);if(spec)spec.name=point.name;}}}catch{/* optional metadata is not executable */}
         if(spec&&point.spec&&JSON.stringify(spec)!==JSON.stringify(point.spec))point.definitionConflict=true;
@@ -38,11 +41,12 @@ export function virtualPoints(snapshot,states={}) {
     point.entity=targets.length===1?targets[0]:'';point.conflict=targets.length>1;
     point.inactive=point.refs.every(r=>r.inactive);
     const domains=point.refs.map(r=>r.domains).filter(Boolean);
+    if(point.issue)domains.push(['input_text']);
     if(point.spec)domains.push([point.spec.domain]);
     point.domains=domains.length?domains[0].filter(d=>domains.every(row=>row.includes(d))):undefined;
     const state=point.entity?states[point.entity]:undefined;
     point.value=state&&Object.hasOwn(state,'state')?state.state:undefined;
-    point.type=point.spec?({input_boolean:'boolean',input_number:'number',input_text:'string'})[point.spec.domain]:point.entity?({input_boolean:'boolean',input_number:'number',input_text:'string'})[point.entity.split('.')[0]]:undefined;
+    point.type=point.issue?'JSON → input_text':point.spec?({input_boolean:'boolean',input_number:'number',input_text:'string'})[point.spec.domain]:point.entity?({input_boolean:'boolean',input_number:'number',input_text:'string'})[point.entity.split('.')[0]]:undefined;
     point.incompatible=Boolean(point.entity&&point.domains&&!point.domains.includes(point.entity.split('.')[0]));
     point.writable=Boolean(point.domains?.length!==0);
   }
@@ -75,6 +79,11 @@ const messages={
  de:['Virtuelle Datenpunkte','Suchen: Name, ID oder HA-Entität','Aktualisieren','Alle aufklappen','Alle zuklappen','Nur offene Zuordnungen','Keine virtuellen Datenpunkte in diesem Projekt.','Name / ioBroker-ID','Typ','Aktueller HA-Wert','HA-Zuordnung','Nicht zugeordnet','Widersprüchliche Zuordnung','Inaktiv','Zuordnen','Helfer anlegen','Helfername','Anlegen bestätigen','Startwert','Unbekannt','HA nicht verbunden. Werte und Helferanlage sind nicht verfügbar.','Änderungen werden erst mit dem Projekt gespeichert. Angelegte HA-Helfer bleiben auch nach Schließen des Dialogs erhalten. Runtime-Freigaben werden nicht erweitert.','Nicht kompatible Zieltypen','Helfer angelegt; Startwert muss in HA gesetzt werden.','Helfer angelegt','Fehler','Schließen','Doppelte, unterschiedliche Definitionen – zuerst Blöcke prüfen.'],
  en:['Virtual data points','Search: name, ID or HA entity','Refresh','Expand all','Collapse all','Unmapped points only','No virtual data points in this project.','Name / ioBroker ID','Type','Current HA value','HA mapping','Unmapped','Conflicting mapping','Inactive','Map','Create helper','Helper name','Confirm creation','Initial value','Unknown','HA is not connected. Values and helper creation are unavailable.','Save the project to retain mapping changes. Created HA helpers remain after closing this dialog. Runtime permissions are not expanded.','Incompatible target types','Helper created; set its initial value in HA.','Helper created','Error','Close','Conflicting definitions: review the blocks first.'],
  fr:['Points de données virtuels','Rechercher : nom, ID ou entité HA','Actualiser','Tout développer','Tout réduire','Associations manquantes uniquement','Aucun point de données virtuel dans ce projet.','Nom / ID ioBroker','Type','Valeur HA actuelle','Association HA','Non associé','Association contradictoire','Inactif','Associer','Créer un assistant','Nom de l’assistant','Confirmer la création','Valeur initiale','Inconnu','HA déconnecté. Valeurs et création d’assistants indisponibles.','Enregistrer le projet pour conserver les associations. Les assistants créés restent après fermeture. Les autorisations d’exécution ne sont pas étendues.','Types de cible incompatibles','Assistant créé ; définir sa valeur initiale dans HA.','Assistant créé','Erreur','Fermer','Définitions contradictoires : vérifier les blocs.'],
+};
+export const jsonMessages={
+ de:{'json-text':'JSON als Texthelfer (max. 255 Zeichen). Objekte vor dem Schreiben in JSON-Text umwandeln; gelesenen Text bei Bedarf als JSON parsen. Keine automatische Typumwandlung oder neue Freigabe.', 'invalid-json':'Ungültiger oder fehlender JSON-Startwert: keine automatische Helferanlage. JSON korrigieren oder manuell zuordnen.', 'json-too-long':'JSON überschreitet kompakt 255 Zeichen: keine Texthelfer-Anlage. Für größere Daten MQTT/Attribute oder eine externe Speicherung verwenden; keine automatische Übernahme.'},
+ en:{'json-text':'JSON as a text helper (max. 255 characters). Serialize objects before writing; parse read text as JSON when needed. No automatic conversion or permission change.', 'invalid-json':'Invalid or missing initial JSON: automatic helper creation unavailable. Correct the JSON or map manually.', 'json-too-long':'Compact JSON exceeds 255 characters: no text helper creation. Use MQTT/attributes or external storage for larger data; no automatic transfer.'},
+ fr:{'json-text':'JSON dans un assistant texte (255 caractères max.). Sérialiser les objets avant écriture ; analyser le texte lu comme JSON si nécessaire. Aucune conversion automatique ni autorisation supplémentaire.', 'invalid-json':'JSON initial invalide ou absent : création automatique indisponible. Corriger le JSON ou associer manuellement.', 'json-too-long':'Le JSON compact dépasse 255 caractères : pas de création d’assistant texte. Utiliser MQTT/attributs ou un stockage externe pour les données volumineuses ; aucun transfert automatique.'},
 };
 export function openVirtualPoints({locale='en',snapshot,states=()=>({}),hass,assign,pick,dialog}) {
   const m=messages[locale]??messages.en;
@@ -109,6 +118,7 @@ export function openVirtualPoints({locale='en',snapshot,states=()=>({}),hass,ass
         const actual=node('div',p.value===undefined?'—':p.value);actual.setAttribute('aria-label',m[9]);
         if(p.spec&&p.spec.initial!==undefined)actual.append(node('small',m[18]+': '+String(p.spec.initial)));
         const mapping=node('div',p.conflict?m[12]:p.entity||m[11]);mapping.className='virtual-point-mapping';if(!p.entity||p.conflict||p.incompatible)row.dataset.unmapped='';
+        if(p.issue)mapping.append(node('small',(jsonMessages[locale]??jsonMessages.en)[p.issue]));
         if(p.incompatible)mapping.append(node('small',m[22]));
         const actions=node('div');actions.className='virtual-point-actions';
         const mapButton=button(m[14],()=>pick({kind:'entity_id',domains:p.domains},p.entity,entity=>{
@@ -119,7 +129,7 @@ export function openVirtualPoints({locale='en',snapshot,states=()=>({}),hass,ass
         if(!p.writable)mapping.append(node('small',m[22]));
         actions.append(mapButton);
         if(p.definitionConflict)mapping.append(node('small',m[27]));
-        if(p.spec&&!p.definitionConflict){
+        if(p.spec&&!p.definitionConflict&&!p.invalidDefinition){
           const create=button(m[15],()=>{
             if(busy)return;
             const form=node('div');form.className='virtual-point-create';

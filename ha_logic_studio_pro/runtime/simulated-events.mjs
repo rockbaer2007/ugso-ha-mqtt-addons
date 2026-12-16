@@ -7,6 +7,7 @@ import {mathToolsSource} from './math-tools.mjs';
 import {textTemplateSource} from '../web/text-template.js';
 import {temperatureSource} from '../web/selection-colour.js';
 import {variableValue} from './project-variables.mjs';
+import {timerDuration} from './timer-duration.mjs';
 // Runs inside QuickJS. Each test has its own event queue and virtual timers.
 export const simulatedEvents = String.raw`
 (async (api, report, run) => {
@@ -28,8 +29,8 @@ export const simulatedEvents = String.raw`
     handlers.push({type, target, attribute, callback});
   };
   const timer = (name, delay, callback, repeat) => {
-    if ((typeof name !== 'symbol' && (typeof name !== 'string' || !name.trim())) || !Number.isSafeInteger(delay) ||
-        delay < 0 || (repeat && delay === 0) || delay > 2147483647 ||
+    timerDuration(delay, repeat);
+    if ((typeof name !== 'symbol' && (typeof name !== 'string' || !name.trim())) ||
         typeof callback !== 'function' || timers.size >= 32) throw new Error('Invalid simulated timer');
     timers.set(name, {at: now + delay, delay, callback, repeat, remaining: repeat ? 2 : 1});
   };
@@ -43,6 +44,7 @@ export const simulatedEvents = String.raw`
     return next + offset * 60_000;
   };
   ${importedSystem}
+  ${timerDuration.toString()}
   ${scriptRequests}
   ${stateToolsSource}
   ${valueToolsSource}

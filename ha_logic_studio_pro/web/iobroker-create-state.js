@@ -1,6 +1,6 @@
 export const helperDomains = ['input_boolean', 'input_number', 'input_text'];
 
-export function helperSpec(block, fallbackName) {
+function helperDefinition(block) {
   const connection = key => block.inputs?.[key]?.block ?? block.inputs?.[key]?.shadow;
   const value = connection('VALUE');
   const commonBlock = connection('COMMON');
@@ -17,6 +17,39 @@ export function helperSpec(block, fallbackName) {
   else if (value) return;
   const type = block.extraState?.valueType || common.type ||
     (initial === undefined ? undefined : typeof initial);
+  return {common, initial, type};
+}
+
+export function jsonHelperValue(value) {
+  let parsed;
+  try { parsed = typeof value === 'string' ? JSON.parse(value) : value; }
+  catch { throw Error('invalid-json'); }
+  function check(item, depth = 0) {
+    if (depth > 20 || item === undefined || typeof item === 'number' && !Number.isFinite(item) ||
+        item !== null && !['string','number','boolean','object'].includes(typeof item)) throw Error('invalid-json');
+    if (item && typeof item === 'object') Object.values(item).forEach(v => check(v, depth + 1));
+  }
+  check(parsed);
+  const text = JSON.stringify(parsed);
+  if (text.length > 255) throw Error('json-too-long');
+  return text;
+}
+
+export function helperIssue(block) {
+  const definition = helperDefinition(block);
+  if (definition?.type !== 'json') return;
+  try { jsonHelperValue(definition.initial); return 'json-text'; }
+  catch (error) { return error.message; }
+}
+
+export function helperSpec(block, fallbackName) {
+  const definition = helperDefinition(block);
+  if (!definition) return;
+  const {common, initial, type} = definition;
+  if (type === 'json') {
+    try { return {domain:'input_text',name:fallbackName,initial:jsonHelperValue(initial),config:{min:0,max:255},json:true}; }
+    catch { return; }
+  }
   if (type === 'boolean' && (initial === undefined || typeof initial === 'boolean')) {
     return {domain: 'input_boolean', name: fallbackName, initial, config: {}};
   }
@@ -37,6 +70,9 @@ export function helperSpec(block, fallbackName) {
 export async function provisionHelper(callWS, spec) {
   const {domain, name, initial, config} = spec;
   if (!helperDomains.includes(domain)) throw new Error('Unsupported helper type');
+  if (spec.json) {
+    if (domain !== 'input_text' || initial !== jsonHelperValue(initial)) throw Error('Invalid JSON helper specification');
+  }
   const created = await callWS({type: domain + '/create', name, ...config});
   if (typeof created?.id !== 'string' || !/^[a-z0-9_]+$/.test(created.id)) {
     throw new Error('Home Assistant returned no helper ID');

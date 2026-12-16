@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.161 – 16.12.2026
+
+- Projektstopp wartet auf das Ende des isolierten Workers; bei Zeitlimit gezielt beenden, bevor ein Ersatz startet. Veraltete Prozessausgaben werden verworfen. Die gemeinsame HA-Verbindung und andere Projekte bleiben unabhängig.
+- Geschlossene Projektverbindungen nehmen keine späten HTTP-Ergebnisse, neuen Abonnements oder wiederhergestellten Verbindungen an. Bereits an HA übermittelte Aktionen können nicht zurückgenommen werden.
+- Variable Timeout-/Intervall-Eingänge akzeptieren Blockly-Variablen. Gemeinsame Prüfung in Simulation und Live-Runtime: ganze Millisekunden, kein NaN/Infinity/Text, Intervall größer null. Berechnete Pause geprüft.
+- JSON-Datenpunkte beim Import als Texthelfer kennzeichnen, kompakten JSON-Startwert auf Gültigkeit und 255 Zeichen prüfen. Fehlerhinweise in DE/EN/FR in Importprüfung und Datenpunktbaum; keine automatische Übernahme großer JSON-Daten oder Erweiterung von Freigaben.
+
 ## 0.1.160 – 16.12.2026
 
 - Entitätsverwendungssuche für Studio-Projekte und ungespeicherte Änderungen: exakte ID-Grenzen, begrenzte Ergebnisliste, Quellzeilen und strukturierte Feldpfade. Sprung zu JS/TS, Blockly und Funktionsplan; bestehende Entitäten unverändert.
