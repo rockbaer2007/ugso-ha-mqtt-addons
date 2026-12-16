@@ -1,9 +1,12 @@
 # Logic Studio Pro 0.1.161 – prepared verification
 
 - Source and documentation archived before changes; existing settings/projects untouched.
-- 307 Node and 74 Python tests passed, including real isolated worker stop/restart,
+- 309 Node and 74 Python tests cover real isolated worker stop/restart,
   delayed HTTP completion, stop during restored subscription, variable timer import,
   calculated pause, invalid durations, JSON boundaries and DE/EN/FR diagnostics.
+- Original text-field variable names import for wait/timeout/interval with units;
+  unsupported expressions remain placeholders. Dynamic pause propagates await through
+  procedures. Catalog contains 236 JS and 193 YAML blocks in all three locales.
 - Fixed a reproduced Blockly connection-type failure for imported timer variables.
 - Local browser: variable timer XML imported, visible connected variable and simulated
   callback at 75 ms. JSON import/tree show compact text-helper representation; oversized

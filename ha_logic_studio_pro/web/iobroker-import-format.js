@@ -40,6 +40,7 @@ export function ioBrokerXml(text) {
   return xml;
 }
 export function importedBlockState(block, xml) {
+  block=importFieldTimer(block,xml);
   const reasons=(xml.getAttribute('disabled-reasons')??'').split(',').map(s=>s.trim()).filter(Boolean);
   if(reasons.length>32||reasons.some(s=>s.length>128))throw Error('Invalid disabled block metadata');
   if(xml.getAttribute('disabled')==='true'&&!reasons.includes('MANUALLY_DISABLED'))reasons.push('MANUALLY_DISABLED');
@@ -49,4 +50,28 @@ export function importedBlockState(block, xml) {
   if(comment)block.icons={...(block.icons??{}),comment:{text:comment.textContent.slice(0,10000),pinned:comment.getAttribute('pinned')==='true',height:Math.min(800,Math.max(40,Number(comment.getAttribute('h'))||80)),width:Math.min(1200,Math.max(80,Number(comment.getAttribute('w'))||160))}};
   const data=children.find(n=>n.localName==='data');if(data)block.data=data.textContent.slice(0,10000);
   return block;
+}
+
+// Only declared Blockly variable names, never arbitrary JavaScript from a time field.
+function importFieldTimer(block,xml) {
+  const type=xml.getAttribute('type');
+  if(!['timeouts_wait','timeouts_settimeout','timeouts_setinterval'].includes(type))return block;
+  const fields=Object.fromEntries(Array.from(xml.children).filter(n=>n.localName==='field').map(n=>[n.getAttribute('name'),n.textContent]));
+  const name=String(fields[type==='timeouts_setinterval'?'INTERVAL':'DELAY']??'').trim();
+  const declarations=Array.from(xml.ownerDocument.querySelectorAll('variables > variable, block[type="variables_set"] > field[name="VAR"]'));
+  const variable=declarations.find(n=>n.textContent===name);
+  const unit={ms:'1',sec:'1000',min:'60000'}[fields.UNIT??'ms'];
+  if(!name||!unit)return block;
+  if(!variable) {
+    const milliseconds=Number(name)*Number(unit);
+    if(Number.isSafeInteger(milliseconds)&&milliseconds>=0&&milliseconds<=2147483647&&
+        (type!=='timeouts_setinterval'||milliseconds>0))return block;
+    return {...block,type:'iob_placeholder',fields:{},extraState:{type,output:false,
+      slots:Object.keys(block.inputs??{}).map(key=>[key,key==='BODY'?'statement':'value']),
+      original:new XMLSerializer().serializeToString(xml)}};
+  }
+  const input={block:{type:'ha_js_duration_ms',fields:{UNIT:unit},inputs:{VALUE:{block:{type:'variables_get',fields:{VAR:{id:variable.getAttribute('id')||'iob-var:'+name}}}}}}};
+  const {extraState,...base}=block;
+  return {...base,type:type==='timeouts_wait'?'ha_js_pause_dynamic':type==='timeouts_settimeout'?'ha_js_timeout':'ha_js_interval',
+    fields:type==='timeouts_wait'?{}:{NAME:fields.NAME??''},inputs:{...(block.inputs??{}),MS:input}};
 }

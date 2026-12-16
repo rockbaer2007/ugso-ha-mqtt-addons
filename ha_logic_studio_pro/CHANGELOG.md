@@ -5,6 +5,7 @@
 - Projektstopp wartet auf das Ende des isolierten Workers; bei Zeitlimit gezielt beenden, bevor ein Ersatz startet. Veraltete Prozessausgaben werden verworfen. Die gemeinsame HA-Verbindung und andere Projekte bleiben unabhängig.
 - Geschlossene Projektverbindungen nehmen keine späten HTTP-Ergebnisse, neuen Abonnements oder wiederhergestellten Verbindungen an. Bereits an HA übermittelte Aktionen können nicht zurückgenommen werden.
 - Variable Timeout-/Intervall-Eingänge akzeptieren Blockly-Variablen. Gemeinsame Prüfung in Simulation und Live-Runtime: ganze Millisekunden, kein NaN/Infinity/Text, Intervall größer null. Berechnete Pause geprüft.
+- Bekannte Blockly-Variablennamen in ursprünglichen ioBroker-Zeitfeldern samt ms/s/min übernehmen. „Pause in ms“ und „Dauer“ ergänzen; unbekannte Ausdrücke bleiben prüfbare Platzhalter statt eines falschen Standardwerts. Asynchrone Pause auch in eigenen Funktionen; Bausteinübersicht DE/EN/FR aktualisiert.
 - JSON-Datenpunkte beim Import als Texthelfer kennzeichnen, kompakten JSON-Startwert auf Gültigkeit und 255 Zeichen prüfen. Fehlerhinweise in DE/EN/FR in Importprüfung und Datenpunktbaum; keine automatische Übernahme großer JSON-Daten oder Erweiterung von Freigaben.
 
 ## 0.1.160 – 16.12.2026

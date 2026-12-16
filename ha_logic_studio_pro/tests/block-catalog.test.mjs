@@ -8,7 +8,7 @@ for(const name of ['window','document','HTMLElement','Element','DOMParser','XMLS
 after(()=>dom.window.close());
 const {getBlockCatalog}=await import('../web/vendor/pro-blocks.js');
 
-for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',234],['yaml',193]]){
+for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',236],['yaml',193]]){
  test(`complete shipped ${mode} catalog in ${locale}`,()=>{
   const rows=getBlockCatalog(locale,mode);
   assert.equal(rows.length,count);assert.equal(new Set(rows.map(r=>r.type)).size,count);
@@ -20,7 +20,7 @@ for(const locale of ['de','en','fr'])for(const [mode,count]of [['js',234],['yaml
   }
   assert.ok(rows.some(r=>/project_start/.test(r.type)));
   if(mode==='js'){
-   for(const type of ['ha_js_get_value','ha_js_state','ha_js_set_state','ha_js_exists','iob_selector','ha_js_json_path'])assert.ok(rows.some(r=>r.type===type));
+   for(const type of ['ha_js_get_value','ha_js_state','ha_js_set_state','ha_js_exists','iob_selector','ha_js_json_path','ha_js_pause_dynamic','ha_js_duration_ms'])assert.ok(rows.some(r=>r.type===type));
    assert.ok(rows.some(r=>/calendar/.test(r.type)));
    assert.ok(rows.some(r=>/callmebot/.test(r.type)));
   }

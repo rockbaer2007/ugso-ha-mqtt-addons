@@ -79,6 +79,27 @@ test('imported variable timeout and interval preserve connected expressions and 
 });
 const jsonBlock=value=>({type:'iob_create_state',extraState:{source:'0_userdata.0.json_probe',valueType:'json'},
  inputs:{VALUE:{block:{type:'text',fields:{TEXT:value}}}}});
+test('named variables in original time fields import safely with units, while code expressions stay unsupported',async()=>{
+ const log='<block type="debug"><value name="TEXT"><block type="text"><field name="TEXT">after wait</field></block></value></block>';
+ for(const [type,field]of [['timeouts_wait','DELAY'],['timeouts_settimeout','DELAY'],['timeouts_setinterval','INTERVAL']]) {
+  const callback=type==='timeouts_wait'?'<next>'+log+'</next>':'<statement name="STATEMENT">'+log+'</statement>';
+  const xml=`<xml><variables><variable id="d">duration</variable></variables><block type="variables_set"><field name="VAR" id="d">duration</field><value name="VALUE"><block type="math_number"><field name="NUM">2</field></block></value><next><block type="${type}"><field name="NAME">variable timer</field><field name="${field}">duration</field><field name="UNIT">sec</field>${callback}</block></next></block></xml>`;
+  const snapshot=importIoBroker(xml),source=generateBlocks(snapshot,'Named variable duration');
+  assert.doesNotMatch(source,/NaN/);assert.match(source,/value\*1000/);
+  const result=await testRun(source);assert.equal(result.ok,true,JSON.stringify(result));
+  assert.deepEqual(result.trace.filter(r=>r.type==='log').map(r=>r.message),type==='timeouts_setinterval'?['after wait','after wait']:['after wait']);
+  assert.throws(()=>generateBlocks(importIoBroker(xml.replace('>duration</field><field name="UNIT"','>duration + arbitrary()</field><field name="UNIT"')),'Unsupported expression'));
+ }
+});
+test('dynamic pause propagates await through Blockly procedures',async()=>{
+ const pause={type:'ha_js_pause_dynamic',inputs:{MS:{block:{type:'math_number',fields:{NUM:25}}}}};
+ const definition={type:'procedures_defnoreturn',fields:{NAME:'pause_test'},inputs:{STACK:{block:pause}}};
+ const call={type:'procedures_callnoreturn',extraState:{name:'pause_test',params:[]}};
+ const source=generateBlocks({blocks:{blocks:[definition,call]}},'Procedure wait');
+ assert.match(source,/async function pause_test/);assert.match(source,/await pause_test\(\)/);
+ const result=await testRun(source+'\nha.log("after");');assert.equal(result.ok,true,JSON.stringify(result));
+ assert.deepEqual(result.trace.filter(r=>r.type==='log').map(r=>r.message),['after']);
+});
 test('JSON import maps to a bounded text helper without mutating original values or metadata',async()=>{
  const block=jsonBlock('{ "a": [1,true,null], "label": "ok" }'),before=structuredClone(block);
  const spec=helperSpec(block,'JSON example');assert.equal(spec.domain,'input_text');assert.equal(spec.json,true);

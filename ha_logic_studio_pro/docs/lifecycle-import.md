@@ -2,6 +2,8 @@
 
 ## Deutsch
 
+Unter **Timeouts** ergänzen **Pause in ms** und **Dauer** die festen Zeitfelder. **Dauer** wandelt einen Zahlenwert aus ms/s/min um und lässt sich mit Pause, Timeout oder Intervall verbinden. Beim ioBroker-Import werden auch bekannte Blockly-Variablennamen direkt im ursprünglichen Zeitfeld übernommen. Freie Codeausdrücke oder unbekannte Namen bleiben als nicht ausführbare Platzhalter zur manuellen Prüfung erhalten; keine Ausführung von Textfeld-Code.
+
 **Stopp/Neustart:** Ein Projekt besitzt weiterhin einen eigenen Prozess. Stopp beendet ihn und wartet auf seinen Abschluss; reagiert er nicht innerhalb von zwei Sekunden, wird er gezielt beendet. Erst danach startet ein Ersatz. Alte Prozessausgaben können den neuen Lauf nicht verändern. Späte HTTP-Ergebnisse und während des Stopps laufende Wiederverbindungen werden verworfen. Andere Projekte und die zentrale HA-Verbindung bleiben unabhängig. Bereits an HA übermittelte Aktionen lassen sich durch Stopp nicht zurücknehmen; bestätigte Befehle werden nicht automatisch wiederholt.
 
 **Variable Dauer:** Verbundene Blockly-Variablen sind für Timeout und Intervall zulässig; ioBroker-Import erhält deren Ausdruck, Timername und Zweig. `ha.pause(duration)` verarbeitet berechnete Zahlen. Einheit im JS/TS-API und bei den variablen Timer-Eingängen: Millisekunden. Ganze Zahlen von 0 bis 2147483647; Intervalle müssen größer null sein. Texte, NaN, Infinity, negative Zahlen und Bruchteile werden mit Fehler abgelehnt. Numerische HA-Zustandstexte vorher ausdrücklich in Zahlen umwandeln. Ein gestarteter Timer übernimmt den aktuellen Zahlenwert; spätere Variablenänderungen ändern ihn nicht. Live-Verarbeitung mindestens im 50-ms-Takt; Simulation nutzt virtuelle Zeit und beweist keine genaue Echtzeit-Taktung. Feste Zeitfelder und vorhandene Projekte bleiben unverändert.
@@ -10,6 +12,8 @@
 
 ## English
 
+Under **Timeouts**, **Pause in ms** and **Duration** complement fixed fields. **Duration** converts a number from ms/s/min for connection to pause, timeout or interval. Import also recognizes declared Blockly variable names typed into original ioBroker time fields. Arbitrary code expressions or unknown names remain non-executable placeholders for manual review; time-field code is never evaluated.
+
 **Stop/restart:** Each project retains its own process. Stop terminates and waits for that worker; after two seconds without exit it is killed before a replacement starts. Stale process output cannot alter the new run. Late HTTP completions and reconnections that finish during stop are discarded. Other projects and the central HA connection remain independent. Stop cannot undo commands already sent to HA; accepted commands are not automatically replayed.
 
 **Variable durations:** Timeout and interval inputs accept Blockly variables; ioBroker import retains the expression, timer name and callback branch. `ha.pause(duration)` accepts calculated numbers. JS/TS APIs and variable timer inputs use integer milliseconds, 0–2147483647; intervals must exceed zero. Strings, NaN, infinity, negatives and fractions are rejected. Explicitly convert numeric HA state strings first. Starting a timer captures the current duration; later variable changes do not alter it. Live processing has a minimum 50-ms cadence; virtual-time simulation does not establish exact real-time scheduling. Fixed fields and existing projects are preserved.
@@ -17,6 +21,8 @@
 **Imported JSON:** `TYPE: json` appears as `JSON → input_text`, not a new HA JSON helper type. A valid initial value is serialized as compact JSON text, at most 255 characters and 20 nesting levels. Invalid, missing or larger values prevent automatic creation before any HA request. Original import data remains intact. Use MQTT/attributes or external storage for larger data; no automatic transfer. Explicitly serialize objects before writes and parse read text when needed. Subsequent commands are not automatically converted; ioBroker IDs and WRITE permissions are not imported automatically. Existing boolean, numeric and text helper support remains.
 
 ## Français
+
+Dans **Délais**, **Pause en ms** et **Durée** complètent les champs fixes. **Durée** convertit un nombre depuis ms/s/min pour une pause, un délai ou un intervalle. L’import reconnaît aussi les noms de variables Blockly déclarées saisis dans les champs temporels ioBroker. Code arbitraire et noms inconnus restent des blocs non exécutables à vérifier manuellement ; aucun code de champ texte n’est évalué.
 
 **Arrêt/redémarrage :** Chaque projet conserve son propre processus. L’arrêt le termine et attend sa sortie ; après deux secondes sans réponse, il est forcé à quitter avant le lancement du remplaçant. Les anciennes sorties ne peuvent pas modifier la nouvelle exécution. Les réponses HTTP tardives et reconnexions terminées pendant l’arrêt sont ignorées. Les autres projets et la connexion HA centrale restent indépendants. L’arrêt n’annule pas les commandes déjà envoyées à HA ; aucune répétition automatique des commandes acceptées.
 
