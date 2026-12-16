@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.159** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.159) · [Deutsch](README.md)
+**Version 0.1.160** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.160) · [Deutsch](README.md)
+
+## New in 0.1.160
+
+**Entity usage** next to project search scans Studio projects including unsaved edits. Matches open the project and select the JavaScript/TypeScript line or Blockly/function-plan block. Other structured fields show their field path. External HA configuration and dynamically assembled IDs are not fully covered; text matches may be comments.
+
+**AVG and PLAUS** under Arithmetic: 2–16 measurement inputs, mean or plausibility check with DELTA and MIN/MAX/AVG/ERR. Simulation, live function plans, JavaScript and HA-YAML exports share the same semantics. Searching never saves a project or operates a device. [DE/EN/FR guide](docs/usage-math.md) · [Test report](TESTREPORT-0.1.160.md).
 
 ## New in 0.1.159
 

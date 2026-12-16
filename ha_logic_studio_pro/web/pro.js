@@ -1,5 +1,5 @@
 import {renderYamlPreview} from './yaml-preview.js?v=0.1.93';
-import {emptyPlan} from './core.js?v=0.1.65';
+import {emptyPlan} from './core.js?v=0.1.160';
 import {categoryEntities} from './iobroker-category.js';
 import {createEntityPicker, loadEntityPage} from './entity-picker.js?v=0.1.131';
 import {entityList, toggleEntityList} from './block-entity-list.js';
@@ -9,7 +9,7 @@ import {openVirtualPoints,setVirtualMapping} from './virtual-points.js';
 import {parseDocument} from './vendor/pro-yaml.js';
 import {makeYaml, validateYaml, importHaJson, readRuleFields, makeRulesJavaScript, ruleWeekdays, maxRuleGroupDepth} from './pro-yaml-model.js?v=0.1.100';
 import {connectLanguage, locales, translate} from './i18n.js';
-import {translatePro} from './pro-locales.js?v=0.1.152';
+import {translatePro} from './pro-locales.js?v=0.1.160';
 import {mountCodeEditor} from './vendor/pro-code.js';
 import {mountYamlEditor} from './vendor/yaml-editor.js?v=0.1.92';
 import {checkHaYaml} from './yaml-ha-check.js?v=0.1.91';
@@ -18,6 +18,7 @@ import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate,mountTemplat
 import {packageIcon} from './package-model.js';
 import {packageText} from './package-locales.js';
 import {packageKind} from './sensor-platforms.js';
+import {openEntityUsage,usageMessages} from './entity-usage.js?v=0.1.160';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
@@ -1333,6 +1334,24 @@ const searchControl = projectIconButton('M21 21l-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 
 searchControl.setAttribute('aria-expanded', 'false');
 searchControl.setAttribute('aria-controls', 'project-search');
 $('project-view-actions').append(sortControl, searchControl);
+const usageControl=projectIconButton('M21 21l-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM8 11h6m-3-3v6','Entitätsverwendung',()=>openEntityUsage({locale,
+ projects:()=>{captureFlow();if(blocks&&active)projects.get(active).workspace=blocks.snapshot();return projects;},
+ entities:Object.keys(currentHa()?.states??{}),open:focusEntityUsage}));
+$('project-view-actions').append(usageControl);
+async function focusEntityUsage(hit){
+ show(hit.projectId);
+ for(let attempt=0;attempt<100;attempt++){
+  if(active!==hit.projectId)return;
+  if(hit.path==='source'&&codeEditor){codeEditor.goToLine(hit.line);return;}
+  if(hit.type==='yaml'&&hit.path==='source'){projectMessage((usageMessages[locale]??usageMessages.en).line+' '+hit.line+' · '+hit.preview);return;}
+  if(hit.blockId&&blocks){document.dispatchEvent(new CustomEvent('studio-focus-block',{detail:{id:hit.blockId}}));return;}
+  const doc=flowFrame?.contentDocument;
+  if(hit.blockId&&doc?.documentElement.hasAttribute('data-pro-plan-loaded')){doc.dispatchEvent(new CustomEvent('studio-focus-block',{detail:{id:hit.blockId}}));return;}
+  if(!hit.blockId&&hit.path!=='source'){projectMessage(hit.path+' · '+hit.preview);return;}
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+ projectMessage(hit.path+' · '+hit.preview);
+}
 const languageButtons = locales.map((value, index) => {
   const control = button(value.toUpperCase(), () => language.changeLanguage(value));
   control.setAttribute('aria-label', ['Deutsch', 'English', 'Français'][index]);
@@ -1341,6 +1360,8 @@ const languageButtons = locales.map((value, index) => {
 $('project-languages').append(...languageButtons);
 
 function syncLanguage() {
+  const usageTitle=(usageMessages[locale]??usageMessages.en).title;
+  usageControl.title=usageTitle;usageControl.setAttribute('aria-label',usageTitle);
   languageButtons.forEach((control, index) => {
     control.setAttribute('aria-pressed', String(locales[index] === locale));
   });
@@ -1708,7 +1729,7 @@ function show(id, refresh = false) {
       flowFrame = element('iframe');
       flowProjectId = id;
       flowFrame.title = 'Funktionsplan';
-      flowFrame.src = './funktionsplan.html?v=0.1.152&pro=' + locale;
+      flowFrame.src = './funktionsplan.html?v=0.1.160&pro=' + locale;
       flowFrame.addEventListener('pro-fbd-ready', () => { loadFlow(); syncOutput(); syncLanguage(); });
       flowFrame.addEventListener('load', () => {
         const doc = flowFrame.contentDocument;

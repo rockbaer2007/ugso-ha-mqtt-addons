@@ -43,7 +43,11 @@ export function haConfig(plan,{reads,steps,outs,memories=[]}) {
   }
  }
  for(const step of steps){
-  if(step.stateful){
+  if(step.aggregate){
+   if(step.aggregate==='PLAUS')actions.push(condition('DELTA prüfen: '+step.label,`is_number(${step.args.DELTA}) and ${step.args.DELTA} >= 0`));
+   actions.push({alias:step.label,variables:{[step.name]:step.template}});
+   for(const field of step.aggregate==='AVG'?['OUT']:['MIN','MAX','AVG'])actions.push(condition('Zahlenergebnis prüfen: '+step.label+'.'+field,`is_number(${step.name}.value.${field})`));
+  }else if(step.stateful){
    const args=step.args,keys=step.stateful==='BLINK'?['TH','TL']:['TON','TOF','TP'].includes(step.stateful)?['PT']:['CTU','CTD','CTUD'].includes(step.stateful)?['PV']:[];
    for(const key of keys){const value=args[key];actions.push(condition('Parameter prüfen: '+step.label+'.'+key,`is_number(${value}) and ${value} >= ${step.stateful==='BLINK'?1:0} and ${value} <= 2147483647`));}
    actions.push({alias:step.label,variables:{[step.name]:step.template}});

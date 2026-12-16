@@ -1,5 +1,7 @@
 // UI messages only. Entity IDs, project values, YAML and user names are never translated.
 export const messages = {
+ 'Mittelwert aus 2–16 Eingängen.':['Mean of 2–16 inputs.','Moyenne de 2–16 entrées.'],
+ 'Plausibilitätsprüfung: nur Werte mit Abstand < DELTA zu mindestens einem anderen Eingang. DELTA 0 nutzt alle; ohne Paar werden alle verwendet und ERR ist TRUE.':['Plausibility: only values within distance < DELTA of at least one other input. DELTA 0 uses all; without a pair all are used and ERR is TRUE.','Plausibilité : seules les valeurs à distance < DELTA d’une autre entrée sont utilisées. DELTA 0 utilise tout ; sans paire, toutes sont utilisées et ERR est TRUE.'],
  'HA-App / lokaler Test':['HA app / local test','Application HA / test local'],
  'Erzeugter Code':['Generated code','Code généré'],
  'z. B. licht_freigabe':['e.g. licht_freigabe','p. ex. licht_freigabe'],

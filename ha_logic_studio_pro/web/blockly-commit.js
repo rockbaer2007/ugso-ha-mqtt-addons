@@ -16,6 +16,12 @@ export function commitBlocklyField(Blockly, workspace, changed, input) {
   } finally { committing.delete(workspace); }
 }
 export function installBlocklyCommit(Blockly, workspace, changed) {
+  const focus = event => {
+    const block=workspace.getBlockById(event.detail?.id);
+    if(!block)return;
+    workspace.centerOnBlock(block.id);block.select();
+    workspace.highlightBlock(block.id);
+  };
   const pointer = event => {
     const input = document.querySelector('.blocklyWidgetDiv .blocklyHtmlInput');
     if (input && event.target !== input && !input.contains(event.target)) commitBlocklyField(Blockly, workspace, changed, input);
@@ -23,5 +29,6 @@ export function installBlocklyCommit(Blockly, workspace, changed) {
   const blur = event => commitBlocklyField(Blockly, workspace, changed, event.target);
   document.addEventListener('pointerdown', pointer, true);
   document.addEventListener('focusout', blur, true);
-  return () => { document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('focusout', blur, true); };
+  document.addEventListener('studio-focus-block',focus);
+  return () => { document.removeEventListener('studio-focus-block',focus); document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('focusout', blur, true); };
 }

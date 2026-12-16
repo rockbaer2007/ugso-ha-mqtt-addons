@@ -1,5 +1,11 @@
 # HA Logic Studio Pro
 
+## 0.1.160 – 16.12.2026
+
+- Entitätsverwendungssuche für Studio-Projekte und ungespeicherte Änderungen: exakte ID-Grenzen, begrenzte Ergebnisliste, Quellzeilen und strukturierte Feldpfade. Sprung zu JS/TS, Blockly und Funktionsplan; bestehende Entitäten unverändert.
+- AVG und PLAUS mit 2–16 Messeingängen, nicht-negativem DELTA, strikt kleinerem Abstand, Fallback mit ERR und getrennten Ausgängen. Robuster Mittelwert auch für große endliche Zahlen.
+- Simulation, Live-Funktionsplan, JavaScript- und HA-YAML-Export ergänzt. DELTA nicht als zusätzlichen Messeingang zählen. Oberfläche und Anleitung DE/EN/FR.
+
 ## 0.1.159 – 16.12.2026
 
 - Grafischer Dialog „Template-Optionen“ mit einklappbaren Abschnitten: typisierte Attribute, delay_on/delay_off und last_reset mit erforderlicher Zustandsklasse total.

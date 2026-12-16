@@ -399,3 +399,6 @@ dialog.virtual-points-dialog { width: min(76rem, calc(100% - 2rem)); max-width: 
 .template-new-dialog form{display:grid;gap:12px;min-width:min(420px,80vw)}
 .template-new-dialog label{display:grid;gap:5px}
 .template-new-dialog p{max-width:450px}
+/* Scoped entity usage dialog; selecting a match never saves or starts a project. */
+.entity-usage-dialog{width:min(960px,94vw);max-height:88dvh;color:var(--text-color,#dce8f4);background:var(--panel-color,#142131);border:1px solid #40556c;border-radius:8px;padding:18px}
+.entity-usage-dialog form{display:flex;gap:8px;align-items:end}.entity-usage-dialog label{display:grid;gap:5px;flex:1}.entity-usage-dialog input{width:100%;box-sizing:border-box}.entity-usage-results{max-height:52dvh;overflow:auto}.entity-usage-results article{padding:8px 0;border-bottom:1px solid #40556c}.entity-usage-results button{max-width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal}.entity-usage-results pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:12px}.entity-usage-dialog>p{font-size:13px;line-height:1.5}

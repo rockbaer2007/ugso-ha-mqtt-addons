@@ -1,7 +1,8 @@
-import {pins} from './catalog.js?v=0.1.151';
-import {haConfig,exportOptions} from './ha-export.js?v=0.1.151';
+import {pins} from './catalog.js?v=0.1.160';
+import {haConfig,exportOptions} from './ha-export.js?v=0.1.160';
 import {statefulTypes,timedTypes,statefulStep,statefulTemplate,memoryId} from './stateful.js?v=0.1.151';
 import {outputMode,outputAction,validateOutput} from './output.js?v=0.1.151';
+import {aggregateTypes,aggregateValues,aggregateTemplate} from './aggregate.js?v=0.1.160';
 const q=JSON.stringify;
 
 export function compileGraph(p,defs,{analyze,cast,expression,yaml,VERSION}){
@@ -28,22 +29,27 @@ export function compileGraph(p,defs,{analyze,cast,expression,yaml,VERSION}){
    if(!js&&p.target!=='automation')throw Error('PROJECT_START benötigt eine Automation oder die Studio-Runtime.');
    expr=js?'boot':"(trigger is defined and trigger.id == 'logic_start')";
   }else if(b.type==='CONST')expr=literal(b.params.value,b.params.type);
+  else if(aggregateTypes.has(b.type)){
+   const values=Object.entries(args).filter(([id])=>/^IN\d+$/.test(id)).map(([,value])=>value);
+   if(js)expr=`aggregateValues(${q(b.type)},[${values.join(',')}],${args.DELTA??0})`;
+   else steps.push({name,label:b.name,aggregate:b.type,args,template:aggregateTemplate(b.type,args)});
+  }
   else if(isStateful){
    const id=memoryId(p,b,options.objectId);if(memories.some(m=>m.id===id))throw Error('Speicher-Helfer mehrfach verwendet: '+id);
    memories.push({id,name:'mem'+i,kind:b.type});
    if(js){code.push(`  if (!loadMemory || !saveMemory) throw new Error('Persistent memory host required');\n  const ${name} = statefulStep(${q(b.type)},{${Object.entries(args).map(([k,v])=>q(k)+':'+v).join(',')}},await loadMemory(${q(id)}) ?? {},now,boot);`);pending.push(`  await saveMemory(${q(id)},${name}.state);`);}
    else steps.push({name,label:b.name,stateful:b.type,args,template:statefulTemplate(b.type,args,'mem'+i)});
   }else{expr=expression(b.type,Object.values(args),js?'js':'yaml');if(b.type==='DIV')divisor=Object.values(args)[1];}
-  if(!isStateful){
+  if(!isStateful&&(!aggregateTypes.has(b.type)||js)){
    if(js)code.push(`  const ${name} = ${expr};\n  if (typeof ${name} === 'number' && !Number.isFinite(${name})) throw new Error('Invalid numeric result: ${name}');`);
    else steps.push({name,label:b.name,expression:expr,type:pins(def,b,'outputs')[0]?.type,divisor});
   }
-  for(const pin of pins(def,b,'outputs'))refs.set(b.id+'.'+pin.id,isStateful?`${name}.outputs.${pin.id}`:js?name:name+'.value');
+  for(const pin of pins(def,b,'outputs'))refs.set(b.id+'.'+pin.id,isStateful?`${name}.outputs.${pin.id}`:aggregateTypes.has(b.type)?(js?`${name}.${pin.id}`:`${name}.value.${pin.id}`):js?name:name+'.value');
  }
  for(const m of memories)if(outs.some(o=>o.entity===m.id))throw Error('Ausgang darf keinen Bausteinspeicher überschreiben.');
  if(js){
   const checks=outs.map((o,i)=>`  const meta${i} = ${o.mode==='NUMBER'?`{min:await readAttribute(${q(o.entity)},'min'),max:await readAttribute(${q(o.entity)},'max')}`:o.mode==='TEXT'?`{min:await readAttribute(${q(o.entity)},'min') ?? 0,max:await readAttribute(${q(o.entity)},'max') ?? 255}`:'{}'};\n  validateOutput(${q(o.mode)},${o.value},meta${i});`);
-  return `// UGSo Logic Studio ${VERSION}. Host: serialize calls; tick every 1000 ms for stateful plans.\n// Persist memory atomically; on host restart call once with boot:true (no artificial edges).\nconst statefulTypes=new Set(${q([...statefulTypes])});\nconst timedTypes=new Set(${q([...timedTypes])});\nconst cast=${cast.toString()};\nconst statefulStep=${statefulStep.toString()};\nconst outputAction=${outputAction.toString()};\nconst validateOutput=${validateOutput.toString()};\nexport async function run({readState,readAttribute=async()=>null,callAction,setSensorState,isHAReady,loadMemory,saveMemory,now=Date.now(),boot=false}){\n${code.join('\n')}\n${checks.join('\n')}\n${outs.some(o=>o.mode==='SENSOR_STATE')?"  if (typeof setSensorState !== 'function') throw new Error('Sensor state writer host required');":''}\n${pending.join('\n')}\n${outs.map(o=>`  if (${o.enabled ?? 'true'}) {const command=outputAction(${q(o.entity)},${q(o.mode)},${o.value});${o.mode==='SENSOR_STATE'?'await setSensorState(command.event_data.entity_id,command.event_data.state);':'await callAction(command.action,command.data);'}}`).join('\n')}\n}\n`;
+  return `// UGSo Logic Studio ${VERSION}. Host: serialize calls; tick every 1000 ms for stateful plans.\n// Persist memory atomically; on host restart call once with boot:true (no artificial edges).\nconst statefulTypes=new Set(${q([...statefulTypes])});\nconst timedTypes=new Set(${q([...timedTypes])});\nconst aggregateValues=${aggregateValues.toString()};\nconst cast=${cast.toString()};\nconst statefulStep=${statefulStep.toString()};\nconst outputAction=${outputAction.toString()};\nconst validateOutput=${validateOutput.toString()};\nexport async function run({readState,readAttribute=async()=>null,callAction,setSensorState,isHAReady,loadMemory,saveMemory,now=Date.now(),boot=false}){\n${code.join('\n')}\n${checks.join('\n')}\n${outs.some(o=>o.mode==='SENSOR_STATE')?"  if (typeof setSensorState !== 'function') throw new Error('Sensor state writer host required');":''}\n${pending.join('\n')}\n${outs.map(o=>`  if (${o.enabled ?? 'true'}) {const command=outputAction(${q(o.entity)},${q(o.mode)},${o.value});${o.mode==='SENSOR_STATE'?'await setSensorState(command.event_data.entity_id,command.event_data.state);':'await callAction(command.action,command.data);'}}`).join('\n')}\n}\n`;
  }
  return '# UGSo Logic Studio '+VERSION+'\n# '+(options.format==='editor'?'HA-Editor: einzelner Eintrag; Speicher-Helfer separat anlegen.':options.format==='package'?'HA-Package: nach Backup unter homeassistant.packages einbinden.':'Dateiformat: in bestehende Datei einordnen, nicht ersetzen.')+'\n'+yaml(haConfig(p,{reads,steps,outs,memories}))+'\n';
 }
@@ -69,6 +75,7 @@ export function* scanSteps(p,defs,options,{analyze,cast,operation}){
   else{
    args=Object.fromEntries(pins(defs.get(b.type),b,'inputs').map(pin=>{const s=incoming.get(b.id+'.'+pin.id);return [pin.id,s?signals.get(s.join('.')):cast(b.params[pin.id]??pin.default,pin.type)];}));
    if(statefulTypes.has(b.type)){const result=statefulStep(b.type,args,memory[b.id]||{},now,options.boot||false);memory[b.id]=result.state;outputs=result.outputs;value=outputs[pins(defs.get(b.type),b,'outputs')[0].id];}
+   else if(aggregateTypes.has(b.type)){outputs=aggregateValues(b.type,Object.entries(args).filter(([id])=>/^IN\d+$/.test(id)).map(([,v])=>v),args.DELTA??0);value=outputs[pins(defs.get(b.type),b,'outputs')[0].id];}
    else value=b.type==='STATE_OUT'?args.IN:operation(b.type,Object.values(args));
    if(b.type==='STATE_OUT')outputEnabled.set(b.id,args.EN);
   }

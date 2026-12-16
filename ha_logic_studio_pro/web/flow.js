@@ -1,4 +1,4 @@
-import {flowDefinitions,flowTypes,noteTypes,baseConfig,slotPaths,flowPins} from './flow-catalog.js?v=0.1.12';
+import {flowDefinitions,flowTypes,noteTypes,baseConfig,slotPaths,flowPins} from './flow-catalog.js?v=0.1.160';
 let serial=0;
 const clean=value=>{if(JSON.stringify(value).length>800000)throw Error('HA-Konfiguration zu groß.');const walk=(x,depth=0)=>{if(depth>35)throw Error('HA-Verschachtelung zu tief.');if(typeof x==='number'&&!Number.isFinite(x))throw Error('Ungültige Zahl.');if(x&&typeof x==='object'&&Object.hasOwn(x,'$haTag')&&(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(x.$haTag)||typeof x.value!=='string'||Object.keys(x).length!==2))throw Error('Ungültiger HA-Tag.');if(x&&typeof x==='object')for(const [k,v]of Object.entries(x)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Unzulässiger Konfigurationsschlüssel.');walk(v,depth+1);}};walk(value);return structuredClone(value);};
 const pathKeys=path=>{if(typeof path!=='string'||!path||path.split('.').some(k=>!k||['__proto__','constructor','prototype'].includes(k)))throw Error('Ungültiger Konfigurationspfad.');return path.split('.');};

@@ -1,6 +1,6 @@
 import {isFlow} from './flow.js?v=0.1.12';
-import {compile} from './core.js?v=0.1.12';
-import {exportOptions,memoryHelpers} from './ha-export.js?v=0.1.12';
+import {compile} from './core.js?v=0.1.160';
+import {exportOptions,memoryHelpers} from './ha-export.js?v=0.1.160';
 import {statefulTypes} from './stateful.js?v=0.1.12';
 
 export function connectExport({getPlan,defs,update,report}) {

@@ -1,6 +1,6 @@
-import {pins,supported} from './catalog.js?v=0.1.151';
-import {exportOptions} from './ha-export.js?v=0.1.151';
-import {compileGraph,scanGraph,scanSteps} from './compiler.js?v=0.1.151';
+import {pins,supported} from './catalog.js?v=0.1.160';
+import {exportOptions} from './ha-export.js?v=0.1.160';
+import {compileGraph,scanGraph,scanSteps} from './compiler.js?v=0.1.160';
 import {isFlow,exportFlow,validateFlow} from './flow.js?v=0.1.151';
 export const VERSION='0.1.12';
 export const emptyPlan=()=>({format:'ugso.logic/1',version:VERSION,name:'Neuer Funktionsplan',target:'automation',blocks:[],links:[]});
@@ -15,6 +15,7 @@ export function loadPlan(data,defs){
  for(const l of data.links){if(!l||!Array.isArray(l.from)||!Array.isArray(l.to)||l.from.length!==2||l.to.length!==2||![...l.from,...l.to].every(x=>typeof x==='string'))throw Error('Ungültige Verbindung.');p.links.push({from:[...l.from],to:[...l.to]});}const errors=analyze(p,defs,false).errors;if(errors.length)throw Error(errors.join('\n'));return p;
 }
 export function analyze(p,defs,forExport=true){
+ for(const b of p.blocks)if(['AVG','PLAUS'].includes(b.type)&&b.params.inputCount!==undefined&&(!Number.isInteger(b.params.inputCount)||b.params.inputCount<2||b.params.inputCount>16))return {errors:['AVG/PLAUS: 2–16 inputs required.'],order:[],incoming:new Map()};
  if(isFlow(p)){const errors=[];try{if(forExport)exportFlow(p);else validateFlow(p);}catch(e){errors.push(e.message);}return {errors,order:p.blocks,incoming:new Map()};}
  const errors=[],byId=new Map(p.blocks.map(b=>[b.id,b])),incoming=new Map(),indegree=new Map(p.blocks.map(b=>[b.id,0])),next=new Map(p.blocks.map(b=>[b.id,[]]));
  for(const l of p.links){const a=byId.get(l.from[0]),b=byId.get(l.to[0]);if(!a||!b){errors.push('Verbindung zu fehlendem Baustein.');continue;}const out=pins(defs.get(a.type),a,'outputs').find(x=>x.id===l.from[1]),input=pins(defs.get(b.type),b,'inputs').find(x=>x.id===l.to[1]);if(!out||!input){errors.push('Verbindung zu fehlendem Anschluss.');continue;}if(input.type!=='ANY'&&out.type!=='ANY'&&input.type!==out.type&&!(out.type==='INT'&&input.type==='REAL'))errors.push(`${a.name} → ${b.name}: ${out.type} passt nicht zu ${input.type}.`);const key=b.id+'.'+input.id;if(incoming.has(key))errors.push(`${b.name}.${input.id}: nur eine Verbindung erlaubt.`);incoming.set(key,l.from);indegree.set(b.id,indegree.get(b.id)+1);next.get(a.id).push(b.id);}
