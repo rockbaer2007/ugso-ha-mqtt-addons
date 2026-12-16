@@ -1,7 +1,7 @@
 configuration:
   template_editor_write:
     name: Templates bearbeiten
-    description: Erlaubt geprüfte Änderungen an Templates, input_datetime, input_number, input_boolean, input_text, timer, utility_meter und MQTT in eingebundenen Dateien. Vor Zugriff wird gesichert; Speichern erfordert Änderungsvorschau, Konfliktprüfung und HA-Konfigurationsprüfung. Kein automatischer HA-Neustart. Standardmäßig aus; Runtime-Freigaben bleiben getrennt.
+    description: Erlaubt geprüfte Änderungen an Templates, YAML-Helfern und MQTT in eingebundenen Dateien, einschließlich Auswahllisten, Tastern, Zählern, Wochenplänen und klassischen Gruppen. Vor Zugriff wird gesichert; Speichern erfordert Änderungsvorschau, Konfliktprüfung und HA-Konfigurationsprüfung. Kein automatischer HA-Neustart. Standardmäßig aus; Runtime-Freigaben bleiben getrennt.
   runtime_read_all:
     name: READ – alle Entitäten lesen
     description: Aktiviert die allgemeine Lesefreigabe. Die READ-Liste wird ignoriert; ihre Einträge bleiben erhalten. Standardmäßig aus.
