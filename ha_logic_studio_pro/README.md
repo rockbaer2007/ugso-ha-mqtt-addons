@@ -10,6 +10,8 @@ Zusätzlich `input_select`, `input_button`, `counter`, `schedule` und klassische
 
 Unter **Entwürfe** entfernt ein Papierkorb nach Bestätigung nur das Studio-Projekt. Bereits gespeicherte HA-YAML bleibt erhalten. Der Editor betätigt keine Taster und schaltet keine Gruppenmitglieder. [Anleitung DE/EN/FR](docs/package-editor.md).
 
+**Geprüft auf .193 / HA 2026.12.2:** Fünf Helfertypen bearbeiten/speichern, neue/bestehende Packages, Konflikte, Zeitfenster und Entwurfs-Papierkorb einschließlich Neuladen. 285 Node- und 49 Python-Tests erfolgreich. Alle 86 bisherigen Projekte und Optionen erhalten; Schreibfreigabe wieder aus und Speichern gesperrt. Auswahl, Taster und Wochenplan auch als HA-Zustände bestätigt. Zähler/klassische Gruppe wurden konfigurationsgeprüft; ihre erste HA-Ladung benötigt dort noch einen geplanten Core-Neustart. [Prüfbericht](TESTREPORT-0.1.157.md).
+
 ## Neu in 0.1.156
 
 Importierte Symbolnamen sind auf die bekannten Helfer-Typen begrenzt. Dieses korrigierte Update ersetzt 0.1.155; Package-Funktionen und vorhandene Projekte bleiben erhalten. [Prüfbericht](TESTREPORT-0.1.156.md).

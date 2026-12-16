@@ -7,6 +7,7 @@
 - Leere Tasterdefinitionen (null und {}) bearbeiten; unberührte Einträge und Kommentare erhalten. Keine Tasterbetätigung und kein Schalten von Gruppenmitgliedern durch den Editor.
 - Papierkorb für Studio-Entwürfe mit übersetzter Bestätigung. HA-YAML bleibt erhalten; Quelleneinträge bekommen keine Datei-Löschaktion.
 - MQTT-Mehrzeilenfelder ohne Schreibzugriff auf die schreibgeschützte textarea.type-Eigenschaft rendern.
+- Aktuelle Template-Schreibfreigabe beim Öffnen und vor der Änderungsvorschau erneut lesen; Speichern nach Entzug auch im bereits gespeicherten Entwurf deaktivieren. Serverseitige Prüfung bleibt maßgeblich.
 
 ## 0.1.156 – 16.12.2026
 

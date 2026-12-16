@@ -10,6 +10,8 @@ Edit `input_select`, `input_button`, `counter`, `schedule` and classic `group:` 
 
 A trash icon under **Drafts** removes only the Studio project after confirmation. Saved HA YAML remains intact. The editor never presses buttons or controls group members. [DE/EN/FR guide](docs/package-editor.md).
 
+**Verified on .193 / HA 2026.12.2:** Editing/saving five helper types, new/existing packages, conflicts, time blocks and draft deletion across reload. 285 Node and 49 Python tests passed. All 86 original projects and options preserved; write permission restored off and Save disabled. Selection, button and schedule also confirmed as HA states. Counter/classic group passed configuration checks; their first HA load there still requires a planned Core restart. [Test report](TESTREPORT-0.1.157.md).
+
 ## New in 0.1.156
 
 Imported icon names are restricted to known helper types. This corrected update supersedes 0.1.155; package features and existing projects remain intact. [Test report](TESTREPORT-0.1.156.md).
