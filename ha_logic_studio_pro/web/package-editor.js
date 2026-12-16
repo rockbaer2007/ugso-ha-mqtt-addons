@@ -46,9 +46,13 @@ function show(){
  save.disabled=!draft.writeEnabled||draft.readOnly===true;
  report(draft.readOnly?common.unsupported:!draft.writeEnabled?common.readonly:common.ready);
 }
-async function catalogItem(){const response=await fetch('./api/ha-templates');const catalog=await response.json();if(!response.ok)throw Error(catalog.error);const source=catalog.sources.find(s=>s.path===draft.source.path);const item=source?.items.find(i=>i.editor==='package'&&i.domain===draft.domain&&(draft.domain==='mqtt'?(draft.config.unique_id?i.config.unique_id===draft.config.unique_id:i.key===draft.source.key):i.entryId===draft.entryId));return {source,item};}
+async function catalogItem(){
+ const response=await fetch('./api/ha-templates');const catalog=await response.json();if(!response.ok)throw Error(catalog.error);
+ draft.writeEnabled=catalog.writeEnabled===true;save.disabled=!draft.writeEnabled||draft.readOnly===true;
+ const source=catalog.sources.find(s=>s.path===draft.source.path);const item=source?.items.find(i=>i.editor==='package'&&i.domain===draft.domain&&(draft.domain==='mqtt'?(draft.config.unique_id?i.config.unique_id===draft.config.unique_id:i.key===draft.source.key):i.entryId===draft.entryId));return {source,item};
+}
 async function reloadSource(){const {source,item}=await catalogItem();if(!item)throw Error(common.sourceMissing);draft.config=item.config;draft.source={path:source.path,key:item.key,revision:source.revision};valid=true;emit();show();}
-async function review(){const request=payload();const result=await post('review',request);reviewed={...request,reviewHash:result.reviewHash};$('before').value=result.before;$('after').value=result.after;$('review').showModal();}
+async function review(){const request=payload();await catalogItem();const result=await post('review',request);reviewed={...request,reviewHash:result.reviewHash};$('before').value=result.before;$('after').value=result.after;$('review').showModal();if(!draft.writeEnabled)report(common.readonly);}
 const save=button(t.save,async()=>{
  if(!reviewed)throw Error(common.notReviewed);
  const request=structuredClone(reviewed),approved=JSON.stringify(Object.fromEntries(Object.entries(request).filter(([k])=>k!=='reviewHash'))),current=JSON.stringify(payload());

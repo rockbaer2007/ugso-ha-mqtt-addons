@@ -55,8 +55,8 @@ test('package editor reviews and saves exact form changes; invalid YAML keeps la
  const names=['document','window','location','Event','CustomEvent','fetch'],old=Object.fromEntries(names.map(k=>[k,globalThis[k]]));
  for(const name of names.filter(k=>k!=='fetch'))globalThis[name]=dom.window[name];
  dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;};
- const requests=[];let changed;
- globalThis.fetch=async(url,options)=>{if(options){const data=JSON.parse(options.body);requests.push([url,data]);return {ok:true,json:async()=>url.endsWith('review')?{before:'before',after:'after',reviewHash:'approved'}:{saved:true,reloaded:true,revision:'next'}};}return {ok:true,json:async()=>({sources:[{path:'packages/helpers.yaml',revision:'next',items:[{editor:'package',domain:'input_number',entryId:'power',key:'key',config:{name:'Power',min:0,max:20.5}}]}]})};};
+ const requests=[];let changed,writeEnabled=true;
+ globalThis.fetch=async(url,options)=>{if(options){const data=JSON.parse(options.body);requests.push([url,data]);return {ok:true,json:async()=>url.endsWith('review')?{before:'before',after:'after',reviewHash:'approved'}:{saved:true,reloaded:true,revision:'next'}};}return {ok:true,json:async()=>({writeEnabled,sources:[{path:'packages/helpers.yaml',revision:'next',items:[{editor:'package',domain:'input_number',entryId:'power',key:'key',config:{name:'Power',min:0,max:20.5}}]}]})};};
  try{
   document.addEventListener('template-change',event=>changed=event.detail);
   await import('../web/package-editor.js?test='+Date.now());
@@ -65,6 +65,10 @@ test('package editor reviews and saves exact form changes; invalid YAML keeps la
   await [...document.querySelectorAll('#actions button')].find(b=>b.textContent==='Änderungen prüfen').onclick();
   await [...document.querySelectorAll('#review-actions button')].find(b=>b.textContent==='In HA speichern').onclick();
   assert.ok(requests.find(([url,data])=>url.endsWith('/save')&&data.config.max===20.5&&data.reviewHash==='approved'));
+  writeEnabled=false;
+  await [...document.querySelectorAll('#actions button')].find(b=>b.textContent==='Änderungen prüfen').onclick();
+  assert.equal([...document.querySelectorAll('#review-actions button')].find(b=>b.textContent==='In HA speichern').disabled,true);
+  assert.equal(document.getElementById('status').textContent.includes('Templates bearbeiten'),true);
   document.getElementById('code').value='max: [';document.getElementById('code').oninput();assert.equal(changed.config.max,20.5);assert.equal(document.getElementById('status').dataset.error,'true');
  }finally{Object.assign(globalThis,old);dom.window.close();}
 });

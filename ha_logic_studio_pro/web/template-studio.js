@@ -77,14 +77,16 @@ export async function chooseNewTemplate(locale){
 export function mountTemplateProject(panel,project,{locale,changed,saved,saveDraft}){
  const frame=make('iframe');frame.className='template-frame';frame.title=project.graph?.editor==='package'?packageText(locale).title:templateText(locale).title;frame.src=(project.graph?.editor==='package'?'./package-editor.html':'./template-editor.html')+'?lang='+encodeURIComponent(locale);
  let loaded=false;
- const load=()=>{
+ const load=async()=>{
   const doc=frame.contentDocument;
   if(loaded||!doc?.documentElement.hasAttribute('data-template-ready'))return;
   loaded=true;
+  let permissions={writeEnabled:false,connected:false};
+  try {permissions=await refreshTemplateSources();}catch {}
   doc.addEventListener('template-change',event=>{project.graph=structuredClone(event.detail);project.name=project.graph.config.name||project.name;changed();});
   doc.addEventListener('template-save-draft',()=>saveDraft());
   doc.addEventListener('template-saved',()=>{saveDraft();saved();});
-  doc.dispatchEvent(new CustomEvent('template-load',{detail:{...structuredClone(project.graph),writeEnabled:catalog.writeEnabled,connected:catalog.connected}}));
+  doc.dispatchEvent(new CustomEvent('template-load',{detail:{...structuredClone(project.graph),writeEnabled:permissions.writeEnabled===true,connected:permissions.connected===true}}));
  };
  frame.onload=load;frame.addEventListener('template-ready',load);
  panel.append(frame);
