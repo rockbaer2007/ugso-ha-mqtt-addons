@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 from ha_templates import TemplateStore, document, dumped, insertion, member, revision
 from ha_import import bounded
+from ha_sensor_platforms import SENSOR_PLATFORMS, validate_sensor
 
 HELPERS = ('input_datetime', 'input_number', 'input_boolean', 'input_text', 'timer', 'utility_meter',
            'input_select', 'input_button', 'counter', 'schedule', 'group')
@@ -89,6 +90,8 @@ class PackageStore(TemplateStore):
                 if not (isinstance(config, dict) or empty) or isinstance(config, dict) and '$haTag' in config:
                     return
                 config = {} if empty else config
+                if domain == 'sensor' and config.get('platform') not in SENSOR_PLATFORMS:
+                    return
                 key = 'package:' + json.dumps(path, separators=(',', ':'))
                 if any(i['key'] == key for i in source['items']):
                     return
@@ -97,7 +100,10 @@ class PackageStore(TemplateStore):
                     'config': config, 'editable': empty or compact_empty or not entry_node.flow_style,
                     '_node': entry_node, '_path': path, '_null': empty or compact_empty})
 
-            domains = (included_domain,) if included_domain else (*HELPERS, 'mqtt')
+            if included_domain == 'sensor':
+                source['_sensorList'] = True
+                source['sensorTarget'] = True
+            domains = (included_domain,) if included_domain else (*HELPERS, 'mqtt', 'sensor')
             for domain in domains:
                 path = prefix if included_domain else (*prefix, domain)
                 try:
@@ -124,6 +130,9 @@ class PackageStore(TemplateStore):
                 if domain in HELPERS and isinstance(section, dict):
                     for entry_id in section:
                         item((*path, entry_id), domain, entry_id)
+                elif domain == 'sensor' and isinstance(section, list):
+                    for index in range(len(section)):
+                        item((*path, index), domain)
                 elif domain == 'mqtt':
                     containers = [(path, section)] if isinstance(section, dict) else [((*path, i), v) for i, v in enumerate(section)] if isinstance(section, list) else []
                     for base, container in containers:
@@ -145,11 +154,19 @@ class PackageStore(TemplateStore):
         # Direct helper includes are also valid, while the central configuration
         # itself remains outside the helper write surface.
         config, _ = document(self.read('configuration.yaml'))
-        for domain in (*HELPERS, 'mqtt'):
+        for domain in (*HELPERS, 'mqtt', 'sensor'):
             value = config.get(domain)
             if isinstance(value, dict) and value.get('$haTag') == 'include':
                 path = self.reader.path(value['value']).relative_to(self.reader.root).as_posix()
                 inspect(path, (), domain)
+            elif domain == 'sensor' and isinstance(value, list):
+                inspect('configuration.yaml', ('sensor',), 'sensor')
+                sources['configuration.yaml']['_sensorList'] = False
+                sources['configuration.yaml']['_sensorInline'] = True
+            elif domain == 'sensor' and isinstance(value, dict) and value.get('$haTag') == 'include_dir_merge_list':
+                folder = self.reader.path(value['value'])
+                for file in sorted(folder.rglob('*.yaml')):
+                    inspect(file.relative_to(self.reader.root).as_posix(), (), 'sensor')
         if len(sources) > 250:
             raise ValueError('Too many configuration sources')
         result['sources'] = list(sources.values())
@@ -160,7 +177,7 @@ class PackageStore(TemplateStore):
             return super().prepare(payload)
         current = self.discover()
         name, domain = payload.get('path'), payload.get('domain')
-        if domain not in (*HELPERS, 'mqtt'):
+        if domain not in (*HELPERS, 'mqtt', 'sensor'):
             raise ValueError('Unsupported package domain')
         source = next((s for s in current['sources'] if s['path'] == name), None)
         if source is None:
@@ -177,6 +194,8 @@ class PackageStore(TemplateStore):
             raise ValueError('Entity configuration must be a mapping')
         bounded(config)
         validate_helper(domain, config)
+        if domain == 'sensor':
+            validate_sensor(config)
         key = payload.get('key')
         item = next((i for i in source['items'] if i['key'] == key and i.get('editor') == 'package'), None) if key else None
         if key and (not item or not item['editable'] or item['domain'] != domain):
@@ -187,6 +206,10 @@ class PackageStore(TemplateStore):
             for identity in ('unique_id', 'object_id', 'default_entity_id'):
                 if config.get(identity) != item['config'].get(identity):
                     raise ValueError('Existing identity must be preserved: ' + identity)
+            if domain == 'sensor' and any(config.get(field) != item['config'].get(field) for field in ('platform', 'name')):
+                raise ValueError('Existing sensor platform and name must be preserved')
+            if domain == 'sensor' and any(config.get(field) != item['config'].get(field) for field in ('unit_prefix', 'unit_time', 'unit', 'device_class', 'state_class', 'state_characteristic')):
+                raise ValueError('Existing statistic identity and units must be preserved; create a new sensor for a different measurement')
             if domain == 'mqtt' and not item['config'].get('unique_id') and config.get('name') != item['config'].get('name'):
                 raise ValueError('Existing MQTT name without unique_id must be preserved')
         def tags(value):
@@ -247,22 +270,32 @@ class PackageStore(TemplateStore):
             for start, end, replacement in sorted(edits, reverse=True):
                 text = text[:start]+replacement.replace('\n', newline)+text[end:]
         else:
-            if source['kind'] != 'package':
+            if source['kind'] != 'package' and not (domain == 'sensor' and (source.get('_sensorList') or source.get('_sensorInline'))):
                 raise ValueError('New entries require an included package file')
             entry_id = payload.get('entryId', '')
             subtype = payload.get('mqttDomain', 'sensor')
-            if domain != 'mqtt' and not re.fullmatch(r'[a-z][a-z0-9_]*', entry_id):
+            if domain not in ('mqtt', 'sensor') and not re.fullmatch(r'[a-z][a-z0-9_]*', entry_id):
                 raise ValueError('A lowercase entity key is required')
             for s in current['sources']:
                 for i in s['items']:
                     if i.get('editor') != 'package':
                         continue
-                    if domain != 'mqtt' and i['domain'] == domain and i.get('entryId') == entry_id:
+                    if domain not in ('mqtt', 'sensor') and i['domain'] == domain and i.get('entryId') == entry_id:
                         raise ValueError('Entity key already exists')
                     if domain == 'mqtt' and config.get('unique_id') and i['domain'] == 'mqtt' and i['config'].get('unique_id') == config['unique_id']:
                         raise ValueError('MQTT unique_id already exists')
-            root = member(node, domain)
-            if domain == 'mqtt':
+                    if domain == 'sensor' and i['domain'] == 'sensor' and ((config.get('unique_id') and config['unique_id'] == i['config'].get('unique_id')) or config.get('name') and config['name'] == i['config'].get('name')):
+                        raise ValueError('Sensor name or unique_id already exists')
+            root = node if domain == 'sensor' and source.get('_sensorList') else member(node, domain)
+            if domain == 'sensor':
+                if not config.get('name') or not config.get('unique_id'):
+                    raise ValueError('New sensors require name and unique_id')
+                existing = expected if source.get('_sensorList') else expected.setdefault('sensor', [])
+                if not isinstance(existing, list):
+                    raise ValueError('Sensor section must be a list')
+                existing.append(config)
+                addition, target = [config], root
+            elif domain == 'mqtt':
                 if subtype not in MQTT or not config.get('name') or not config.get('unique_id'):
                     raise ValueError('MQTT type, name and unique_id are required')
                 if domain in expected and not isinstance(expected[domain], dict):
@@ -283,7 +316,7 @@ class PackageStore(TemplateStore):
                     raise ValueError('Entity key already exists')
                 expected[domain][entry_id] = config
                 addition, target = {entry_id: config}, None
-            target = target if domain == 'mqtt' and target is not None else root
+            target = target if domain in ('mqtt', 'sensor') and target is not None else root
             if target is not None:
                 if not isinstance(target, (yaml.MappingNode, yaml.SequenceNode)) or target.flow_style:
                     raise ValueError('This section requires a code edit')

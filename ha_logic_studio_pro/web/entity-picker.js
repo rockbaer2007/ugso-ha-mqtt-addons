@@ -41,7 +41,7 @@ export async function loadEntityPage(search, {signal, offset = 0, domains = [], 
 
 let nextPicker = 0;
 export function createEntityPicker({locale = 'de', current = '', load = loadEntityPage,
-  onSelect, onClear, extra, selected = item => item.entity_id === current, placeholder} = {}) {
+  onSelect, onClear, extra, selected = item => item.entity_id === current, placeholder, expanded = true} = {}) {
   const text = copy[locale] ?? copy.en;
   const root = node('div', 'ha-entity-picker');
   root.dataset.userText = '';
@@ -189,7 +189,7 @@ export function createEntityPicker({locale = 'de', current = '', load = loadEnti
       event.preventDefault(); event.stopPropagation(); show(false); toggle.focus();
     }
   };
-  show(true);
+  show(expanded);
   return {root, search, refresh, setCurrent, focus: () => search.focus(), destroy() {
     disposed = true; sequence++; clearTimeout(timer); controller?.abort();
   }};

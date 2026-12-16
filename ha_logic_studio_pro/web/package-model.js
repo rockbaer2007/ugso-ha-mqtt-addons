@@ -19,6 +19,12 @@ export function defaults(domain,name,id){
  return {name,...values[domain]};
 }
 export const packageIcons={
+ integration:'M17 3c-6-3-7 6-7 10s-1 10-6 7 M6 11h10 M14 16h7 M17 13v6',
+ derivative:'M3 20V4 M3 20h18 M5 17l5-8 4 5 6-10 M12 6l8-2-1 8',
+ statistics:'M3 20h18 M6 18v-6 M12 18V4 M18 18V8',
+ filter:'M3 4h18l-7 8v7l-4 2v-9z',
+ min_max:'M3 5h18 M3 19h18 M7 9l5-4 5 4 M7 15l5 4 5-4',
+ history_stats:'M4 5v6h6 M4 11a8 8 0 1 1 1 6 M12 7v5l4 2',
  input_select:'M3 4h18v16H3z M6 8h7 M6 12h7 M16 9l2 3 2-3',
  input_button:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M9 8l7 4-7 4z',
  counter:'M3 5h18v14H3z M7 9v6 M11 9h3v6h-3z M18 9v6',

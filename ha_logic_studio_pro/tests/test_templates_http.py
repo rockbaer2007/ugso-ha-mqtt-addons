@@ -68,5 +68,39 @@ class TemplateHTTPTests(unittest.TestCase):
             if domain=='utility_meter':self.assertTrue(saved['restartRequired'])
         self.assertEqual(calls,['config/core/check_config','services/input_number/reload','config/core/check_config'])
 
+    def test_sensor_platform_save_reloads_only_the_actual_platform(self):
+        import yaml
+        from test_sensor_platforms import CONFIGS
+        root=self.server.templates.reader.root
+        (root/'configuration.yaml').write_text('homeassistant:\n  packages: !include_dir_named packages\n')
+        (root/'packages').mkdir()
+        (root/'packages'/'sensors.yaml').write_text(yaml.safe_dump({'sensor':CONFIGS},sort_keys=False),encoding='utf-8')
+        self.server.template_write=True;calls=[]
+        self.server.template_ha=lambda route,payload,raw=False:calls.append(route) or {'result':'valid'}
+        for value in CONFIGS:
+            source=self.request('/api/ha-templates')[1]['sources'][0]
+            item=next(i for i in source['items'] if i['config'].get('platform')==value['platform'])
+            request={'editor':'package','path':source['path'],'revision':source['revision'],'key':item['key'],'domain':'sensor','config':item['config']}
+            status,review=self.request('/api/ha-templates/review',request);self.assertEqual(status,200)
+            request['reviewHash']=review['reviewHash'];status,result=self.request('/api/ha-templates/save',request)
+            self.assertEqual(status,200);self.assertTrue(result['reloaded'])
+            self.assertEqual(calls[-2:],['config/core/check_config','services/'+value['platform']+'/reload'])
+        self.assertNotIn('services/sensor/reload',calls)
+        self.assertNotIn('services/homeassistant/restart',calls)
+
+    def test_sensor_platform_permission_and_identity_fail_without_writes(self):
+        import yaml
+        from test_sensor_platforms import CONFIGS
+        root=self.server.templates.reader.root
+        (root/'configuration.yaml').write_text('sensor: !include sensors.yaml\n')
+        file=root/'sensors.yaml';file.write_text(yaml.safe_dump(CONFIGS),encoding='utf-8')
+        source=self.request('/api/ha-templates')[1]['sources'][0];item=source['items'][0]
+        request={'editor':'package','domain':'sensor','path':source['path'],'revision':source['revision'],'key':item['key'],'config':item['config']}
+        request['reviewHash']=self.request('/api/ha-templates/review',request)[1]['reviewHash'];before=file.read_bytes()
+        self.assertEqual(self.request('/api/ha-templates/save',request)[0],403)
+        self.server.template_write=True;request['config']['name']='Renamed'
+        self.assertEqual(self.request('/api/ha-templates/review',request)[0],400)
+        self.assertEqual(file.read_bytes(),before)
+
 
 if __name__=='__main__':unittest.main()

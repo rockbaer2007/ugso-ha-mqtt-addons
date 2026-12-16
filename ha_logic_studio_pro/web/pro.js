@@ -17,6 +17,7 @@ import {attachBlockCatalog} from './block-catalog-entry.js?v=0.1.152';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate,mountTemplateProject} from './template-studio.js';
 import {packageIcon} from './package-model.js';
 import {packageText} from './package-locales.js';
+import {packageKind} from './sensor-platforms.js';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
@@ -1379,7 +1380,7 @@ function projectDropTarget(node, folder, before) {
 function projectButton(id, project) {
   const item = scriptTypeButton(project.type, () => show(id));
   if(project.graph?.editor==='package'){
-    const icon=item.firstElementChild;icon.className='';icon.innerHTML=packageIcon(project.graph.domain);
+    const icon=item.firstElementChild;icon.className='';icon.innerHTML=packageIcon(packageKind(project.graph.domain,project.graph.config));
   }
   item.append(document.createTextNode(' ' + project.name));
   item.setAttribute('aria-current', String(active === id));

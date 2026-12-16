@@ -1,5 +1,12 @@
 # HA Logic Studio Pro
 
+## 0.1.158 – 16.12.2026
+
+- Sechs native Sensorplattformen mit eigenen Symbolen: integration, derivative, statistics, filter, min_max und history_stats. Vorhandene Definitionen bearbeiten, neue Sensoren an Packages, direkte Includes oder Inline-Sensorlisten anhängen.
+- HA-Quellenauswahl, strukturierte Zeitangaben, mehrfache Quellen und bearbeitbare Filterketten. Vollständiges YAML für zusätzliche Optionen erhalten.
+- Bestehende Namen, Plattformen, IDs und statistikbestimmende Einheiten/Kennwerte schützen; unbekannte Plattformen und andere Dateibereiche unverändert lassen.
+- Geprüfte Änderungsvorschau, Sicherung, Revisionskontrolle und HA-Konfigurationsprüfung. Reload über die tatsächliche Plattform statt sensor.reload; kein automatischer Core-Neustart.
+
 ## 0.1.157 – 16.12.2026
 
 - input_select, input_button, counter, schedule und klassische group:-Definitionen mit eigenen Symbolen, Formularen und vollständigem YAML ergänzen und bearbeiten.

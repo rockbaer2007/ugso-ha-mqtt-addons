@@ -946,17 +946,17 @@ class Handler(SimpleHTTPRequestHandler):
                 if not self.server.template_write_enabled():
                     self.reply(403, {'error': 'Template-Schreibfreigabe in den App-Einstellungen aktivieren.'})
                     return
-                domain = payload.get('domain', 'sensor') if payload.get('editor') == 'package' else 'template'
+                domain = payload.get('config', {}).get('platform') if payload.get('editor') == 'package' and payload.get('domain') == 'sensor' else payload.get('domain', 'sensor') if payload.get('editor') == 'package' else 'template'
                 # Utility meters require a manually scheduled restart, never an
                 # automatic restart from a file editor save.
                 def reload_domain():
-                    if domain == 'utility_meter':
+                    if domain in ('utility_meter', 'counter'):
                         raise ValueError('Restart required')
                     self.server.template_ha('services/' + domain + '/reload', {})
                 result = self.server.templates.save(payload, self.server.validate_template_config, reload_domain)
                 if payload.get('editor') == 'package' and not result.get('reloaded'):
                     result['warning'] = 'Saved and validated. Reload ' + domain + ' in HA or plan a restart.'
-                    result['restartRequired'] = domain == 'utility_meter'
+                    result['restartRequired'] = domain in ('utility_meter', 'counter')
             self.reply(200, result)
         except (ValueError, TypeError, KeyError) as error:
             self.reply(400, {'error': str(error) or 'Ungültiges Template.'})

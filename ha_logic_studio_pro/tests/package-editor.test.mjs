@@ -7,7 +7,7 @@ import {packageMessages} from '../web/package-locales.js';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate} from '../web/template-studio.js';
 
 test('all twelve package types have distinct icons, forms and translated field labels',()=>{
- assert.equal(helperDomains.length,12);assert.equal(new Set(Object.values(packageIcons)).size,12);
+ assert.equal(helperDomains.length,12);assert.equal(new Set(Object.values(packageIcons)).size,18);
  for(const domain of helperDomains){assert.ok(fields[domain]);assert.ok(defaults(domain,'Example','id'));}
  for(const locale of ['de','en','fr'])for(const spec of Object.values(fields))for(const field of Object.keys(spec))assert.ok(packageMessages[locale].labels[field],locale+': '+field);
  assert.equal(defaults('input_boolean','Example','id').initial,undefined);

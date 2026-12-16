@@ -1,4 +1,6 @@
 @import url('./template-icon.css');
+@import url('./entity-picker.css');
+.filter-entry{border:1px solid var(--border);border-radius:5px;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;min-width:0}.filter-entry legend{font-size:12px}.filter-entry button{min-height:34px}.ha-entity-picker{font-size:12px}#fields textarea{min-height:55px;max-height:180px}
 .schedule-day{grid-column:1/-1;border:1px solid var(--border);border-radius:5px;min-width:0;padding:10px}.schedule-slot{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}.schedule-slot button{min-height:34px}.schedule-day>button{margin-top:5px}
 body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh;min-height:0;overflow:hidden}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px}header strong{display:flex;align-items:center;gap:8px}#path{font:12px monospace;overflow-wrap:anywhere}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}.actions button{min-width:125px;min-height:34px}
