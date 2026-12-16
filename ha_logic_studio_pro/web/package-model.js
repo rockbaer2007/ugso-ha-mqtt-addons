@@ -21,4 +21,4 @@ export const packageIcons={
  utility_meter:'M3 3h18v18H3z M6 7h12 M6 11h3 M12 11h3 M6 15h3 M12 15h3',
  mqtt:'M3 17a4 4 0 0 1 4 4 M3 11a10 10 0 0 1 10 10 M3 5a16 16 0 0 1 16 16 M3 21h.1'
 };
-export function packageIcon(domain){return '<svg class="package-type-icon" data-domain="'+domain+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(packageIcons[domain]||packageIcons.mqtt)+'"/></svg>';}
+export function packageIcon(domain){const kind=Object.hasOwn(packageIcons,domain)?domain:'mqtt';return '<svg class="package-type-icon" data-domain="'+kind+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+packageIcons[kind]+'"/></svg>';}

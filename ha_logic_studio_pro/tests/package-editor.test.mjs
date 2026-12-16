@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {fields,helperDomains,defaults,packageIcons} from '../web/package-model.js';
+import {fields,helperDomains,defaults,packageIcons,packageIcon} from '../web/package-model.js';
 import {packageMessages} from '../web/package-locales.js';
 import {refreshTemplateSources,renderTemplateTree,chooseNewTemplate} from '../web/template-studio.js';
 
@@ -12,6 +12,7 @@ test('all seven package types have distinct icons, forms and translated field la
  for(const locale of ['de','en','fr'])for(const spec of Object.values(fields))for(const field of Object.keys(spec))assert.ok(packageMessages[locale].labels[field],locale+': '+field);
  assert.equal(defaults('input_boolean','Example','id').initial,undefined);
  assert.equal(defaults('input_number','Example','id').initial,undefined);
+ assert.equal(packageIcon('" onload="alert(1)'),packageIcon('mqtt'));
 });
 
 test('package tree uses domain icons while templates keep their template icon',async()=>{
