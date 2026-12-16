@@ -1501,7 +1501,7 @@ async function refreshTemplates(){
   catch(error) { projectMessage(error.message); }
 }
 function openTemplateSource(source,item){
-  add({type:'template',name:item.name,folder:'',graph:{source:{path:source.path,key:item.key,revision:source.revision},domain:item.domain,editor:item.editor,entryId:item.entryId,mqttDomain:item.mqttDomain,config:item.config,shared:item.shared,readOnly:item.editable===false,plan:{blocks:[],links:[]}}});
+  add({type:'template',name:item.name,folder:'',graph:{source:{path:source.path,key:item.key,revision:source.revision},domain:item.domain,editor:item.editor,entryId:item.entryId,mqttDomain:item.mqttDomain,config:item.config,shared:item.shared,sharedEntities:item.sharedEntities,sharedEditable:item.sharedEditable,readOnly:item.editable===false,plan:{blocks:[],links:[]}}});
 }
 
 function refreshTabSaveState() {

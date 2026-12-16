@@ -2,7 +2,13 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.158** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.158) · [Deutsch](README.md)
+**Version 0.1.159** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.159) · [Deutsch](README.md)
+
+## New in 0.1.159
+
+**Template options** in the visual editor: typed attributes, binary-sensor on/off delays and sensor `last_reset` with `state_class: total`. Edit shared triggers, conditions, actions, variables and trigger variables as structured fields and ordered lists. Complex structures are retained; full YAML remains available.
+
+The dialog lists all entities affected by the shared block. Shared changes require confirmation; block prefixes and existing IDs are preserved. Actions run in HA after approved saving/reloading, never while editing. Backups, exact full-file review, conflict detection and HA configuration checking remain mandatory. [DE/EN/FR guide](docs/template-options.md) · [Test report](TESTREPORT-0.1.159.md).
 
 ## New in 0.1.158
 

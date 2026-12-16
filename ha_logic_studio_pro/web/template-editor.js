@@ -8,6 +8,7 @@ import {createEntityPicker} from './entity-picker.js';
 import {templateDefinitions,compileTemplateGraph} from './template-graph.js';
 import {templateText} from './template-locales.js';
 import {translate} from './i18n.js';
+import {renderTemplateOptions,optionMessages} from './template-options.js';
 
 const $=id=>document.getElementById(id);
 const locale=new URLSearchParams(location.search).get('lang')||'de', text=templateText(locale);
@@ -111,13 +112,29 @@ function palette(){
   root.append(group);
  }
 }
-function payload(){syncConfig();if(!draft.source)throw Error(text.destination);return {...draft.source,config:draft.config,domain:draft.domain};}
+function payload(){syncConfig();if(!draft.source)throw Error(text.destination);return {...draft.source,config:draft.config,domain:draft.domain,...(draft.shared===undefined?{}:{shared:draft.shared,sharedConfirmed:draft.sharedConfirmed===true})};}
+async function refreshContext(){
+ const response=await fetch('./api/ha-templates'),catalog=await response.json();if(!response.ok)throw Error(catalog.error);
+ draft.writeEnabled=catalog.writeEnabled===true;saveButton.disabled=!draft.writeEnabled||draft.readOnly===true;
+ const source=catalog.sources.find(s=>s.path===draft.source?.path),uid=draft.config.unique_id;
+ const item=source?.items.find(i=>i.editor!=='package'&&i.domain===draft.domain&&(uid?i.config.unique_id===uid:i.key===draft.source?.key));
+ if(item){draft.sharedEntities=item.sharedEntities;draft.sharedEditable=item.sharedEditable;draft.shared??=item.shared;}
+}
+async function showOptions(){
+ syncConfig();await refreshContext();const labels=optionMessages[locale]||optionMessages.en;
+ $('template-options-title').textContent=labels.title;
+ renderTemplateOptions($('template-options-body'),draft,{locale,report,change:next=>{checkpoint();Object.assign(draft,next);$('entity-config').value=yaml(draft.config);markGraphState();emit();renderCode();}});
+ $('template-options').showModal();
+}
 async function post(command,data){const response=await fetch('./api/ha-templates/'+command,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw Error(String(result.error||'').includes('File changed')?text.conflict:result.error||response.status);return result;}
-async function review(){const request=payload(),result=await post('review',request);reviewed={request,result};$('before').value=result.before;$('after').value=result.after;$('review').showModal();}
+async function review(){await refreshContext();const request=payload(),result=await post('review',request);reviewed={request,result};$('before').value=result.before;$('after').value=result.after;$('review').showModal();}
 async function showYaml(){const result=await post('review',payload());$('yaml-preview-path').textContent=result.path||draft.source.path;$('yaml-preview-code').value=result.after;$('yaml-preview').showModal();}
 async function save(){
  if(!reviewed)throw Error(text.notReviewed);
- const result=await post('save',{...reviewed.request,reviewHash:reviewed.result.reviewHash});
+ const approved=reviewed;
+ if(JSON.stringify(payload())!==JSON.stringify(approved.request))throw Error(text.notReviewed);
+ await refreshContext();if(!draft.writeEnabled)throw Error(text.readonly);
+ const result=await post('save',{...approved.request,reviewHash:approved.result.reviewHash});
  draft.source.revision=result.revision;
  if(!draft.source.key){const catalog=await (await fetch('./api/ha-templates')).json();const source=catalog.sources.find(s=>s.path===draft.source.path);draft.source.key=source?.items.find(i=>i.config.unique_id===draft.config.unique_id)?.key;}
  $('review').close();emit();document.dispatchEvent(new CustomEvent('template-saved',{detail:structuredClone(draft)}));report((result.reloaded?text.saved:result.warning)+(draft.graphOutdated?' · '+text.graphStale:''));
@@ -135,7 +152,7 @@ async function reloadSource(){
  const source=catalog.sources.find(s=>s.path===draft.source?.path),uid=draft.config.unique_id;
  const item=source?.items.find(i=>i.domain===draft.domain&&(uid?i.config.unique_id===uid:i.config.name===draft.config.name));
  if(!item)throw Error(text.sourceMissing);
- checkpoint();draft.config=item.config;draft.shared=item.shared;draft.source={path:source.path,key:item.key,revision:source.revision};await rebuildPlan();emit();renderNodes();renderCode();renderProperties();report(text.ready);
+ checkpoint();draft.config=item.config;draft.shared=item.shared;draft.sharedEntities=item.sharedEntities;draft.sharedEditable=item.sharedEditable;draft.sharedConfirmed=false;draft.source={path:source.path,key:item.key,revision:source.revision};await rebuildPlan();emit();renderNodes();renderCode();renderProperties();report(text.ready);
 }
 const canvas=mountFlow($('flow-root'),{
  validate:(a,b,index)=>connectionCandidate(draft.plan,defs,a,b,draft.plan.links[index]),
@@ -150,6 +167,9 @@ $('title').textContent=text.title;$('palette-title').textContent=text.palette;$(
 $('actions').append(button(text.saveDraft,()=>{syncConfig();document.dispatchEvent(new Event('template-save-draft'));report(text.draftSaved);}),button(text.apply,apply,text.applyHelp),button(text.preview,async()=>{syncConfig();report(text.result+': '+(await post('preview',{template:draft.config.state})).result);}),button(text.review,review),button(text.export,()=>{syncConfig();const blob=new Blob([yaml([{...draft.shared,[draft.domain]:[draft.config]}])+'\n'],{type:'text/yaml'}),url=URL.createObjectURL(blob),link=make('a');link.href=url;link.download=(String(draft.config.unique_id||'template').replace(/[^a-zA-Z0-9_-]/g,'_'))+'.yaml';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
 $('planbar').append(button(text.palette,()=>togglePanel('palette')),button(text.properties,()=>togglePanel('properties')),button(text.readGraph,readGraph,text.readGraphHelp),button(text.reloadSource,reloadSource),button(text.undo,()=>{if(history.length){future.push(structuredClone(draft));draft=history.pop();emit();renderNodes();renderCode();renderProperties();}}),button(text.redo,()=>{if(future.length){history.push(structuredClone(draft));draft=future.pop();emit();renderNodes();renderCode();renderProperties();}}),button('−',()=>canvas.zoom(-.1)),button('+',()=>canvas.zoom(.1)),button(text.fit,()=>canvas.fit()),button(text.arrange,()=>change(()=>arrangeBlocks(draft.plan.blocks,draft.plan.links))));
 $('right-tabs').append(button(text.properties,()=>{$('properties').hidden=false;$('template-code').hidden=true;}),button(text.code,()=>{$('properties').hidden=true;$('template-code').hidden=false;}));
+const optionLabels=optionMessages[locale]||optionMessages.en;
+$('planbar').prepend(button(optionLabels.title,showOptions));
+$('template-options-actions').append(button(optionLabels.close,()=>{$('template-options').close();renderCode();}));
 $('properties').hidden=true;$('review-title').textContent=text.review;$('before-label').prepend(text.before);$('after-label').prepend(text.after);
 const saveButton=button(text.save,save);$('review-actions').append(button(text.cancel,()=>$('review').close()),saveButton);
 $('actions').append(button(text.showYaml,showYaml,text.yamlHelp));
@@ -157,6 +177,7 @@ $('yaml-preview-title').textContent=text.showYaml;$('yaml-preview-hint').textCon
 $('yaml-preview-actions').append(button(text.close,()=>$('yaml-preview').close()));
 document.addEventListener('template-load',async event=>{
  draft=structuredClone(event.detail);draft.plan??={blocks:[],links:[]};selected=undefined;history=[];future=[];
+ try{await refreshContext();}catch{draft.writeEnabled=false;}
  const hadGraph=Boolean(draft.plan.blocks.length);
  draft.autoAvailability??=!draft.config.availability;
  saveButton.disabled=!draft.writeEnabled||draft.readOnly===true;saveButton.title=saveButton.disabled?text.readonly:'';

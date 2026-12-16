@@ -96,8 +96,10 @@ class TemplateStore:
                         items.append({'key': key, 'name': str(config.get('name', config.get('unique_id', key))),
                                       'domain': domain_node.value, 'config': config,
                                       'shared': {k: v for k, v in block_data.items() if k not in ('sensor', 'binary_sensor')},
+                                      'sharedEntities': [str(c.get('name', c.get('unique_id', d))) for d, values in block_data.items() if isinstance(values, list) and d not in ('triggers', 'trigger', 'conditions', 'condition', 'actions', 'action') for c in values if isinstance(c, dict) and ('name' in c or 'unique_id' in c)],
+                                      'sharedEditable': not block.flow_style,
                                       'editable': not entity.flow_style,
-                                      '_node': entity})
+                                      '_node': entity, '_block': block})
             sources[name] = {'path': name, 'kind': kind, 'revision': revision(text), 'exists': bool(text),
                              'items': items, '_text': text, '_node': node, '_root': root}
 
@@ -174,6 +176,7 @@ class TemplateStore:
                     'packageDirectories': result['packageDirectories']}
 
     def prepare(self, payload):
+        from template_options import SHARED_OPTIONS, mapping_edits, validate_options
         current = self.discover()
         name = payload.get('path')
         source = next((s for s in current['sources'] if s['path'] == name), None)
@@ -198,6 +201,9 @@ class TemplateStore:
         text = source['_text']
         newline = '\r\n' if '\r\n' in text else '\n'
         key = payload.get('key')
+        shared = payload.get('shared')
+        if shared is not None and not isinstance(shared, dict):
+            raise ValueError('Shared options must be a mapping')
         if key is not None:
             item = next((x for x in source['items'] if x['key'] == key), None)
             if not item or not item['editable'] or item['domain'] != domain:
@@ -206,8 +212,20 @@ class TemplateStore:
                 raise ValueError('Existing unique_id must be preserved')
             if not item['config'].get('unique_id') and config.get('name') != item['config'].get('name'):
                 raise ValueError('Existing name without unique_id must be preserved')
+            for identity in ('default_entity_id', 'object_id'):
+                if config.get(identity) != item['config'].get(identity):
+                    raise ValueError('Existing entity identity must be preserved: '+identity)
+            previous_shared = item['shared']
+            if shared is None:
+                shared = previous_shared
+            changed_shared = {k for k in set(shared)|set(previous_shared) if shared.get(k) != previous_shared.get(k) or (k in shared) != (k in previous_shared)}
+            if changed_shared-set(SHARED_OPTIONS):
+                raise ValueError('Shared block identity and unsupported options must remain unchanged')
+            if changed_shared and payload.get('sharedConfirmed') is not True:
+                raise ValueError('Confirm shared changes for every entity in this template block')
+            validate_options(domain, config, shared, previous_shared)
             node = item['_node']
-            edits = []
+            edits = mapping_edits(text, item['_block'], previous_shared, shared) if changed_shared else []
             known = {k.value: (k, v) for k, v in node.value}
             for field, value in config.items():
                 if field in known and value == item['config'].get(field):
@@ -244,10 +262,14 @@ class TemplateStore:
             for start, end, value in sorted(edits, reverse=True):
                 text = text[:start] + value.replace('\n', newline) + text[end:]
         else:
+            shared = shared or {}
+            if set(shared)-set(SHARED_OPTIONS):
+                raise ValueError('Unsupported new shared option')
+            validate_options(domain, config, shared)
             for s in current['sources']:
                 if any(x['config'].get('unique_id') == config['unique_id'] for x in s['items']):
                     raise ValueError('unique_id already exists')
-            entry = (dumped([{domain: [config]}]) + '\n').replace('\n', newline)
+            entry = (dumped([{**shared, domain: [config]}]) + '\n').replace('\n', newline)
             root = source['_root']
             if source['kind'] == 'list':
                 if isinstance(root, yaml.SequenceNode) and not root.value:
@@ -275,8 +297,14 @@ class TemplateStore:
         if key is not None:
             block_number, entity_domain, index = key.split(':')
             container[int(block_number)][entity_domain][int(index)] = config
+            if payload.get('shared') is not None:
+                block = container[int(block_number)]
+                for field in list(block):
+                    if field in SHARED_OPTIONS and field not in shared:
+                        del block[field]
+                block.update(shared)
         else:
-            container.append({domain: [config]})
+            container.append({**shared, domain: [config]})
         if after != expected:
             raise ValueError('Lossless edit not possible for this YAML layout; no file changed')
         return source, text

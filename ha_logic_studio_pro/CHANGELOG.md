@@ -1,5 +1,13 @@
 # HA Logic Studio Pro
 
+## 0.1.159 – 16.12.2026
+
+- Grafischer Dialog „Template-Optionen“ mit einklappbaren Abschnitten: typisierte Attribute, delay_on/delay_off und last_reset mit erforderlicher Zustandsklasse total.
+- Gemeinsame Trigger, Bedingungen, Aktionen, Variablen und Trigger-Variablen als verschachtelte Felder und geordnete Listen bearbeiten. Vorhandene Legacy-Schlüssel bleiben erhalten.
+- Betroffene Entitäten anzeigen und gemeinsame Änderungen vor der Vorschau ausdrücklich bestätigen lassen. Bestehende Block-Präfixe, IDs und andere Template-Entitäten erhalten.
+- last_reset/Zustandsklasse, Entitätstyp, Variablen und gemeinsame Struktur vor dem Schreiben prüfen. Secret-/Include-Felder nicht umschreiben. Änderungsprüfung, Konfliktschutz, HA-Validierung und Rollback beibehalten.
+- Schreibfreigabe vor Vorschau und Speichern erneut prüfen; Änderungen nach der Vorschau erfordern neue Prüfung. Bearbeiten führt keine Trigger oder Aktionen aus.
+
 ## 0.1.158 – 16.12.2026
 
 - Sechs native Sensorplattformen mit eigenen Symbolen: integration, derivative, statistics, filter, min_max und history_stats. Vorhandene Definitionen bearbeiten, neue Sensoren an Packages, direkte Includes oder Inline-Sensorlisten anhängen.

@@ -103,4 +103,24 @@ class TemplateHTTPTests(unittest.TestCase):
         self.assertEqual(file.read_bytes(),before)
 
 
+    def test_shared_template_scope_confirmation_permission_and_reload(self):
+        root=self.server.templates.reader.root
+        file=root/'template.yaml'
+        file.write_text('- variables:\n    factor: 2\n  sensor:\n    - name: First\n      unique_id: first\n      state: "{{ factor }}"\n    - name: Second\n      unique_id: second\n      state: "{{ factor }}"\n',encoding='utf-8')
+        source=self.request('/api/ha-templates')[1]['sources'][0];item=source['items'][0]
+        self.assertEqual(item['sharedEntities'],['First','Second'])
+        request={'path':source['path'],'key':item['key'],'revision':source['revision'],'domain':'sensor','config':item['config'],'shared':{'variables':{'factor':3}}}
+        before=file.read_bytes()
+        self.assertEqual(self.request('/api/ha-templates/review',request)[0],400)
+        request['sharedConfirmed']=True
+        request['reviewHash']=self.request('/api/ha-templates/review',request)[1]['reviewHash']
+        self.assertEqual(self.request('/api/ha-templates/save',request)[0],403)
+        self.assertEqual(file.read_bytes(),before)
+        self.server.template_write=True;calls=[]
+        self.server.template_ha=lambda route,payload,raw=False:calls.append(route) or {'result':'valid'}
+        self.assertTrue(self.request('/api/ha-templates/save',request)[1]['reloaded'])
+        self.assertEqual(calls,['config/core/check_config','services/template/reload'])
+        self.assertIn('unique_id: second',file.read_text())
+
+
 if __name__=='__main__':unittest.main()
