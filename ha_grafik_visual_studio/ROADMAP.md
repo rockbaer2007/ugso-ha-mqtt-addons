@@ -2,7 +2,7 @@
 
 Der Vergleich vom 17.12.2026 bezieht sich auf vis-2 v2.20.19 und Studio 0.1.300.
 Projektpakete und Projektversionen sind in 0.1.301 umgesetzt; die zentrale
-HA-Verbindung und Entitätsverwendungssuche sind für 0.1.302 lokal umgesetzt.
+HA-Verbindung und Entitätsverwendungssuche sind in 0.1.302 umgesetzt und auf .193 geprüft.
 Live-Prüfstand siehe `docs/ha-session-usage-0.1.302.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 

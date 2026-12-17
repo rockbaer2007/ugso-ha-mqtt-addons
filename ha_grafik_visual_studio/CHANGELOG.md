@@ -9,6 +9,7 @@
 - Notify each visible browser of selected state changes through bounded long polling; preserve attribute filtering, forecasts and existing controls.
 - Add read-only saved-project entity-usage search, including owned nested tabs, field paths and direct widget selection in a new editor tab.
 - Add DE/EN/FR readiness/search UI, limits and documentation. No automatic entity replacement or project migration.
+- Verify on .193 with HA 2026.12.2: shared connection, live state changes, separate runtime, cross-project and nested-widget links, DE/EN/FR, readiness after app restart; preserve original project bytes and app switches.
 
 ## 0.1.301
 

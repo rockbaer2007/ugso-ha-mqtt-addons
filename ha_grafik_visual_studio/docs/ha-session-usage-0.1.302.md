@@ -45,7 +45,13 @@ werden nicht migriert oder umgeschrieben.
 Prüfstand: 412 Node- und 151 Python-Tests erfolgreich; 46 Browser-Fixture-Tests und
 ein optionaler Python-Test übersprungen. Zusätzlicher lokaler Browsertest mit
 isolierter HA-Simulation: wechselnde Push-Werte, zwei Projekte, Zielwidget-Auswahl,
-DE/EN/FR und Dialoglayout. Live-Test auf .193 und Veröffentlichung stehen noch aus.
+DE/EN/FR und Dialoglayout. Live-Test auf .193 mit HA 2026.12.2 am 17.12.2026:
+Version 0.1.302, HA bereit und genau eine gemeinsame Verbindung; Testwerte 11 → 22 → 33,
+separate Runtime, drei Bindungen in zwei Projekten und ausgewähltes Zielwidget in
+zweifach verschachtelten eigenen Tabs. Suche DE/EN/FR geprüft. Nach zusätzlichem
+App-Neustart erneut bereit. Ursprüngliche Projektliste und alle Projektdateien
+bytegleich; App-Schalter unverändert. Eigene Testprojekte wiederherstellbar entfernt,
+temporären Testsensor entfernt. Experimentell-Kennzeichnung entfernt.
 
 ## English
 
@@ -85,7 +91,13 @@ CSS groups and settings are not migrated or rewritten.
 Verification: 412 Node and 151 Python tests passed; 46 browser-fixture tests and one
 optional Python test skipped. Isolated local browser simulation verified changing
 push values, two-project search, selected-widget links, DE/EN/FR and dialog layout.
-Live .193 verification and publication remain pending.
+Live verified on .193 with HA 2026.12.2 on 2026-12-17: version 0.1.302, HA ready,
+one shared connection, test values 11 → 22 → 33, separate runtime, three bindings
+across two projects and selected target in two nested owned tabs. Search checked
+in DE/EN/FR. Ready again after an additional app restart. Original project list
+and every original project file byte-identical; app switches preserved. Test
+projects moved to recoverable trash and temporary test sensor removed.
+Experimental package status removed.
 
 ## Français
 
@@ -129,7 +141,13 @@ générale toujours DE/EN. Projets, IDs, groupes CSS et paramètres existants co
 Vérifications : 412 tests Node et 151 tests Python réussis ; 46 tests avec environnement
 navigateur dédié et un test Python facultatif ignorés. Simulation locale dans le
 navigateur : valeurs push variables, recherche dans deux projets, widget sélectionné,
-DE/EN/FR et disposition du dialogue. Test réel .193 et publication encore en attente.
+DE/EN/FR et disposition du dialogue. Vérifié sur .193 avec HA 2026.12.2 le 17/12/2026 :
+version 0.1.302, HA prêt, une connexion partagée, valeurs 11 → 22 → 33, runtime séparé,
+trois liaisons dans deux projets et widget sélectionné dans deux onglets propres
+imbriqués. Recherche DE/EN/FR vérifiée. Prêt après un redémarrage supplémentaire
+de l’app. Liste et fichiers des projets originaux identiques ; réglages conservés.
+Projets de test supprimés de façon récupérable et capteur temporaire retiré.
+Mention expérimentale retirée.
 
 ## Protocol reference
 
