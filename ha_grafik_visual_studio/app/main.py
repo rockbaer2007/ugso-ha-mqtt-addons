@@ -93,9 +93,9 @@ def project_widgets(project):
                 pending.extend(surface.get("widgets", []))
 
 
-def home_assistant_commands(commands):
+def home_assistant_commands(commands, selected=None):
     """Use the shared authenticated session; cached get_states, no action retries."""
-    return HA_SESSION.commands(commands)
+    return HA_SESSION.commands(commands) if selected is None else HA_SESSION.commands(commands, selected=selected)
 
 
 def load_calendar_events(entity_ids, start, end):
@@ -183,7 +183,8 @@ def load_home_assistant_entities():
 def load_home_assistant_states(entity_ids, selected_attributes=None):
     """Read only the requested states without fetching the registries."""
     requested = set(entity_ids)
-    (state_entries,) = home_assistant_commands(["get_states"])
+    selection = {entity:(selected_attributes or {}).get(entity, []) for entity in requested}
+    (state_entries,) = home_assistant_commands(["get_states"], selected=selection)
     result = []
     for entry in (state_entries or []):
         if not isinstance(entry, dict) or entry.get("entity_id") not in requested:

@@ -42,7 +42,7 @@ Suchdialog und Verbindungsanzeige unterstützen DE/EN/FR separat von der allgeme
 Studio-Oberfläche (weiter DE/EN). Vorhandene Projekte, IDs, CSS-Gruppen und Einstellungen
 werden nicht migriert oder umgeschrieben.
 
-Prüfstand: 412 Node- und 150 Python-Tests erfolgreich; 46 Browser-Fixture-Tests und
+Prüfstand: 412 Node- und 151 Python-Tests erfolgreich; 46 Browser-Fixture-Tests und
 ein optionaler Python-Test übersprungen. Zusätzlicher lokaler Browsertest mit
 isolierter HA-Simulation: wechselnde Push-Werte, zwei Projekte, Zielwidget-Auswahl,
 DE/EN/FR und Dialoglayout. Live-Test auf .193 und Veröffentlichung stehen noch aus.
@@ -82,7 +82,7 @@ results. Skipped files/scan limits are reported as incomplete. New search/status
 supports DE/EN/FR; the general Studio shell remains DE/EN. Existing projects, IDs,
 CSS groups and settings are not migrated or rewritten.
 
-Verification: 412 Node and 150 Python tests passed; 46 browser-fixture tests and one
+Verification: 412 Node and 151 Python tests passed; 46 browser-fixture tests and one
 optional Python test skipped. Isolated local browser simulation verified changing
 push values, two-project search, selected-widget links, DE/EN/FR and dialog layout.
 Live .193 verification and publication remain pending.
@@ -126,7 +126,7 @@ résultats par page, navigation jusqu’à 10 000 résultats. Fichiers ignorés 
 sont signalés comme résultat incomplet. Nouveaux dialogues/états DE/EN/FR ; interface
 générale toujours DE/EN. Projets, IDs, groupes CSS et paramètres existants conservés.
 
-Vérifications : 412 tests Node et 150 tests Python réussis ; 46 tests avec environnement
+Vérifications : 412 tests Node et 151 tests Python réussis ; 46 tests avec environnement
 navigateur dédié et un test Python facultatif ignorés. Simulation locale dans le
 navigateur : valeurs push variables, recherche dans deux projets, widget sélectionné,
 DE/EN/FR et disposition du dialogue. Test réel .193 et publication encore en attente.

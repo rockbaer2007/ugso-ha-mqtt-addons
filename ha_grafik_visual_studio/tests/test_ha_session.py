@@ -111,6 +111,17 @@ class SessionTests(unittest.TestCase):
             for index in range(1100):session._notify('sensor.other')
         self.assertTrue(session.updates(1,['sensor.test'],timeout=0)['reset'])
 
+    def test_hot_state_reads_do_not_copy_unrequested_entities_or_attributes(self):
+        session,socket=self.session();session.commands(['get_states'])
+        class NeverCopy:
+            def __deepcopy__(self,memo):raise AssertionError('unrequested value copied')
+        with session.cv:
+            session.states['sensor.other']={'attributes':{'large':NeverCopy()}}
+            session.states['sensor.test']['attributes']['large']=NeverCopy()
+        rows=session.commands(['get_states'],selected={'sensor.test':{'private'}})[0]
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['attributes'],{'private':'server only'})
+
     def test_rejected_command_hides_payload(self):
         with self.assertRaises(HAUnavailable) as result:
             SharedHA._result({'success':False,'error':{'message':'test-secret'}})

@@ -68,7 +68,7 @@ class StatesTests(unittest.TestCase):
             states = APP.load_home_assistant_states(["sensor.kitchen"])
 
         self.assertEqual(states, [{"entity_id": "sensor.kitchen", "state": "21.5", "last_changed": "t1", "last_updated": "t2"}])
-        commands.assert_called_once_with(['get_states'])
+        commands.assert_called_once_with(['get_states'], selected={'sensor.kitchen':[]})
 
     def test_switch_uses_targeted_service_call(self):
         with patch.object(APP.HA_SESSION, 'commands', return_value=[None]) as commands:

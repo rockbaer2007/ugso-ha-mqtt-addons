@@ -210,7 +210,7 @@ class SharedHA:
             delay = min(30, delay * 2)
         self._status("disconnected")
 
-    def commands(self, specifications, timeout=12):
+    def commands(self, specifications, timeout=12, selected=None):
         self.start()
         write = any((item if isinstance(item, str) else item.get("type")) in {"call_service", "fire_event", "execute_script"} for item in specifications)
         deadline = time.monotonic() + timeout
@@ -225,7 +225,19 @@ class SharedHA:
                 if not self.ready:
                     raise HAUnavailable("Home Assistant disconnected")
                 if specification == "get_states":
-                    results.append(copy.deepcopy(list(self.states.values())))
+                    if selected is None:
+                        rows = list(self.states.values())
+                    else:
+                        rows = []
+                        for entity, names in selected.items():
+                            if entity not in self.states:
+                                continue
+                            entry = self.states[entity]
+                            row = {key:entry.get(key) for key in ('entity_id','state','last_changed','last_updated')}
+                            attributes = entry.get('attributes') or {}
+                            row['attributes'] = {name:attributes[name] for name in names if name in attributes} if isinstance(attributes,dict) else {}
+                            rows.append(row)
+                    results.append(copy.deepcopy(rows))
                     continue
                 if len(self.pending) >= 128:
                     raise HAUnavailable("Too many HA requests")
