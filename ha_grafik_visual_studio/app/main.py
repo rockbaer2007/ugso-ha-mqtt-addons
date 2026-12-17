@@ -600,6 +600,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self.send_json(HTTPStatus.OK, HA_SESSION.updates(cursor, ids))
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass  # Page changes/hidden tabs deliberately cancel long-poll requests.
             finally:
                 HA_WATCHERS.release()
             return
