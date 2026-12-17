@@ -3,6 +3,8 @@ import { mountPackageBrowser, packageIcon } from "./package-browser.js";
 import {cssGroups} from './widget-sets/core.js';
 import {createInlineRuntime,previewUrl} from './inline-runtime.js';
 import {mountProjectLibrary, projectRequest} from './project-library.js';
+import {createHALive,haStatusText} from './ha-live.js';
+import {mountEntityUsage} from './entity-usage.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -650,11 +652,15 @@ function ensureProjectPages(project) {
 
 function currentPage() {
   const selected = state.project.pages.find((page) => page.id === state.project.currentPageId);
-  const tabContext = !runtimeMode ? state.tabEditor : params.get("tabsWidget") ? { ownerId: params.get("tabsWidget"), index: Number(params.get("tabsIndex")) || 0 } : null;
+  const tabContext = !runtimeMode ? state.tabEditor : state.runtimeTabContext || (params.get("tabsWidget") ? { ownerId: params.get("tabsWidget"), index: Number(params.get("tabsIndex")) || 0 } : null);
   if (tabContext) {
-    const owner = selected?.widgets.find(widget => widget.id === tabContext.ownerId && widget.type === "tabs");
-    if (owner && tabContext.index >= 0 && tabContext.index < tabCount(owner)) {
-      const surface = ownTabSurface(owner, tabContext.index);
+    let surface = selected;
+    for (const step of tabContext.path || [tabContext]) {
+      const owner = surface?.widgets.find(widget => widget.id === step.ownerId && widget.type === "tabs");
+      if (!owner || !Number.isInteger(step.index) || step.index < 0 || step.index >= tabCount(owner)) { surface=null;break; }
+      surface=ownTabSurface(owner,step.index);
+    }
+    if (surface) {
       for (const widget of surface.widgets) if (widget.type !== "svg-connection") initializeDockPoints(widget, widgetAnchorIds(widget));
       ensureWidgetNames(surface); return surface;
     }
@@ -820,11 +826,16 @@ async function loadProject() {
   }
   if (params.get("embedded") === "1") document.body.classList.add("embedded-runtime");
   state.project.settings ??= {};
-  state.tabEditor = null; state.tabReturn = null;
+  state.tabEditor = null; state.tabReturn = null; state.runtimeTabContext=null;
+  if (params.get('focusTabs')) {
+    try {const path=JSON.parse(params.get('focusTabs'));if(Array.isArray(path)&&path.length&&path.length<=16&&path.every(step=>step&&typeof step.ownerId==='string'&&Number.isInteger(step.index))) {if(runtimeMode)state.runtimeTabContext={...path[0],path};else{state.tabEditor={...path[0],path};state.tabReturn={ownerId:path[0].ownerId,pageId:state.project.currentPageId};}}}catch{/* Invalid navigation parameters never modify the saved project. */}
+  }
   state.selectedId = null; state.selectedIds = [];
   state.undoStack = []; state.redoStack = [];
   state.nextId = Math.max(0, ...allProjectWidgets(state.project).map(widget => Number(widget.id.replace(/\D/g, "")) || 0)) + 1;
   render();
+  if (!runtimeMode && params.get('widget')) focusWidget(params.get('widget'));
+  haLive.rebind();
   if (!runtimeMode) void renderEditorToolActions();
   document.documentElement.classList.remove("embedded-loading");
   if (params.get("embedded") === "1") parent.postMessage({ type: "gvs-surface-ready" }, location.origin);
@@ -950,6 +961,7 @@ async function refreshEditorLiveStates() {
   if (runtimeMode || !state.project || document.hidden || editorNumberRequestPending) return;
   const pageId = currentPage().id;
   const ids = editorLiveEntityIds();
+  haLive.rebind();
   if (!ids.length) return;
   editorNumberRequestPending = true;
   try {
@@ -1012,6 +1024,7 @@ async function refreshRuntimeStates() {
   if (!runtimeMode || !state.project || document.hidden || runtimeStateRequestPending) return;
   const pageId = currentPage().id;
   const ids = runtimeLiveEntityIds();
+  haLive.rebind();
   if (!ids.length) return;
   runtimeStateRequestPending = true;
   try {
@@ -1253,11 +1266,21 @@ async function writeIndustrialOutput(widget, value) {
   }, 100));
 }
 
+let haReady=false;
+const haLive=createHALive({
+  entities:()=>state.project?(runtimeMode?runtimeLiveEntityIds():editorLiveEntityIds()):[],
+  status:result=>{haReady=result.ready===true;const badge=$('#ha-connection-status');if(badge){const locale=['de','en','fr'].includes(projectWidgetLanguage())?projectWidgetLanguage():'en';badge.dataset.widgetLocale=locale;badge.dataset.ready=String(haReady);badge.textContent=haStatusText(result.status,locale);badge.title=badge.textContent+(result.limited?({de:' · Weitere Quellen: 30 Sekunden',en:' · Additional sources: 30 seconds',fr:' · Autres sources : 30 secondes'})[locale]:'');}},
+  refresh:async()=>{if(!state.project)return;if(!haReady){state.entityStates={};runtimeMode?renderRuntimeStageWhenReady():renderStage();return;}await(runtimeMode?refreshRuntimeStates():refreshEditorLiveStates());}
+});
+void haLive.start();
+window.addEventListener('pagehide',()=>haLive.rebind(true));
+window.addEventListener('pageshow',()=>haLive.rebind(true));
+document.addEventListener('visibilitychange',()=>haLive.rebind(true));
+// Forecasts/viewer metadata and recovery watchdog; states themselves come from cache.
+window.setInterval(()=>{if(!document.hidden)void(runtimeMode?refreshRuntimeStates():refreshEditorLiveStates());},30000);
 if (runtimeMode) {
-  window.setInterval(() => { void refreshRuntimeStates(); }, 5000);
   installRuntimeLifecycle({settings:()=>state.project?.settings||{},pages:()=>state.project?.pages||[],current:()=>state.project?.currentPageId,navigate:selectProjectPage,refresh:async()=>{await refreshRuntimeStates();await checkWidgetPackageChanges();}});
 } else {
-  window.setInterval(() => { void refreshEditorLiveStates(); }, 5000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void refreshEditorLiveStates(); });
 }
 
@@ -1911,6 +1934,7 @@ const projectLibrary = mountProjectLibrary({
   save:()=>saveProject(), reload:()=>loadProject(), changed:()=>renderProjects(),
   loadPackages:()=>loadWidgetPackages(), knownType:type=>{try{return Boolean(getWidgetDefinition(type));}catch{return false;}},
 });
+if(!runtimeMode)mountEntityUsage(document.querySelector('.project-library-actions'));
 
 function setSingleWidgetSelection(widgetId) {
   const widget = currentPage().widgets.find(item => item.id === widgetId);
@@ -5619,10 +5643,10 @@ function render() {
   document.body.classList.toggle("runtime-mode", runtimeMode);
   document.body.classList.toggle("editor-mode", !runtimeMode);
   const projectQuery = `project=${encodeURIComponent(state.projectId)}`;
-  const tabQuery = state.tabEditor ? `&page=${encodeURIComponent(state.project.currentPageId)}&tabsWidget=${encodeURIComponent(state.tabEditor.ownerId)}&tabsIndex=${state.tabEditor.index}&embedded=1` : "";
+  const tabQuery = state.tabEditor ? `&page=${encodeURIComponent(state.project.currentPageId)}&tabsWidget=${encodeURIComponent(state.tabEditor.ownerId)}&tabsIndex=${state.tabEditor.index}&embedded=1${state.tabEditor.path?'&focusTabs='+encodeURIComponent(JSON.stringify(state.tabEditor.path)):''}` : "";
   const runtimeTabUrl = new URL("runtime", document.baseURI);
   runtimeTabUrl.search = new URLSearchParams({ mode: "runtime", project: state.projectId, page: state.tabEditor ? state.project.currentPageId : page.id,
-    ...(state.tabEditor ? { tabsWidget: state.tabEditor.ownerId, tabsIndex: state.tabEditor.index, embedded: "1" } : {}) }).toString();
+    ...(state.tabEditor ? { tabsWidget: state.tabEditor.ownerId, tabsIndex: state.tabEditor.index, embedded: "1",...(state.tabEditor.path?{focusTabs:JSON.stringify(state.tabEditor.path)}:{}) } : {}) }).toString();
   $("#runtime-tab-link").href = runtimeTabUrl.href;
   document.title = `${state.project.settings?.title || state.project.name} · HA Grafik Visual Studio`;
   const favicon = safeUrl(state.project.settings?.favicon || "", true);

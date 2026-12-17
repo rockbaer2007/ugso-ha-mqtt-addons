@@ -237,7 +237,7 @@ class ProjectLibrary:
                     raise ValueError("Project archive is too large")
                 archive.writestr(name, packed)
                 dependencies.append({"id": package["id"], "version": package["version"], "license": package.get("license", ""), "name": package.get("name", package["id"]), "path": name, "sha256": hashlib.sha256(packed).hexdigest()})
-            manifest = {"format": "ugso-grafik-project", "version": 1, "studio": "0.1.301", "projectSha256": revision(project), "resources": inventory, "missingResources": missing, "packages": dependencies, "entities": entities(project)}
+            manifest = {"format": "ugso-grafik-project", "version": 1, "studio": "0.1.302", "projectSha256": revision(project), "resources": inventory, "missingResources": missing, "packages": dependencies, "entities": entities(project)}
             archive.writestr("manifest.json", encoded(manifest))
         if body.tell() > MAX_ARCHIVE:
             raise ValueError("Archive exceeds 50 MB")

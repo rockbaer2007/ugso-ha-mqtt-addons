@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.302
+
+- Share one server-owned HA WebSocket across editors/runtime surfaces; cache the initial snapshot and apply state_changed events.
+- Require HA running, authenticated subscription and initial state snapshot before readiness; clear stale states on disconnect and reconnect with bounded backoff.
+- Multiplex existing bounded HA actions over the shared session. Never queue offline actions or retry an uncertain service request.
+- Notify each visible browser of selected state changes through bounded long polling; preserve attribute filtering, forecasts and existing controls.
+- Add read-only saved-project entity-usage search, including owned nested tabs, field paths and direct widget selection in a new editor tab.
+- Add DE/EN/FR readiness/search UI, limits and documentation. No automatic entity replacement or project migration.
+
 ## 0.1.301
 
 - Add complete project ZIP export/import with resource checksums, isolated media copies, validated widget dependencies and entity mapping preview.

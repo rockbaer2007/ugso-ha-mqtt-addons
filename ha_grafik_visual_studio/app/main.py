@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from uuid import uuid4
-from threading import Lock
+from threading import Lock, BoundedSemaphore
 
 from widget_packages import MAX_ZIP_BYTES, list_packages, read_package_zip, validate_additive_update
 from technic_cover import cover_position_command, cover_entry_writable
@@ -28,6 +28,8 @@ from color_favorites import favorites, is_admin
 from meteored import meteored_document
 from landlord_notification import notification_command
 from project_library import ProjectLibrary, Conflict, revision, MAX_ARCHIVE, LOCK as PROJECT_LOCK
+from ha_session import SharedHA, HAUnavailable
+from entity_usage import find_usage
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
@@ -71,8 +73,9 @@ DEFAULT_PROJECT = {
 }
 
 
-class HomeAssistantAPIError(RuntimeError):
-    """Raised when a Home Assistant WebSocket request fails."""
+HomeAssistantAPIError = HAUnavailable
+HA_SESSION = SharedHA()
+HA_WATCHERS = BoundedSemaphore(64)
 
 
 def project_widgets(project):
@@ -91,61 +94,8 @@ def project_widgets(project):
 
 
 def home_assistant_commands(commands):
-    """Run Home Assistant WebSocket commands via Supervisor."""
-    try:
-        import websocket
-    except ImportError as error:
-        raise HomeAssistantAPIError("WebSocket-Abhängigkeit fehlt. Erstelle das Add-on-Image neu.") from error
-
-    token = os.environ.get("SUPERVISOR_TOKEN")
-    if not token:
-        raise HomeAssistantAPIError(
-            "Home-Assistant-API-Zugriff fehlt. Aktualisiere das Add-on und starte es neu."
-        )
-
-    connection = None
-    try:
-        connection = websocket.create_connection(
-            HOME_ASSISTANT_WS_URL,
-            timeout=12,
-            suppress_origin=True,
-            http_no_proxy=["supervisor"],
-        )
-        connection.settimeout(12)
-        greeting = json.loads(connection.recv())
-        if greeting.get("type") != "auth_required":
-            raise HomeAssistantAPIError("Home Assistant hat die WebSocket-Verbindung abgelehnt.")
-
-        connection.send(json.dumps({"type": "auth", "access_token": token}))
-        authentication = json.loads(connection.recv())
-        if authentication.get("type") != "auth_ok":
-            raise HomeAssistantAPIError("Home-Assistant-API-Authentifizierung fehlgeschlagen.")
-
-        def command(identifier, specification):
-            payload = {"id": identifier, "type": specification} if isinstance(specification, str) else {"id": identifier, **specification}
-            connection.send(json.dumps(payload))
-            while True:
-                response = json.loads(connection.recv())
-                if response.get("id") != identifier:
-                    continue
-                if not response.get("success"):
-                    message = response.get("error", {}).get("message", "Unbekannter API-Fehler")
-                    raise HomeAssistantAPIError(f"Home Assistant: {message}")
-                return response.get("result")
-
-        return [command(index, specification) for index, specification in enumerate(commands, 1)]
-    except HomeAssistantAPIError:
-        raise
-    except (websocket.WebSocketException, OSError, ValueError, TypeError) as error:
-        raise HomeAssistantAPIError(
-            "Home-Assistant-API nicht erreichbar. Prüfe die Add-on-Berechtigung „homeassistant_api“."
-        ) from error
-    finally:
-        if connection is not None:
-            try:
-                connection.close()
-            except websocket.WebSocketException:
-                pass
+    """Use the shared authenticated session; cached get_states, no action retries."""
+    return HA_SESSION.commands(commands)
 
 
 def load_calendar_events(entity_ids, start, end):
@@ -330,7 +280,7 @@ PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.301"
+    server_version = "HAGrafikVisualStudio/0.1.302"
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -471,7 +421,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.301"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.302"})
             return
         if path == "/api/viewer":
             groups = []
@@ -499,6 +449,17 @@ class Handler(BaseHTTPRequestHandler):
             except HomeAssistantAPIError as error:
                 LOG.warning("Home-Assistant-Entitäten konnten nicht geladen werden: %s", error)
                 self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(error)})
+            return
+        if path == "/api/entity-usage":
+            try:
+                with PROJECT_LOCK:
+                    result = find_usage(PROJECTS_DIR, query.get("entity_id", [""])[0], int(query.get("offset", ["0"])[0]), int(query.get("limit", ["100"])[0]))
+                self.send_json(HTTPStatus.OK, result)
+            except ValueError:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error":"Invalid entity search"})
+            return
+        if path == "/api/ha-status":
+            self.send_json(HTTPStatus.OK, HA_SESSION.updates(0, [], timeout=0))
             return
         if path == "/api/dashboards":
             try:
@@ -623,6 +584,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(HTTPStatus.OK, {"saved": True, "revision": digest})
 
     def do_POST(self):
+        if urlparse(self.path).path == "/api/ha-updates":
+            if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
+                self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error":"JSON required"})
+                return
+            request = self.read_request_json()
+            if request is None:
+                return
+            ids, cursor = request.get("entities"), request.get("cursor")
+            if not isinstance(ids, list) or len(ids) > 1000 or any(not isinstance(value, str) or len(value) > 200 or not ENTITY_ID_PATTERN.fullmatch(value) for value in ids) or type(cursor) is not int or cursor < 0:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error":"Invalid subscription"})
+                return
+            if not HA_WATCHERS.acquire(blocking=False):
+                self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error":"Too many update listeners"})
+                return
+            try:
+                self.send_json(HTTPStatus.OK, HA_SESSION.updates(cursor, ids))
+            finally:
+                HA_WATCHERS.release()
+            return
         if urlparse(self.path).path == "/api/project-library":
             self.project_library_request(write=True)
             return
@@ -1258,4 +1238,8 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
     LOG.info("HA Grafik Visual Studio startet auf Port %s", PORT)
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    HA_SESSION.start()
+    try:
+        ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    finally:
+        HA_SESSION.stop()

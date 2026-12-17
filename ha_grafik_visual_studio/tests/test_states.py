@@ -63,31 +63,21 @@ class StatesTests(unittest.TestCase):
 
     def test_only_requested_states_are_returned_without_registry_reads(self):
         connection = FakeConnection()
-        websocket = types.SimpleNamespace(
-            create_connection=lambda *_args, **_kwargs: connection,
-            WebSocketException=Exception,
-        )
-        with patch.dict(sys.modules, {"websocket": websocket}), patch.dict(os.environ, {"SUPERVISOR_TOKEN": "test-token"}):
+        rows = list(connection.replies)[-1]['result']
+        with patch.object(APP.HA_SESSION, 'commands', return_value=[rows]) as commands:
             states = APP.load_home_assistant_states(["sensor.kitchen"])
 
         self.assertEqual(states, [{"entity_id": "sensor.kitchen", "state": "21.5", "last_changed": "t1", "last_updated": "t2"}])
-        self.assertEqual(connection.sent[1], {"id": 1, "type": "get_states"})
-        self.assertEqual(len(connection.sent), 2)
-        self.assertTrue(connection.closed)
+        commands.assert_called_once_with(['get_states'])
 
     def test_switch_uses_targeted_service_call(self):
-        connection = FakeConnection()
-        websocket = types.SimpleNamespace(
-            create_connection=lambda *_args, **_kwargs: connection,
-            WebSocketException=Exception,
-        )
-        with patch.dict(sys.modules, {"websocket": websocket}), patch.dict(os.environ, {"SUPERVISOR_TOKEN": "test-token"}):
+        with patch.object(APP.HA_SESSION, 'commands', return_value=[None]) as commands:
             APP.set_home_assistant_switch("switch.garden", True)
 
-        self.assertEqual(connection.sent[1], {
-            "id": 1, "type": "call_service", "domain": "switch",
+        self.assertEqual(commands.call_args.args[0], [{
+            "type": "call_service", "domain": "switch",
             "service": "turn_on", "target": {"entity_id": "switch.garden"},
-        })
+        }])
 
     def test_switch_rejects_unsupported_entity_and_non_boolean_state(self):
         with self.assertRaises(ValueError):

@@ -37,4 +37,4 @@ jobs:
         run: |
           mkdir -p "$DOCKER_CONFIG"
           docker build -t grafik-studio:test .
-      - run: docker run --rm grafik-studio:test python -c "import main, project_library; assert main.Handler.server_version.endswith('0.1.301'); assert project_library.revision(None) == 'missing'"
+      - run: docker run --rm grafik-studio:test python -c "import main, project_library, ha_session, entity_usage; assert main.Handler.server_version.endswith('0.1.302'); assert project_library.revision(None) == 'missing'"

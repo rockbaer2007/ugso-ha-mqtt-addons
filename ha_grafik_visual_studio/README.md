@@ -1,5 +1,17 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.302:** Gemeinsame serverseitige HA-Verbindung mit Push-Cache,
+Bereitschaftsanzeige und automatischer Wiederanmeldung. Unter **Projekte →
+Entitätsverwendung** gespeicherte Projekte durchsuchen und das Zielwidget öffnen.
+Neue Anzeigen und Suchdialoge unterstützen DE/EN/FR. Projekte, IDs und Einstellungen
+bleiben erhalten. [Bedienung und Prüfstand](docs/ha-session-usage-0.1.302.md).
+
+**English:** 0.1.302 adds a shared HA push session, readiness indicator and saved
+project entity-usage search with direct editor links. Existing data are preserved.
+
+**Français :** 0.1.302 ajoute une connexion HA partagée, l’état de disponibilité et
+la recherche d’utilisation des entités avec liens directs. Données existantes conservées.
+
 **Neu in 0.1.301:** Vollständige Projektpakete mit Medien, Widget-Paketen und
 Entitätszuordnung sowie automatische Projektversionen, Vergleich und
 Wiederherstellung. Speicherkonflikte erhalten den eigenen Entwurf.
