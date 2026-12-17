@@ -107,7 +107,7 @@ Ab 0.1.187 ist **Wetter und Heizung** als optionales [Widget-Paket](packages/wea
 
 Ab 0.1.186 enthält **HA Grafik – Gauges** zehn eigenständige SVG-Instrumente: Farbmesser, Wasserstand, Batterie, Bogenmesser, Kompass, Linearmesser, Rundinstrument, Ringe, Tank und Thermometer. Funktionsreferenz: [ioBroker.vis-2-widgets-gauges](https://github.com/ioBroker/ioBroker.vis-2-widgets-gauges/tree/main/src-widgets/src). Die Instrumente lesen HA-Zustände, verwenden ohne Entität Vorschauwerte und speichern ihre Bereiche, Farbstufen, Darstellungsoptionen und zusätzlichen Entitätsbindungen im Projekt-/Widget-JSON. Sie benötigen keine ioBroker-Installation. Die ursprünglichen Basis-Widgets bleiben erhalten.
 
-> **Status: Experimentell.** Das Projekt befindet sich in einer frühen Entwicklungsphase. Funktionen, Projektformat und Bedienung können sich ändern; noch nicht für produktive Dashboards einplanen.
+Grafik Visual Studio bietet einen grafischen Home-Assistant-Editor mit Widgets und getrennter Runtime. Offene Erweiterungen werden in der [Roadmap](ROADMAP.md) geführt.
 
 Regeln und Entwürfe für spätere Erweiterungen stehen in [docs/widget-rules.md](docs/widget-rules.md) und [docs/tool-rules.md](docs/tool-rules.md).
 
@@ -179,7 +179,7 @@ Der geplante Widget-Paket-Importer soll eine vom Nutzer angegebene Paket-URL ein
 
 Die App-Oberfläche stellt momentan einen einzigen Ingress-Eintrag in der Home-Assistant-Seitenleiste bereit. Zwei eigenständige Sidebar-Einträge benötigen zusätzlich eine Home-Assistant-Integration; das wird nicht durch die App-Store-Installation allein erledigt.
 
-### Getrennte Sidebar-Einträge für Editor und Runtime (experimentell)
+### Getrennte Sidebar-Einträge für Editor und Runtime
 
 Das Add-on stellt weiterhin den normalen Ingress-Eintrag bereit. Für zwei separate Seitenleisteneinträge kann die optionale Integration aus `custom_components/ha_grafik_visual_studio` installiert werden. Sie registriert **HA Grafik Editor** und **HA Grafik Runtime** und öffnet beide über die authentifizierte Add-on-Ingress-Sitzung.
 
@@ -194,7 +194,7 @@ Das Add-on stellt weiterhin den normalen Ingress-Eintrag bereit. Für zwei separ
 4. Öffne die beiden neuen Einträge in der Seitenleiste. Die Integration sucht das installierte Add-on anhand seines Slugs; der Supervisor-Zugriff ist auf Administratoren beschränkt.
 5. Wenn du nur die zwei neuen Einträge verwenden möchtest, deaktiviere **In Seitenleiste anzeigen** in den Add-on-Einstellungen. Das Add-on selbst muss weiterlaufen.
 
-Diese Integration ist wie das Add-on experimentell. Bei Fehlern kannst du den Integrationsordner entfernen und Home Assistant neu starten; der normale Add-on-Ingress bleibt verfügbar.
+Bei Fehlern kannst du den Integrationsordner entfernen und Home Assistant neu starten; der normale Add-on-Ingress bleibt verfügbar.
 
 Die Entitätenauswahl funktioniert auch im normalen Add-on-Ingress. Die optionale Integration ist nur für separate Einträge **HA Grafik Editor** und **HA Grafik Runtime** erforderlich. Nach Updates dieser Integration müssen Änderungen im Ordner `custom_components/ha_grafik_visual_studio` erneut nach `/config/custom_components/ha_grafik_visual_studio` kopiert und Home Assistant neu gestartet werden.
 

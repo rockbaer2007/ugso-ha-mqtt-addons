@@ -2,6 +2,7 @@
 
 ## 0.1.302
 
+- Remove the experimental package status and outdated early-development labels; retain documented feature limits.
 - Share one server-owned HA WebSocket across editors/runtime surfaces; cache the initial snapshot and apply state_changed events.
 - Require HA running, authenticated subscription and initial state snapshot before readiness; clear stale states on disconnect and reconnect with bounded backoff.
 - Multiplex existing bounded HA actions over the shared session. Never queue offline actions or retry an uncertain service request.
