@@ -4,10 +4,10 @@ Der Vergleich vom 17.12.2026 bezieht sich auf vis-2 v2.20.19 und Studio 0.1.300.
 Projektpakete und Projektversionen sind in 0.1.301 umgesetzt; die zentrale
 HA-Verbindung und Entitätsverwendungssuche sind in 0.1.302 umgesetzt. Responsive
 Sektionen, Auflösungsprofile und Seiteneinstellungen sind in 0.1.303 auf .193 geprüft.
-Live-Prüfstand siehe `docs/responsive-layout-0.1.303.md`. Die folgenden Vorschläge sind noch offen,
+Grafische Eigenschaftsbindungen und Mehrfachbedingungen sind in 0.1.304 auf .193 geprüft.
+Live-Prüfstand siehe `docs/property-bindings-0.1.304.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-6. Grafische allgemeine Eigenschaftsbindungen und Mehrfachbedingungen.
 7. Seiten aus HA-Bereichen, Etagen, Labels oder Geräten erzeugen.
 8. Einheitliches Geräte-Set um weitere HA-Domänen ergänzen.
 9. Gemeinsamer Aktionseditor für Szenen, Skripte und Taster.

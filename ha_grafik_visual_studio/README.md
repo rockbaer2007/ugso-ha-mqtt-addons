@@ -1,5 +1,15 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.304:** Grafische Eigenschaftsbindungen, verschachtelte
+Mehrfachbedingungen und Live-Vorschau in DE/EN/FR. Neue Regeln starten deaktiviert;
+Grundwerte, Schaltziele und Projekte bleiben erhalten. Auf .193 mit HA 2026.12.2
+erfolgreich geprüft.
+[Bedienung, Grenzen und Prüfstand](docs/property-bindings-0.1.304.md).
+
+**English:** 0.1.304 adds graphical property bindings and nested conditions.
+**Français :** 0.1.304 ajoute les liaisons de propriétés et conditions imbriquées.
+Local and live tests on .193 passed / Tests locaux et réels sur .193 réussis.
+
 **Neu in 0.1.303:** Responsive Sektionen, automatische Auflösungsprofile und
 Seiteneinstellungen mit DE/EN/FR-Dialog. Freie Positionen und bestehende Projekte
 bleiben erhalten. [Bedienung, Grenzen und Prüfstand](docs/responsive-layout-0.1.303.md).

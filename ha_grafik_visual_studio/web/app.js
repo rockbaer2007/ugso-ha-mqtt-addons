@@ -7,6 +7,8 @@ import {createHALive,haStatusText} from './ha-live.js';
 import {mountEntityUsage} from './entity-usage.js';
 import {pageLayout,fitScale,placeLayoutWidget} from './page-layout.js';
 import {openPageLayout,layoutText} from './page-layout-editor.js';
+import {resolvePresentation,applyPresentation,resetPresentation,presentationEntityIds,presentationAttributes} from './property-bindings.js';
+import {openPropertyBindings,propertyText} from './property-bindings-editor.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -869,7 +871,7 @@ function displayedWidgetState(widget) {
   return widget.state;
 }
 
-async function fetchEntityStates(ids) {
+async function fetchEntityStates(ids, extraAttributes = []) {
   const states = [];
   for (let offset = 0; offset < ids.length; offset += 100) {
     const query = new URLSearchParams(ids.slice(offset, offset + 100).map((id) => ["entity_id", id]));
@@ -897,6 +899,7 @@ async function fetchEntityStates(ids) {
     for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "window-overview") for (const [id, attribute] of [[widget.entityId, widget.tableAttribute], [widget.openCountEntityId, widget.openCountAttribute]]) if (attribute && ids.slice(offset, offset + 100).includes(id)) query.append("attribute", `${id}|${attribute}`);
     for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "chart") for (const source of chartBindings(widget)) if (source.attribute && ids.slice(offset, offset + 100).includes(source.entityId)) query.append("attribute", `${source.entityId}|${source.attribute}`);
     for (const widget of visibleWidgets()) if (isEnergy(widget) && widget.pricesAttribute && ids.slice(offset, offset + 100).includes(widget.pricesEntityId)) query.append("attribute", `${widget.pricesEntityId}|${widget.pricesAttribute}`);
+    for(const attribute of [...visibleWidgets().flatMap(presentationAttributes),...extraAttributes])if(ids.slice(offset,offset+100).includes(attribute.split('|')[0]))query.append('attribute',attribute);
     const attributes = [...new Set(query.getAll("attribute"))], entries = new Map();
     query.delete("attribute");
     for (let index = 0; index < Math.max(1, attributes.length); index += 100) {
@@ -932,6 +935,7 @@ async function fetchEntityStates(ids) {
 function editorLiveEntityIds() {
   // Include the external industrial output in live state polling.
   return [...new Set(visibleWidgets().flatMap((widget) => [
+    ...presentationEntityIds(widget),
     ...(widget.headingStatusEnabled?[widget.headingEntityId]:[]),
     ...(isEnergy(widget) ? energyBindings(widget) : []),
     ...(isPrinter(widget) ? printerBindings(widget) : []),
@@ -993,6 +997,7 @@ async function refreshEditorLiveStates() {
 function runtimeLiveEntityIds() {
   // Energy sources must also be polled on the read-only runtime surface.
   return [...new Set(visibleWidgets().flatMap((widget) => [
+    ...presentationEntityIds(widget),
     ...(widget.headingStatusEnabled?[widget.headingEntityId]:[]),
     ...(isPrinter(widget) ? printerBindings(widget) : []),
     ...(isSolar(widget) ? solarBindings(widget) : []),
@@ -3400,7 +3405,10 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
   const activePage = surface || currentPage();
   const materialProjectId=state.projectId;
   const page = activePage.page;
-  const layout=runtimeMode&&!embedded&&!params.get('onlyWidget')?pageLayout(activePage,stageCanvas.parentElement.clientWidth,params.get('layoutProfile')||'',widget=>connectionRoute(widget,activePage.widgets)):null;
+  const presentation=runtimeMode?new Map(activePage.widgets.map(widget=>[widget.id,resolvePresentation(widget,state.entityStates)])):new Map();
+  const geometryWidgets=runtimeMode?activePage.widgets.map(widget=>['x','y','width','height'].some(key=>Object.hasOwn(presentation.get(widget.id).values,key))?presentation.get(widget.id).model:widget):activePage.widgets;
+  const geometryById=new Map(geometryWidgets.map(widget=>[widget.id,widget]));
+  const layout=runtimeMode&&!embedded&&!params.get('onlyWidget')?pageLayout({...activePage,widgets:geometryWidgets},stageCanvas.parentElement.clientWidth,params.get('layoutProfile')||'',widget=>connectionRoute(widget,geometryWidgets)):null;
   if (!runtimeMode) {
     let minX = 0; let minY = 0; let maxX = Number(page.width) || 0; let maxY = Number(page.height) || 0;
     for (const widget of activePage.widgets) {
@@ -3478,6 +3486,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
   if (!pageFilters.has(filterKey)) pageFilters.set(filterKey, defaultFilters(activePage.widgets.find(widget => widget.type === "filter-dropdown") || {}));
   const selectedFilters = pageFilters.get(filterKey);
   for (const widget of activePage.widgets) {
+    const presentationResult=presentation.get(widget.id),geometryWidget=geometryById.get(widget.id)||widget;
     const basicT = value => basicText(value, basicLocale(widget, document.documentElement.lang));
     const widgetLanguage=isRestWidget(widget)?restLocale(widget,projectWidgetLanguage()):document.documentElement.lang||'de';
     const sourceDisplay=isRestWidget(widget)?mapDisplaySources(widget,state.entityStates):{widget,states:state.entityStates},displayWidget=sourceDisplay.widget,displayStates=sourceDisplay.states;
@@ -3500,6 +3509,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     if (widget.type === "dashboard-in-widget") Object.assign(widget, dashboardSize(widget));
     if (widget.type === "linebox-math") { widget.width = Math.min(2000, Math.max(32, Number(widget.width) || 160)); widget.height = Math.min(2000, Math.max(32, Number(widget.height) || 160)); }
     if (getWidgetDefinition(widget.type).render?.kind === "industrial-gauge") Object.assign(widget, industrialSize(widget));
+    if(geometryWidget!==widget)for(const key of ['x','y','width','height'])if(!Object.hasOwn(presentationResult.values,key))geometryWidget[key]=widget[key];
     if (widget.visible === false) continue;
     if (runtimeMode && (widget.hideInRuntime === true || widget.type === "value-converter" || widget.dataFlowVariant === "value-connection" || isValuePointConnection(widget, activePage.widgets) || widget.cssZIndex !== "" && Number(widget.cssZIndex) <= -100)) continue;
     const editorFilterWords = String(widget.generalEnabled === true ? widget.filterWord || "" : "").split(/[;,]/).map((tag) => tag.trim()).filter(Boolean);
@@ -3507,6 +3517,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     if (!runtimeMode && state.editorWidgetFilter?.mode === "hide" && editorFilterMatches) continue;
     if (!runtimeMode && state.editorWidgetFilter?.mode === "only" && !editorFilterMatches) continue;
     let visibilityDisabled = false;
+    if(runtimeMode&&presentationResult&&!presentationResult.condition.match){if(presentationResult.failure==='hide')continue;visibilityDisabled=true;}
     if (runtimeMode && widget.visibilityEnabled === true && (widget.visibilityEntityId || widget.visibilityGroups)) {
       const stateEntry = state.entityStates[widget.visibilityEntityId];
       if (!groupVisible(widget.visibilityGroups, viewerGroups) || widget.visibilityEntityId && (!stateEntry || !matchesCondition(stateEntry.state, widget.visibilityCondition || "==", widget.visibilityValue))) {
@@ -3517,24 +3528,25 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     const filterTags = String(widget.filterWord || "").split(/[;,]/).map((tag) => tag.trim()).filter(Boolean);
     if (runtimeMode && widget.type !== "filter-dropdown" && selectedFilters.length && filterTags.length && !selectedFilters.some(value => filterTags.includes(value))) continue;
     if (runtimeMode && widget.type === "linebox") {
-      const junction = renderLineboxJunction(widget, activePage.widgets);
+      const junction = renderLineboxJunction(geometryWidget, geometryWidgets);
       if(junction && layout?.placements.has(widget.id)) {
         const placement=layout.placements.get(widget.id);
-        const x=Number(widget.x)||0,y=Number(widget.y)||0;
+        const x=Number(geometryWidget.x)||0,y=Number(geometryWidget.y)||0;
         junction.style.left=`${placement.left+(parseFloat(junction.style.left)-x)*placement.scale}px`;
         junction.style.top=`${placement.top+(parseFloat(junction.style.top)-y)*placement.scale}px`;
         junction.style.transformOrigin='0 0';junction.style.transform=`scale(${placement.scale})`;
       }
-      if (junction) stage.append(junction);
+      if (junction) {applyPresentation(junction,presentationResult,widget);stage.append(junction);}
       continue;
     }
     const calendarSignature=isCalendarPlus(widget)?JSON.stringify([widget,document.documentElement.lang,visibilityDisabled]):'';
     if (isCalendarPlus(widget) && retainedDashboards.has(widget.id)) {
       const retained=retainedDashboards.get(widget.id);retainedDashboards.delete(widget.id);
-      if(retained.dataset.calendarSignature===calendarSignature){placeLayoutWidget(retained,layout?.placements.get(widget.id),widget);continue;}
+      if(retained.dataset.calendarSignature===calendarSignature){resetPresentation(retained);retained.style.width=geometryWidget.cssWidth||`${geometryWidget.width}px`;retained.style.height=geometryWidget.cssHeight||`${geometryWidget.height}px`;placeLayoutWidget(retained,layout?.placements.get(widget.id),geometryWidget);applyPresentation(retained,presentationResult,widget);continue;}
       retained.remove();
     }
     const element = retainedDashboards.get(widget.id) || document.createElement("div");
+    resetPresentation(element);
     retainedDashboards.delete(widget.id);
     element.id = widget.id;
     element.inert = visibilityDisabled;
@@ -3554,8 +3566,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     }
     Object.assign(element.style, {
       position: widget.cssPosition || "absolute", display: widget.cssDisplay || "",
-      left: isConnection ? "0" : widget.cssLeft || `${widget.x}px`, top: isConnection ? "0" : widget.cssTop || `${widget.y}px`,
-      width: isConnection ? `${page.width}px` : widget.cssWidth || `${widget.width}px`, height: isConnection ? `${page.height}px` : widget.cssHeight || `${widget.height}px`,
+      left: isConnection ? "0" : geometryWidget.cssLeft || `${geometryWidget.x}px`, top: isConnection ? "0" : geometryWidget.cssTop || `${geometryWidget.y}px`,
+      width: isConnection ? `${page.width}px` : geometryWidget.cssWidth || `${geometryWidget.width}px`, height: isConnection ? `${page.height}px` : geometryWidget.cssHeight || `${geometryWidget.height}px`,
       zIndex: (() => {
         const hasExplicitZIndex = widget.cssZIndex !== undefined && widget.cssZIndex !== "";
         const requestedZIndex = hasExplicitZIndex ? Number(widget.cssZIndex) || 0 : Math.max(0, Number(widget.layer) || 0);
@@ -3569,7 +3581,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       cursor: widget.cssCursor || "", transform: widget.cssTransform || "",
       marginLeft: widget.marginLeft || "", marginTop: widget.marginTop || "", marginRight: widget.marginRight || "", marginBottom: widget.marginBottom || "",
     });
-    placeLayoutWidget(element,layout?.placements.get(widget.id),widget);
+    placeLayoutWidget(element,layout?.placements.get(widget.id),geometryWidget);
     if (widget.type === "dashboard-in-widget") { element.dataset.dashboardSurface = dashboardSurfaceKey; element.style.maxWidth = "800px"; element.style.maxHeight = "640px"; }
     if (widget.type === "view-in-widget-8") element.dataset.dashboardSurface = dashboardSurfaceKey;
     if (["iframe", "iframe-8", "image", "image-8"].includes(widget.type)) element.dataset.dashboardSurface = dashboardSurfaceKey;
@@ -3598,7 +3610,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     content.dataset.cardBackgroundImage=content.style.backgroundImage;
     if (isConnection) {
       content.style.background = "none"; content.style.border = "0"; content.style.padding = "0"; content.style.overflow = "visible";
-      content.append(renderSvgConnection(widget, activePage.widgets, page.width, page.height, selected));
+      content.append(renderSvgConnection(widget, geometryWidgets, page.width, page.height, selected));
     } else if (isSeparator(widget)) {
       content.style.border = "0"; content.style.padding = "0"; content.style.background = "transparent";
       content.append(renderSeparator(widget, document));
@@ -4506,6 +4518,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     if (!runtimeMode) element.addEventListener("contextmenu", event => openWidgetContextMenu(event, widget));
     if (!runtimeMode && !isConnection) element.addEventListener("click", event => { if (!event.target.closest("[data-tab-switch]")) { if (!(state.selectedIds.includes(widget.id) && state.selectedIds.length > 1 && !event.ctrlKey)) selectWidget(widget.id, event.ctrlKey && event.shiftKey); render(); } }, { capture: true });
     if (!runtimeMode && !isConnection && !widgetLocked) makeDraggable(element, widget);
+    if(runtimeMode)applyPresentation(element,presentationResult,widget);
     if (element.parentElement !== stage) stage.append(element);
   }
   for (const element of retainedDashboards.values()) element.remove();
@@ -5403,6 +5416,7 @@ function renderProperties() {
   panel.append(tabs);
   const page = currentPage();
   const widget = page.widgets.find((item) => item.id === state.selectedId);
+  if(widget&&state.propertyTab==='widget'){const bind=document.createElement('button');bind.type='button';bind.dataset.widgetLocale=document.documentElement.lang;bind.textContent=propertyText('title',document.documentElement.lang);bind.onclick=()=>openPropertyBindings({widget,states:()=>state.entityStates,pick:openEntities,fetch:fetchEntityStates,apply:rules=>{recordHistorySnapshot();widget.presentationRules=rules;render();haLive.rebind(true);void refreshEditorLiveStates();}});panel.append(bind);}
   if (!widget && !["view", "css"].includes(state.propertyTab)) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "Wähle ein Widget aus, um seine Eigenschaften zu bearbeiten."; panel.append(empty); return; }
   if (state.propertyTab === "view") {
     const heading = document.createElement("div"); heading.className = "selected-widget-heading"; heading.textContent = "Ansicht / Hintergrund"; panel.append(heading);

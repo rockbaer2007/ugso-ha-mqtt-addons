@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.304
+
+- Add opt-in graphical presentation bindings: HA states/attributes, direct values, numeric scaling and conditional outputs.
+- Add nested all/any/none condition groups, hide/disable fallback and an explicit live preview in DE/EN/FR.
+- Validate targets, numbers, inert colors and bounded condition trees; preserve base values, control targets and Industrial housing.
+- Include enabled sources in shared HA updates and resolve docked geometry without mutating saved widget values.
+- Local checks: 435 Node and 151 Python tests passed, 46/1 skips; isolated browser verified locales, zero attributes, nested save/reload, push changes and local control state. Live .193 verification passed on HA 2026.12.2: entity selection, zero attribute, nested conditions, push updates, docked endpoints, base fallback, hide/disable, undo/redo, persistence, history/export. Original projects/options unchanged; own test project recoverably deleted and temporary states removed.
+
 ## 0.1.303
 
 - Add opt-in responsive runtime sections with stable connected widget/line/group geometry; preserve free editor coordinates and unassigned widgets.
