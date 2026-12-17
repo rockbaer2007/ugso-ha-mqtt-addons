@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.301
+
+- Add complete project ZIP export/import with resource checksums, isolated media copies, validated widget dependencies and entity mapping preview.
+- Preserve existing projects/packages; require explicit installation of missing included data packages and acknowledgement of missing media.
+- Add automatic per-project history (30 versions), field comparison, revision-checked restore and deleted-project recovery.
+- Detect concurrent editor saves and preserve local drafts; export active drafts without saving them.
+- Add DE/EN/FR project-library dialogs and documentation. No automatic runtime start or HA actions during import/restore.
+
 ## 0.1.300
 
 - Export and import individual pages beside the page tabs, including pages from Studio project files.

@@ -2,6 +2,7 @@ import { getWidgetSets, getWidgetDefinition, registerWidgetSet, replaceExternalW
 import { mountPackageBrowser, packageIcon } from "./package-browser.js";
 import {cssGroups} from './widget-sets/core.js';
 import {createInlineRuntime,previewUrl} from './inline-runtime.js';
+import {mountProjectLibrary, projectRequest} from './project-library.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -774,15 +775,19 @@ async function saveProject(automatic = false) {
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const snapshot = JSON.stringify(projectForSave(state.project));
-    const response = await fetch(`api/project?project=${encodeURIComponent(projectId)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: snapshot, signal: controller.signal });
+    if (state.projectConflict) throw new Error('conflict');
+    const response = await fetch(`api/project?project=${encodeURIComponent(projectId)}`, { method: "PUT", headers: { "Content-Type": "application/json", "X-Project-Revision": state.projectRevision || "" }, body: snapshot, signal: controller.signal });
+    if (response.status === 409 || response.status === 428) { state.projectConflict = true; throw new Error('conflict'); }
     if (!response.ok) throw new Error("Speichern fehlgeschlagen");
+    const result = await response.json();
+    if (state.projectId === projectId) state.projectRevision = result.revision;
     if (state.projectId === projectId) { savedProjectSnapshot = snapshot; projectSaveRetryAt = 0; }
     $("#status").textContent = automatic ? "Projekt automatisch gespeichert" : "Projekt lokal gespeichert";
     showSaveFeedback("saved");
     return true;
   } catch {
     showSaveFeedback("error");
-    $("#status").textContent = controller.signal.aborted ? "Speichern fehlgeschlagen – Zeitüberschreitung" : "Speichern fehlgeschlagen – bitte erneut speichern";
+    $("#status").textContent = state.projectConflict ? uiText("Speicherkonflikt: Entwurf erhalten. Projektpaket exportieren oder Datei neu laden.") : controller.signal.aborted ? "Speichern fehlgeschlagen – Zeitüberschreitung" : "Speichern fehlgeschlagen – bitte erneut speichern";
     // Keep dirty changes eligible for retry, including edits made during this request.
     if (state.projectId === projectId) projectSaveRetryAt = Date.now() + 5000;
     return false;
@@ -801,7 +806,9 @@ async function loadProject() {
     const response = await fetch(`api/project?project=${encodeURIComponent(state.projectId)}`);
     if (!response.ok) throw new Error("Projekt konnte nicht geladen werden");
     state.project = await response.json();
+    state.projectRevision = response.headers.get('X-Project-Revision'); state.projectConflict = false;
   } catch {
+    state.projectRevision = null; state.projectConflict = true;
     state.project = { schemaVersion: 2, name: "Mein Zuhause", pages: [{ id: "page-1", name: "main", visible: true, page: { preset: "desktop", ...PRESETS.desktop, background: "#242729", backgroundMode: "tile" }, widgets: [] }], currentPageId: "page-1" };
   }
   ensureProjectPages(state.project);
@@ -1882,7 +1889,7 @@ async function renderProjects() {
     const runtime = document.createElement("button"); runtime.type = "button"; runtime.textContent = "Runtime"; runtime.addEventListener("click", () => { window.open(`?mode=runtime&project=${encodeURIComponent(project.id)}`, "_blank", "noopener"); }); row.append(runtime);
     const rename = document.createElement("button"); rename.type = "button"; rename.textContent = "✎"; rename.title = "Projekt umbenennen"; rename.addEventListener("click", async () => {
       const newName = window.prompt(uiText("Projektname"), project.name); if (!newName?.trim()) return;
-      await fetch(`api/projects/${encodeURIComponent(project.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newName.trim() }) }); void renderProjects();
+      try { await projectRequest(project.id, 'PATCH', {name:newName.trim()}); void renderProjects(); } catch(error) { window.alert(error.message); }
     }); row.append(rename);
     const duplicate = document.createElement("button"); duplicate.type = "button"; duplicate.textContent = "▣"; duplicate.title = "Projekt duplizieren"; duplicate.addEventListener("click", async () => {
       const newName = window.prompt(uiText("Name für die Projektkopie"), `${project.name} ${uiText("(Kopie)")}`); if (!newName?.trim()) return;
@@ -1890,13 +1897,20 @@ async function renderProjects() {
     }); row.append(duplicate);
     if (projects.length > 1) { const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "🗑"; remove.title = "Projekt löschen"; remove.addEventListener("click", async () => {
       if (!window.confirm(uiText("Projekt „{name}“ löschen?", { name: project.name }))) return;
-      const result = await fetch(`api/projects/${encodeURIComponent(project.id)}`, { method: "DELETE" });
+      let result; try { result = await projectRequest(project.id, 'DELETE'); } catch(error) { window.alert(error.message); return; }
       if (result.ok && project.id === state.projectId) location.href = `?mode=editor&project=${encodeURIComponent(projects.find((item) => item.id !== project.id).id)}`;
       else void renderProjects();
     }); row.append(remove); }
-    list.append(row);
+    projectLibrary.addProjectActions(row, project); list.append(row);
   }
+  await projectLibrary.addDeletedProjects(list);
 }
+
+const projectLibrary = mountProjectLibrary({
+  context:()=>({id:state.projectId,project:projectForSave(state.project),revision:state.projectRevision,dirty:JSON.stringify(projectForSave(state.project))!==savedProjectSnapshot,busy:inlineRuntime.busy||projectSavePending,runtime:runtimeMode}),
+  save:()=>saveProject(), reload:()=>loadProject(), changed:()=>renderProjects(),
+  loadPackages:()=>loadWidgetPackages(), knownType:type=>{try{return Boolean(getWidgetDefinition(type));}catch{return false;}},
+});
 
 function setSingleWidgetSelection(widgetId) {
   const widget = currentPage().widgets.find(item => item.id === widgetId);

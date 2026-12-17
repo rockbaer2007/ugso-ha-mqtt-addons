@@ -27,6 +27,7 @@ from package_catalog import catalog_packages, package_download
 from color_favorites import favorites, is_admin
 from meteored import meteored_document
 from landlord_notification import notification_command
+from project_library import ProjectLibrary, Conflict, revision, MAX_ARCHIVE, LOCK as PROJECT_LOCK
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
@@ -329,7 +330,7 @@ PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.300"
+    server_version = "HAGrafikVisualStudio/0.1.301"
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -347,6 +348,96 @@ class Handler(BaseHTTPRequestHandler):
 
     def send_json(self, status, value):
         self.send_bytes(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    @classmethod
+    def library(cls):
+        return ProjectLibrary(PROJECTS_DIR.parent, WWW_DIR, cls.valid_project)
+
+    def project_library_request(self, write=False):
+        query = parse_qs(urlparse(self.path).query)
+        action = query.get("action", ["state"])[0]
+        project_id = query.get("project", [DEFAULT_PROJECT_ID])[0]
+        library = self.library()
+        try:
+            self.ensure_projects()
+            if not write:
+                with PROJECT_LOCK:
+                    project = library.read(project_id)
+                    if action == "state":
+                        if project is None:
+                            raise ValueError("Project not found")
+                        self.send_json(HTTPStatus.OK, {"project": project, "revision": revision(project)})
+                    elif action == "history":
+                        rows = [{key: value for key, value in item.items() if key != "project"} for item in library.versions(project_id)]
+                        self.send_json(HTTPStatus.OK, {"versions": rows, "revision": revision(project), "retention": 30})
+                    elif action == "version":
+                        item = library.get_version(project_id, query.get("version", [""])[0])
+                        if item is None:
+                            raise ValueError("Version not found")
+                        self.send_json(HTTPStatus.OK, item)
+                    elif action == "deleted":
+                        rows = []
+                        for folder in library.history.glob("*"):
+                            if folder.is_dir() and self.valid_project_id(folder.name) and library.read(folder.name) is None:
+                                versions = library.versions(folder.name)
+                                if versions:
+                                    rows.append({"id": folder.name, "name": versions[0]["project"].get("name", folder.name)})
+                        self.send_json(HTTPStatus.OK, {"projects": rows})
+                    elif action == "export":
+                        body = library.export(project_id, list_packages(WIDGET_PACKAGES_DIR), query.get("media", ["1"])[0] != "0")
+                        self.send_bytes(HTTPStatus.OK, body, "application/zip", {"Content-Disposition": f'attachment; filename="{project_id}.gvsp.zip"'})
+                    else:
+                        raise ValueError("Unknown action")
+                return
+            if action == "preview":
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= MAX_ARCHIVE:
+                    raise ValueError("Archive must not exceed 50 MB")
+                body = self.rfile.read(length)
+                inspected = library.inspect(body, list_packages(WIDGET_PACKAGES_DIR))
+                token = uuid4().hex
+                folder = DATA_DIR / "project_imports"
+                folder.mkdir(parents=True, exist_ok=True)
+                previews = sorted(folder.glob("*.zip"), key=lambda path: path.stat().st_mtime)
+                for path in previews[:-9]:
+                    path.unlink()
+                (folder / (token + ".zip")).write_bytes(body)
+                self.send_json(HTTPStatus.OK, {"token": token, "name": inspected["project"].get("name", "Import"), "types": sorted({widget.get("type", "") for widget in project_widgets(inspected["project"])}), "entities": inspected["entities"], "packages": inspected["packages"], "resources": len(inspected["resources"]), "missingResources": inspected["missingResources"], "sha256": inspected["sha256"]})
+                return
+            if self.headers.get('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+                self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {'error': 'JSON request required'})
+                return
+            request = self.read_request_json()
+            if request is None:
+                return
+            if action == "export":
+                body = library.export(project_id, list_packages(WIDGET_PACKAGES_DIR), request.get("includeMedia", True) is True, request.get("project"))
+                self.send_bytes(HTTPStatus.OK, body, "application/zip")
+            elif action == "import":
+                token = request.get("token", "")
+                if not re.fullmatch(r"[a-f0-9]{32}", token):
+                    raise ValueError("Invalid preview token")
+                path = DATA_DIR / "project_imports" / (token + ".zip")
+                inspected = library.inspect(path.read_bytes(), list_packages(WIDGET_PACKAGES_DIR))
+                if request.get("sha256") != inspected["sha256"]:
+                    raise Conflict("Preview changed")
+                with WIDGET_PACKAGE_LOCK, PROJECT_LOCK:
+                    inspected = library.inspect(path.read_bytes(), list_packages(WIDGET_PACKAGES_DIR))
+                    result = library.import_copy(inspected, request.get("name"), request.get("mapping", {}), request.get("acknowledgeMissing") is True, request.get("installPackages") is True)
+                path.unlink(missing_ok=True)
+                self.send_json(HTTPStatus.CREATED, result)
+            elif action == "restore":
+                item = library.get_version(project_id, request.get("version"))
+                if item is None or "revision" not in request:
+                    raise ValueError("Version and current revision are required")
+                result = library.save(project_id, item["project"], request["revision"], "restore")
+                self.send_json(HTTPStatus.OK, {"revision": result})
+            else:
+                raise ValueError("Unknown action")
+        except Conflict as error:
+            self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
+        except (ValueError, OSError) as error:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
 
     def color_favorites_request(self, write=False):
         try:
@@ -370,6 +461,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Favoriten konnten nicht gespeichert werden."})
 
     def do_GET(self):
+        if urlparse(self.path).path == "/api/project-library":
+            self.project_library_request()
+            return
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         query = parse_qs(parsed.query)
@@ -377,7 +471,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.300"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.301"})
             return
         if path == "/api/viewer":
             groups = []
@@ -488,7 +582,7 @@ class Handler(BaseHTTPRequestHandler):
             if project is None:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
-            self.send_json(HTTPStatus.OK, project)
+            self.send_bytes(HTTPStatus.OK, json.dumps(project, ensure_ascii=False).encode(), "application/json; charset=utf-8", {"X-Project-Revision": revision(project), "Cache-Control": "no-store"})
             return
         asset = "index.html" if path in ("/", "/editor", "/runtime") else path.lstrip("/")
         target = (WEB_DIR / asset).resolve()
@@ -514,14 +608,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Ungültiges Projektformat."})
             return
         try:
-            self.write_project(project_id, project)
-        except OSError as error:
+            expected = self.headers.get("X-Project-Revision")
+            if not expected:
+                self.send_json(HTTPStatus.PRECONDITION_REQUIRED, {"error": "Reload the editor before saving (revision required)."})
+                return
+            digest = self.library().save(project_id, project, expected)
+        except Conflict as error:
+            self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
+            return
+        except (OSError, ValueError) as error:
             LOG.warning("Projekt konnte nicht gespeichert werden: %s", error)
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Projekt konnte nicht gespeichert werden."})
             return
-        self.send_json(HTTPStatus.OK, {"saved": True})
+        self.send_json(HTTPStatus.OK, {"saved": True, "revision": digest})
 
     def do_POST(self):
+        if urlparse(self.path).path == "/api/project-library":
+            self.project_library_request(write=True)
+            return
         parsed = urlparse(self.path)
         if parsed.path == "/api/landlord-notification":
             if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
@@ -827,8 +931,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         project["name"] = str(request.get("name", project.get("name", ""))).strip()[:100] or "Unbenanntes Projekt"
-        self.write_project(project_id, project)
-        self.send_json(HTTPStatus.OK, {"id": project_id, "name": project["name"]})
+        try:
+            expected = self.headers.get("X-Project-Revision")
+            if not expected:
+                raise Conflict("Reload the project list before renaming")
+            digest = self.library().save(project_id, project, expected, "rename")
+        except (ValueError, OSError) as error:
+            self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
+            return
+        self.send_json(HTTPStatus.OK, {"id": project_id, "name": project["name"], "revision": digest})
 
     def do_DELETE(self):
         parsed = urlparse(self.path)
@@ -854,7 +965,11 @@ class Handler(BaseHTTPRequestHandler):
         if not project_file.is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        project_file.unlink()
+        try:
+            self.library().delete(project_id, self.headers.get("X-Project-Revision"))
+        except (ValueError, OSError) as error:
+            self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
+            return
         self.send_json(HTTPStatus.OK, {"deleted": True})
 
     def install_widget_package(self):
@@ -994,11 +1109,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @classmethod
     def write_project(cls, project_id, project):
-        PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
-        target = cls.project_path(project_id)
-        temporary = target.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding="utf-8")
-        temporary.replace(target)
+        cls.library().save(project_id, project)
 
     @classmethod
     def ensure_projects(cls):

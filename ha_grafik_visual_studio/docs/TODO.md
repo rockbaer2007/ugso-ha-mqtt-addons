@@ -5,7 +5,7 @@
 - [x] Geräte-Set, Tablet-Rückkehr, optionale Inaktivitäts-Startseite, Live-Werte in Überschriften und bedarfsgerechte Renderer (0.1.297).
 - [x] Kompakte Miniaturpalette mit Beschreibungen, UGSo-Kacheln nur mit Namen, Inline-Runtime neben den Seitenreitern und separate Runtime (0.1.299, einschließlich der lokal geprüften 0.1.298).
 - [x] Zuletzt benutzt unter der Suche: zwölf unterschiedliche Widgettypen und Einklappzustand browserlokal speichern. Auf .177 und .193 geprüft; Projekte und Einstellungen erhalten.
-- [ ] Als nächstes empfohlen: vollständigen Projekt-Export/Import mit lokalen Medien, Paketabhängigkeiten und Importvorschau entwickeln. Vorhandene Projekte nicht überschreiben; Widget-JSON-Export bleibt erhalten. Umsetzung noch nicht begonnen.
+- [x] Vollständige Projektpakete und Projektversionsverlauf in 0.1.301 umgesetzt; siehe `project-library-0.1.301.md`. Vorhandene Seiten-/Widget-Exporte bleiben nutzbar.
 - [ ] Praktische Geräte-/Recorder-/Companion- und Tablet-Schlaf-/Aufweckprüfungen ergänzen; die bisherigen Tests belegen keine vollständige Hardwareabdeckung.
 - [ ] Allgemeine Studio-Oberfläche vollständig auf Französisch ergänzen. Widget-/Projekttexte und Dokumentation unterstützen bereits DE/EN/FR.
 - [ ] Web Components als separates größeres Folgevorhaben bewerten. Noch keine implementierte Funktion.

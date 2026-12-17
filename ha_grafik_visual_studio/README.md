@@ -1,5 +1,16 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.301:** Vollständige Projektpakete mit Medien, Widget-Paketen und
+Entitätszuordnung sowie automatische Projektversionen, Vergleich und
+Wiederherstellung. Speicherkonflikte erhalten den eigenen Entwurf.
+[Bedienung, Grenzen und Prüfstand DE/EN/FR](docs/project-library-0.1.301.md).
+
+**English:** 0.1.301 adds complete project packages, media/dependencies/entity
+mapping, automatic project history and revision-checked restore.
+
+**Français :** 0.1.301 ajoute les paquets de projet complets, médias/dépendances,
+correspondance des entités, historique et restauration avec contrôle de révision.
+
 **Neu in 0.1.299:** „Zuletzt benutzt“ unter der Suche, bis zu zwölf unterschiedliche Widgettypen, einklappbar und browserlokal gespeichert. Miniaturen und Beschreibungen entsprechen der Palette; UGSo bleibt namensbasiert. Enthält außerdem die bisher lokal geprüfte dreispaltige Palette und Start/Stopp neben den Seitenreitern aus 0.1.298. Projekte und Einstellungen bleiben erhalten.
 
 **English:** 0.1.299 adds a collapsible, browser-local Recently used section with up to twelve distinct widget types and the same palette previews. Includes the three-column palette and inline runtime start/stop tested in 0.1.298. Existing projects/settings are preserved.

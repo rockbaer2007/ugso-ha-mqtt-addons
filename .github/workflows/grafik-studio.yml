@@ -1,0 +1,38 @@
+name: Grafik Visual Studio checks
+on:
+  push:
+    paths:
+      - ha_grafik_visual_studio/**
+      - .github/workflows/grafik-studio.yml
+  pull_request:
+    paths:
+      - ha_grafik_visual_studio/**
+      - .github/workflows/grafik-studio.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ha_grafik_visual_studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r app/requirements.txt
+      - run: node --test tests/*.mjs
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Build production container
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/grafik-studio-public-image
+        run: |
+          mkdir -p "$DOCKER_CONFIG"
+          docker build -t grafik-studio:test .
+      - run: docker run --rm grafik-studio:test python -c "import main, project_library; assert main.Handler.server_version.endswith('0.1.301'); assert project_library.revision(None) == 'missing'"
