@@ -23,6 +23,7 @@ from ha_templates import TemplateStore
 from ha_packages import PackageStore
 from template_parser import template_plan
 from shared_ha import SharedHA
+from project_versions import ProjectVersions
 
 ROOT = Path(__file__).resolve().parent
 VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
@@ -123,11 +124,18 @@ class Store:
                       'saved_at': datetime.now(timezone.utc).isoformat()}
             temp = path.with_suffix('.tmp')
             temp.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+            if isinstance(self, ProjectVersions):
+                self.record_versions(user, old, result)
             temp.replace(path)
+            if isinstance(self, ProjectVersions):
+                try:
+                    self.prune_versions(user)
+                except OSError:
+                    print('Project history retention could not be completed.', flush=True)
             return result
 
 
-class ProjectStore(Store):
+class ProjectStore(ProjectVersions, Store):
     prefix = 'pro-projects'
     empty = {'revision': 0, 'tree': None}
 
@@ -723,7 +731,7 @@ class LogicServer(ThreadingHTTPServer):
             template = '{% set r = namespace(items=[], ids=[]) %}' \
                        '{% for state in states %}{% set id = device_id(state.entity_id) %}' \
                        '{% if id and id not in r.ids %}{% set name = device_attr(id, "name_by_user") or device_attr(id, "name") or id %}' \
-                       '{% set r.ids = r.ids + [id] %}{% set r.items = r.items + [{"id": id, "name": name}] %}{% endif %}' \
+                       '{% set r.ids = r.ids + [id] %}{% set r.items = r.items + [{"id": id, "name": name, "entities": device_entities(id)}] %}{% endif %}' \
                        '{% endfor %}{{ r.items | to_json }}'
         request = Request('http://supervisor/core/api/template', data=json.dumps({'template': template}).encode(),
                           headers={'Authorization': 'Bearer ' + os.environ['SUPERVISOR_TOKEN'],
@@ -843,7 +851,11 @@ class Handler(SimpleHTTPRequestHandler):
             elif route.path == '/api/workspace':
                 self.reply(200, self.server.store.read(self.user()))
             elif route.path == '/api/pro-projects':
-                self.reply(200, self.server.projects.read(self.user()))
+                self.reply(200, {**self.server.projects.read(self.user()),
+                                 'next_id': self.server.projects.highest_project_id(self.user())})
+            elif route.path == '/api/project-versions':
+                query = parse_qs(route.query)
+                self.reply(200, self.server.projects.versions(self.user(), query.get('id', [''])[0], query.get('revision', [None])[0]))
             elif route.path == '/api/pro-runtime' and self.runtime_user():
                 user = self.user()
                 self.reply(200, self.server.runtime.status(user, lambda: self.server.projects.read(user)))

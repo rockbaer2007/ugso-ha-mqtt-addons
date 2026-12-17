@@ -1,5 +1,14 @@
 # HA Logic Studio Pro
 
+## 0.1.162 – 17.12.2026
+
+- Eigene Einträge für Rezeptbibliothek und Projektversionen, vollständig DE/EN/FR.
+- Vier mitgelieferte HA-Rezepte: Bewegungslicht, Leistungsschwelle, Schalter spiegeln und Sensorwert nach HA-Bereitschaft protokollieren. Geräteauswahl grenzt Entitätslisten ein; gespeicherte Zuordnung verwendet Entitäts-IDs. Keine automatische Ausführung oder HA-Übertragung.
+- Rezeptupdates vergleichen Ausgangsvorlage, lokale Änderungen und neue Vorlage. Überschreiben erfordert eine ausdrückliche Auswahl; ein neues Projekt bleibt als Alternative verfügbar.
+- Benutzergetrennter Verlauf: bis zu 30 Stände pro Projekt, unveränderte Projekte ohne neue Version, Ausgangsstand bestehender Projekte bei der ersten Änderung erhalten. Gelöschte Projekte bleiben wiederherstellbar.
+- Einzelprojekt-Wiederherstellung über revisionsgeprüfte Speicherung; ungespeicherte oder laufende Projekte und konkurrierende Änderungen blockieren. Autostart des gewählten Projekts bleibt danach aus. Andere Projekte, HA-Dateien, Optionen und Runtime-Daten bleiben erhalten.
+- Fehlgeschlagene Verlaufssicherung verhindert das Überschreiben des aktuellen Projekts. Vorhandene Projektbaum-Sicherungen bleiben zusätzlich bestehen.
+
 ## 0.1.161 – 16.12.2026
 
 - Projektstopp wartet auf das Ende des isolierten Workers; bei Zeitlimit gezielt beenden, bevor ein Ersatz startet. Veraltete Prozessausgaben werden verworfen. Die gemeinsame HA-Verbindung und andere Projekte bleiben unabhängig.

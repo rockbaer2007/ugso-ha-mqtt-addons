@@ -19,6 +19,8 @@ import {packageIcon} from './package-model.js';
 import {packageText} from './package-locales.js';
 import {packageKind} from './sensor-platforms.js';
 import {openEntityUsage,usageMessages} from './entity-usage.js?v=0.1.160';
+import {openRecipes,openProjectVersions} from './project-library.js?v=0.1.162';
+import {recipeText} from './recipes.js';
 
 const $ = id => document.getElementById(id);
 const editor = $('editor');
@@ -73,7 +75,7 @@ function projectMessage(text) {
   $('project-message').hidden = !text;
 }
 
-const editable = ['name', 'source', 'workspace', 'fields', 'graph', 'autostart', 'sharedScripts', 'haLink'];
+const editable = ['name', 'source', 'workspace', 'fields', 'graph', 'autostart', 'sharedScripts', 'haLink', 'recipe'];
 function snapshot(project) {
   return structuredClone(Object.fromEntries(editable.map(key => [key, project[key]])));
 }
@@ -222,8 +224,9 @@ async function restoreProjects() {
   try {
     const response = await fetch('./api/pro-projects');
     if (!response.ok) throw new Error('Load failed');
-    const {revision, tree} = await response.json();
+    const {revision, tree, next_id} = await response.json();
     projectRevision = revision;
+    nextId = Math.max(nextId, Number(next_id ?? 0));
     if (recovery?.tree && (recovery.revision === revision || (revision === 0 && recovery.revision === null))) {
       loadProjectTree(recovery.tree);
       saveProjects();
@@ -446,6 +449,35 @@ function add(project) {
   unsavedProjects.add(id);
   show(id);
 }
+
+async function replaceLibraryProject(id, replacement) {
+  if (hasUnsavedChanges(id) || unsavedProjects.has(id)) throw Error('Unsaved project');
+  await flushProjects();
+  if (projectRevision === null || pendingSave) throw Error('Unsaved tree');
+  const runtimeResponse = await fetch('./api/pro-runtime');
+  if (!runtimeResponse.ok) throw Error('Runtime unavailable');
+  const jobs = await runtimeResponse.json();
+  if (runtimeRequest || ['starting','running'].includes(jobs[id]?.state)) throw Error('Stop project first');
+  const {protocol, running, problem, ...draft} = structuredClone(replacement);
+  draft.autostart = false;
+  if (!projectFolders.has(draft.folder)) draft.folder = '';
+  const entries = [...projects].filter(([key]) => !unsavedProjects.has(key)).map(([key, p]) => {
+    const {protocol, running, problem, ...stored} = p;
+    return [key, key === id ? draft : {...stored, ...checkpoints.get(key)}];
+  });
+  if (!projects.has(id)) entries.push([id, draft]);
+  const response = await fetch('./api/pro-projects', {method:'PUT', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({revision:projectRevision,tree:{folders:[...projectFolders],projects:entries,expertMode}})});
+  if (!response.ok) throw Error('Project conflict');
+  projectRevision = (await response.json()).revision;
+  projects.set(id, {...draft, protocol:[]});
+  checkpoints.set(id,snapshot(draft));
+  nextId = Math.max(nextId,Number(id));
+  show(id,true);
+}
+const libraryOptions = () => ({locale,projects:()=>projects,create:draft=>add({...draft,folder:''}),replace:replaceLibraryProject});
+$('open-recipes').onclick=()=>openRecipes(libraryOptions());
+$('open-project-versions').onclick=()=>openProjectVersions(libraryOptions());
 
 const projectFilters = [
   ['running', 'M9 5v14m6-14v14', 'Nur laufende Skripte anzeigen', (_, id) => runtimeActive(id)],
@@ -1365,6 +1397,9 @@ const languageButtons = locales.map((value, index) => {
 $('project-languages').append(...languageButtons);
 
 function syncLanguage() {
+  const libraryText=recipeText[locale]??recipeText.en;
+  $('open-recipes').textContent=libraryText.title;
+  $('open-project-versions').textContent=libraryText.history;
   const usageTitle=(usageMessages[locale]??usageMessages.en).title;
   usageControl.title=usageTitle;usageControl.setAttribute('aria-label',usageTitle);
   languageButtons.forEach((control, index) => {

@@ -2,7 +2,11 @@
 
 HA Logic Studio Pro is a Home Assistant app for creating, checking and running automations and logic. Projects and folders are stored per Home Assistant user. The interface supports German, English and French.
 
-**Version 0.1.161** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.161) · [Deutsch](README.md)
+**Version 0.1.162** · [GitHub release with ZIP and changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.162) · [Deutsch](README.md)
+
+## New in 0.1.162
+
+**Recipe library** and **Project versions** have dedicated sidebar entries. Four shipped HA recipes provide device/entity mapping and a code preview. Updates compare the old template, local project and new template; local edits require explicit replacement approval. Compare and restore up to 30 saved versions per project, including deleted projects. Restoring starts nothing, disables autostart for the selected project and never writes HA files. History starts with this release and does not replace an HA backup. [DE/EN/FR guide](docs/recipes-versions.md).
 
 ## New in 0.1.161
 

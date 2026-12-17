@@ -1,0 +1,37 @@
+# Rezeptbibliothek und Projektversionen · 0.1.162
+
+## Deutsch
+
+Links neben den Projekten **Rezeptbibliothek** öffnen. Ein mitgeliefertes Rezept auswählen: Bewegungslicht (HA-Automation, zehn Sekunden nach Bewegungsende aus), Leistung überwachen (über 100 W einen Umschalter einschalten), zwei Schalter spiegeln (Start und Zustandsänderung) oder einen Sensorwert nach HA-Bereitschaft protokollieren (Studio-JavaScript, nur lesen).
+
+1. Projektname und für jeden Eingang/Ausgang eine passende Entität auswählen. Optional zuerst das Gerät wählen; die Entitätsliste wird auf dieses Gerät eingegrenzt. Gespeichert werden stabile Entitäts-IDs. Ein Schalter darf sich nicht selbst spiegeln.
+2. Code-Vorschau prüfen. **Als neues Projekt öffnen** legt einen ungestarteten Entwurf an; anschließend im Editor speichern. Es erfolgt keine Übertragung nach HA und keine neue Berechtigungsfreigabe. YAML nach Prüfung über den vorhandenen Export-/Verknüpfungsweg selbst übernehmen.
+3. Für Updates dasselbe Rezept und ein **Vorhandenes Rezeptprojekt** wählen. Bisherige Rezeptvorlage, lokaler Stand und neu zugeordnete Vorlage stehen nebeneinander. Lokal geänderten Code nur nach Prüfung ausdrücklich ersetzen oder als neues Projekt öffnen. Aktualisierung betrifft den gesamten Quelltext, führt keine automatische Zusammenführung durch und setzt den Projekt-Autostart aus. Es werden nur mitgelieferte Rezepte verwendet; keine fremden Rezepte nachgeladen.
+
+**Projektversionen** listet automatisch gespeicherte Stände nach Projekt. Nach Auswahl eines Projekts und einer Version den aktuellen und alten Projektinhalt vergleichen. **Diesen Stand wiederherstellen** benötigt eine Bestätigung, speichert ausschließlich dieses Studio-Projekt und erhält dessen aktuellen gespeicherten Stand im Verlauf. Das gewählte Projekt muss gespeichert und gestoppt sein. Konflikte mit einem anderen Browser blockieren die Übernahme. Fehlende Ordner werden durch den Hauptordner ersetzt; andere Projekte und Ordner bleiben unverändert. Auch gelöschte Projekte erscheinen in der Auswahl.
+
+Der Verlauf beginnt mit 0.1.162: bei der ersten Änderung eines vorhandenen Projekts wird zusätzlich dessen Ausgangsstand gesichert. Reine Ordneränderungen oder unveränderte Projekte erzeugen keine neue Projektversion. Pro Benutzer und Projekt bleiben maximal 30 Stände auf dem App-Datenträger; ältere Stände werden automatisch entfernt. Verlauf und Projektbaum sind Bestandteil der App-Daten im HA-Backup. Keine Wiederherstellung von HA-Dateien, Geräten, Helfern, Statistik, Runtime-Speicher oder noch nicht gespeicherten Änderungen; kein Ersatz für Vollbackups. Ein wiederhergestelltes Projekt startet nicht automatisch. Vor erneutem Start insbesondere Entitätszuordnung, globale Skripte und Freigaben prüfen.
+
+## English
+
+Open **Recipe library** beside the project tree. Choose motion light (HA automation, off ten seconds after motion clears), monitor power (enable a toggle above 100 W), mirror switches (startup and state changes), or log a sensor after HA readiness (Studio JavaScript, read-only).
+
+1. Enter a project name and select matching entities for every slot. Optionally select a device to narrow its entity list. Stable entity IDs are saved. A switch cannot mirror itself.
+2. Check the code preview. **Open as new project** creates a stopped draft; save it in the editor. Nothing is transferred to HA and permissions are not expanded. Review YAML and use the existing export/link workflow to install it yourself.
+3. To update, select the same recipe and an **Existing recipe project**. Compare the old template, local source and newly mapped template. Explicitly approve replacement of local changes after review, or create a new project instead. Updating replaces the full source without an automatic merge and disables project autostart. Only shipped recipes are used; no third-party recipes are downloaded.
+
+**Project versions** automatically lists saved versions by project. Compare the current and selected project contents. **Restore this version** asks for confirmation, saves only that Studio project and keeps its current saved definition in history. Save and stop the chosen project first. Conflicting changes from another browser block restoration. Missing folders fall back to the root; other projects and folders remain unchanged. Deleted projects remain selectable.
+
+History starts with 0.1.162: the first edit also saves an existing project's baseline. Folder-only changes and unchanged projects do not create project versions. Up to 30 versions per user/project are retained in app storage; older versions expire automatically. History and project tree are app data included in HA app backups. This does not restore HA files, devices, helpers, statistics, runtime memory or unsaved edits and does not replace full backups. A restored project is not automatically started. Check entity mapping, global scripts and permissions before starting it again.
+
+## Français
+
+Ouvrir **Bibliothèque de recettes** à côté des projets. Choisir l’éclairage sur mouvement (automatisation HA, extinction dix secondes après la fin), la surveillance de puissance (activer un assistant au-delà de 100 W), la reproduction d’interrupteurs (démarrage et changements), ou la journalisation d’un capteur après disponibilité de HA (JavaScript Studio, lecture seule).
+
+1. Saisir un nom et associer des entités adaptées à chaque entrée/sortie. Un appareil peut limiter la liste de ses entités. Les identifiants d’entité stables sont enregistrés. Un interrupteur ne peut pas se reproduire sur lui-même.
+2. Vérifier l’aperçu du code. **Ouvrir comme nouveau projet** crée un brouillon arrêté, à enregistrer dans l’éditeur. Aucun transfert vers HA ni extension des autorisations. Après vérification, installer le YAML via l’export/la liaison existants.
+3. Pour une mise à jour, sélectionner la même recette et un **Projet de recette existant**. Comparer ancien modèle, code local et nouveau modèle associé. Autoriser explicitement le remplacement des modifications locales ou créer un nouveau projet. La mise à jour remplace le code complet sans fusion automatique et désactive le démarrage automatique du projet. Seules les recettes incluses sont utilisées ; aucune recette externe n’est téléchargée.
+
+**Versions du projet** affiche les versions enregistrées. Comparer le contenu courant et la version choisie. **Restaurer cette version** demande confirmation, enregistre uniquement ce projet Studio et conserve son état enregistré courant dans l’historique. Enregistrer et arrêter le projet choisi auparavant. Un conflit avec un autre navigateur bloque la restauration. Les dossiers manquants sont remplacés par la racine ; les autres projets et dossiers restent inchangés. Les projets supprimés restent sélectionnables.
+
+L’historique commence avec 0.1.162 : la première modification conserve aussi la version initiale d’un projet existant. Les modifications de dossiers seules et les projets inchangés ne créent pas de version. Au maximum 30 versions par utilisateur/projet restent dans les données de l’app ; les versions plus anciennes expirent automatiquement. Historique et projets sont inclus dans la sauvegarde HA de l’app. Aucun rétablissement des fichiers HA, appareils, assistants, statistiques, mémoire du runtime ou changements non enregistrés ; cela ne remplace pas une sauvegarde complète. Un projet restauré ne démarre pas automatiquement. Vérifier les entités, scripts globaux et autorisations avant de le relancer.

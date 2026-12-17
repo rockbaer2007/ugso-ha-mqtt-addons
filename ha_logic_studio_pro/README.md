@@ -2,7 +2,11 @@
 
 HA Logic Studio Pro ist eine Home-Assistant-App zum Erstellen, Prüfen und Ausführen von Automationen und Logik. Projekte und Ordner werden pro Home-Assistant-Benutzer gespeichert. Die Oberfläche gibt es auf Deutsch, Englisch und Französisch.
 
-**Version 0.1.161** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.161) · [English](README.en.md)
+**Version 0.1.162** · [GitHub-Release mit ZIP und Changelog](https://github.com/rockbaer2007/ugso-ha-mqtt-addons/releases/tag/ha-logic-studio-pro-v0.1.162) · [English](README.en.md)
+
+## Neu in 0.1.162
+
+**Rezeptbibliothek** und **Projektversionen** haben eigene Einträge neben den Projekten. Vier mitgelieferte HA-Rezepte bieten Geräte-/Entitätszuordnung und Code-Vorschau. Rezeptupdates zeigen alte Vorlage, lokalen Stand und neue Vorlage; eigene Änderungen werden nur nach ausdrücklicher Auswahl ersetzt. Bis zu 30 gespeicherte Stände je Projekt lassen sich einzeln vergleichen und wiederherstellen, auch nach dem Löschen eines Projekts. Wiederherstellung startet nichts, setzt den Autostart des gewählten Projekts aus und schreibt keine HA-Dateien. Der Verlauf beginnt mit dieser Version und ersetzt kein HA-Backup. [Anleitung DE/EN/FR](docs/recipes-versions.md).
 
 ## Neu in 0.1.161
 
