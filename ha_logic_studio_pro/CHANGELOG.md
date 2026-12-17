@@ -8,6 +8,7 @@
 - Benutzergetrennter Verlauf: bis zu 30 Stände pro Projekt, unveränderte Projekte ohne neue Version, Ausgangsstand bestehender Projekte bei der ersten Änderung erhalten. Gelöschte Projekte bleiben wiederherstellbar.
 - Einzelprojekt-Wiederherstellung über revisionsgeprüfte Speicherung; ungespeicherte oder laufende Projekte und konkurrierende Änderungen blockieren. Autostart des gewählten Projekts bleibt danach aus. Andere Projekte, HA-Dateien, Optionen und Runtime-Daten bleiben erhalten.
 - Fehlgeschlagene Verlaufssicherung verhindert das Überschreiben des aktuellen Projekts. Vorhandene Projektbaum-Sicherungen bleiben zusätzlich bestehen.
+- Auf .193 / HA 2026.12.2 geprüft: echter lesender Rezeptlauf, Gerätefilter, Vorlagenvergleich, Überschreibschutz, Sperren für laufende/ungespeicherte Projekte, Wiederherstellung einschließlich gelöschter Projekte und getrennte IDs nach Neuladen. Alle 86 vorhandenen Projekte, fünf Ordner, Originaldateien und Optionen erhalten; YAML nur geprüft. 316 Node- und 78 Python-Tests sowie Container-CI erfolgreich.
 
 ## 0.1.161 – 16.12.2026
 

@@ -8,6 +8,8 @@ HA Logic Studio Pro is a Home Assistant app for creating, checking and running a
 
 **Recipe library** and **Project versions** have dedicated sidebar entries. Four shipped HA recipes provide device/entity mapping and a code preview. Updates compare the old template, local project and new template; local edits require explicit replacement approval. Compare and restore up to 30 saved versions per project, including deleted projects. Restoring starts nothing, disables autostart for the selected project and never writes HA files. History starts with this release and does not replace an HA backup. [DE/EN/FR guide](docs/recipes-versions.md).
 
+**0.1.162 live test on .193 / HA 2026.12.2:** Device mapping, actual reads after HA readiness, template comparison, overwrite guard and single-project restoration including deleted projects passed. Running and unsaved projects are protected; new IDs remain separate from deleted histories. YAML was checked, never executed. All 86 original projects, five folders, original YAML files and app options retained; template write permission stays off. 316 Node and 78 Python tests plus container CI passed. [Test report](TESTREPORT-0.1.162.md).
+
 ## New in 0.1.161
 
 Project stop/restart guards against late results and overlapping workers. Variable timeouts and intervals import correctly; pauses and timers validate integer milliseconds in simulation and runtime. JSON points are explained and validated as bounded text helpers, not a separate HA helper type. Existing projects, IDs and permissions remain intact. [DE/EN/FR guide](docs/lifecycle-import.md) · [Test report](TESTREPORT-0.1.161.md).
