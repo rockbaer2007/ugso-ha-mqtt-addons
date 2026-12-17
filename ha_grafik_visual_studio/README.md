@@ -1,5 +1,13 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.303:** Responsive Sektionen, automatische Auflösungsprofile und
+Seiteneinstellungen mit DE/EN/FR-Dialog. Freie Positionen und bestehende Projekte
+bleiben erhalten. [Bedienung, Grenzen und Prüfstand](docs/responsive-layout-0.1.303.md).
+
+**English:** 0.1.303 adds opt-in wrapping sections, resolution profiles and page
+settings. **Français :** 0.1.303 ajoute des sections adaptatives, profils et réglages
+de page optionnels. Verified on .193 / Vérifié sur .193, HA 2026.12.2.
+
 **Neu in 0.1.302:** Gemeinsame serverseitige HA-Verbindung mit Push-Cache,
 Bereitschaftsanzeige und automatischer Wiederanmeldung. Unter **Projekte →
 Entitätsverwendung** gespeicherte Projekte durchsuchen und das Zielwidget öffnen.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.303
+
+- Add opt-in responsive runtime sections with stable connected widget/line/group geometry; preserve free editor coordinates and unassigned widgets.
+- Add editable phone/tablet/desktop profiles, automatic width selection, spacing, alignment and shrink/contain modes.
+- Add DE/EN/FR page layout dialog, optional runtime app bar/navigation and explicit runtime home page.
+- Preserve existing layouts, settings, IDs, exports, undo and project history; no project migration or HA device actions.
+- Fix runtime navigation visibility overriding the hidden attribute; record the current Studio version in project packages.
+- Verify on .193 with HA 2026.12.2: phone/tablet/desktop and profile boundaries, connected line geometry, custom profiles/spacing, fit, home page, navigation, inline runtime, DE/EN/FR, persistence, history and export. Original projects and options unchanged; own test project moved to recoverable history.
+
 ## 0.1.302
 
 - Remove the experimental package status and outdated early-development labels; retain documented feature limits.

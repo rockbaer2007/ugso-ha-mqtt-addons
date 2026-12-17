@@ -5,6 +5,8 @@ import {createInlineRuntime,previewUrl} from './inline-runtime.js';
 import {mountProjectLibrary, projectRequest} from './project-library.js';
 import {createHALive,haStatusText} from './ha-live.js';
 import {mountEntityUsage} from './entity-usage.js';
+import {pageLayout,fitScale,placeLayoutWidget} from './page-layout.js';
+import {openPageLayout,layoutText} from './page-layout-editor.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -820,6 +822,10 @@ async function loadProject() {
   ensureProjectPages(state.project);
   const requestedPage = params.get("page");
   if (requestedPage && state.project.pages.some(page => page.id === requestedPage)) state.project.currentPageId = requestedPage;
+  if(runtimeMode && !requestedPage && !params.get('tabsWidget') && params.get('embedded')!=='1') {
+    const home=state.project.pages.find(page=>page.visible!==false && page.page.standard===true);
+    if(home)state.project.currentPageId=home.id;
+  }
   if (runtimeMode && params.get("onlyWidget")) {
     const page = state.project.pages.find(page => page.id === state.project.currentPageId); const widget = page.widgets.find(widget => widget.id === params.get("onlyWidget"));
     page.widgets = widget ? [{ ...widget, x: 0, y: 0 }] : []; if (widget) { page.page.width = widget.width; page.page.height = widget.height; }
@@ -1433,6 +1439,7 @@ function renderEditorPageTabs() {
   const french = document.documentElement.lang === "fr";
   $("#page-export").textContent = french ? "Exporter la page" : uiText("Seite exportieren");
   $("#page-import").textContent = french ? "Importer une page" : uiText("Seite importieren");
+  $("#page-layout").textContent=layoutText('title',document.documentElement.lang);
   if (runtimeMode) { stage.removeAttribute("role"); stage.removeAttribute("aria-labelledby"); return; }
   for (const [index, page] of state.project.pages.entries()) {
     if(inlinePageId&&!page.visible)continue;
@@ -3393,6 +3400,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
   const activePage = surface || currentPage();
   const materialProjectId=state.projectId;
   const page = activePage.page;
+  const layout=runtimeMode&&!embedded&&!params.get('onlyWidget')?pageLayout(activePage,stageCanvas.parentElement.clientWidth,params.get('layoutProfile')||'',widget=>connectionRoute(widget,activePage.widgets)):null;
   if (!runtimeMode) {
     let minX = 0; let minY = 0; let maxX = Number(page.width) || 0; let maxY = Number(page.height) || 0;
     for (const widget of activePage.widgets) {
@@ -3412,8 +3420,19 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       scroller.scrollTop = initialized ? scroller.scrollTop + spaces.top - previousTop : Math.max(0, spaces.top - 16);
     });
   }
-  stage.style.width = `${page.width}px`;
-  stage.style.height = `${page.height}px`;
+  stage.style.width = `${layout?.width??page.width}px`;
+  stage.style.height = `${layout?.height??page.height}px`;
+  stage.style.minWidth=layout?.active?'0':'';
+  stage.style.minHeight=layout?.active?'0':'';
+  if(!embedded && runtimeMode) {
+    renderRuntimePageBar(activePage);
+    const scale=layout?.active?fitScale(layout,stageCanvas.parentElement.clientWidth,stageCanvas.parentElement.clientHeight-(page.appBarVisible===true?40:0)):1;
+    stage.style.transform=scale===1?'':`scale(${scale})`;
+    stage.style.transformOrigin='0 0';
+    stageCanvas.style.width=layout?.active?`${layout.width*scale}px`:'';
+    stageCanvas.style.height=layout?.active?`${layout.height*scale}px`:'';
+    stageCanvas.style.margin=layout?.active&&layout.align==='start'?'0':'auto';
+  }
   stage.style.backgroundColor = page.background || "#242729";
   stage.style.setProperty("--stage-background", page.background || "#242729");
   stage.style.setProperty("--dock-color", state.project.settings?.dockColor || "#ffd54f");
@@ -3499,13 +3518,20 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     if (runtimeMode && widget.type !== "filter-dropdown" && selectedFilters.length && filterTags.length && !selectedFilters.some(value => filterTags.includes(value))) continue;
     if (runtimeMode && widget.type === "linebox") {
       const junction = renderLineboxJunction(widget, activePage.widgets);
+      if(junction && layout?.placements.has(widget.id)) {
+        const placement=layout.placements.get(widget.id);
+        const x=Number(widget.x)||0,y=Number(widget.y)||0;
+        junction.style.left=`${placement.left+(parseFloat(junction.style.left)-x)*placement.scale}px`;
+        junction.style.top=`${placement.top+(parseFloat(junction.style.top)-y)*placement.scale}px`;
+        junction.style.transformOrigin='0 0';junction.style.transform=`scale(${placement.scale})`;
+      }
       if (junction) stage.append(junction);
       continue;
     }
     const calendarSignature=isCalendarPlus(widget)?JSON.stringify([widget,document.documentElement.lang,visibilityDisabled]):'';
     if (isCalendarPlus(widget) && retainedDashboards.has(widget.id)) {
       const retained=retainedDashboards.get(widget.id);retainedDashboards.delete(widget.id);
-      if(retained.dataset.calendarSignature===calendarSignature)continue;
+      if(retained.dataset.calendarSignature===calendarSignature){placeLayoutWidget(retained,layout?.placements.get(widget.id),widget);continue;}
       retained.remove();
     }
     const element = retainedDashboards.get(widget.id) || document.createElement("div");
@@ -3543,6 +3569,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       cursor: widget.cssCursor || "", transform: widget.cssTransform || "",
       marginLeft: widget.marginLeft || "", marginTop: widget.marginTop || "", marginRight: widget.marginRight || "", marginBottom: widget.marginBottom || "",
     });
+    placeLayoutWidget(element,layout?.placements.get(widget.id),widget);
     if (widget.type === "dashboard-in-widget") { element.dataset.dashboardSurface = dashboardSurfaceKey; element.style.maxWidth = "800px"; element.style.maxHeight = "640px"; }
     if (widget.type === "view-in-widget-8") element.dataset.dashboardSurface = dashboardSurfaceKey;
     if (["iframe", "iframe-8", "image", "image-8"].includes(widget.type)) element.dataset.dashboardSurface = dashboardSurfaceKey;
@@ -5379,6 +5406,7 @@ function renderProperties() {
   if (!widget && !["view", "css"].includes(state.propertyTab)) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "Wähle ein Widget aus, um seine Eigenschaften zu bearbeiten."; panel.append(empty); return; }
   if (state.propertyTab === "view") {
     const heading = document.createElement("div"); heading.className = "selected-widget-heading"; heading.textContent = "Ansicht / Hintergrund"; panel.append(heading);
+    if(!state.tabEditor){const settings=document.createElement('button');settings.type='button';settings.textContent=layoutText('title',document.documentElement.lang);settings.onclick=editPageLayout;panel.append(settings);}
     for (const [index, group] of VIEW_PROPERTY_GROUPS.entries()) {
       const details = document.createElement("details"); details.className = "property-section";
       const sectionKey = `view:${group.label}:${index}`;
@@ -5685,6 +5713,22 @@ $("#widget-import").addEventListener("click", () => $("#widget-import-file").cli
 $("#widget-import-file").addEventListener("change", (event) => { if (event.target.files[0]) void importWidgets(event.target.files[0]); });
 $("#page-export").addEventListener("click", () => pageTransferDialog("export"));
 $("#page-import").addEventListener("click", () => pageTransferDialog("import"));
+$("#page-layout").addEventListener('click',editPageLayout);
+function editPageLayout(){if(runtimeMode||inlineRuntime.busy||state.tabEditor)return;openPageLayout({surface:()=>currentPage(),selected:()=>state.selectedIds.length?state.selectedIds:[state.selectedId].filter(Boolean),apply:patch=>{recordHistorySnapshot();if(patch.standard)for(const page of state.project.pages)page.page.standard=false;Object.assign(currentPage().page,patch);render();}});}
+function renderRuntimePageBar(activePage){
+  let bar=document.getElementById('runtime-page-bar');
+  if(!bar){bar=document.createElement('nav');bar.id='runtime-page-bar';bar.className='runtime-page-bar';document.body.append(bar);}
+  const visible=activePage.page.appBarVisible===true&&params.get('embedded')!=='1';bar.hidden=!visible;document.body.classList.toggle('has-page-bar',visible);
+  const pages=state.project.pages.filter(p=>p.visible!==false&&p.page.display!=='none');
+  const signature=JSON.stringify([visible,activePage.id,activePage.name,activePage.page.navigationVisible,document.documentElement.lang,pages.map(p=>[p.id,p.name])]);
+  if(bar.dataset.signature===signature)return;bar.dataset.signature=signature;
+  if(!visible)return;
+  bar.setAttribute('aria-label',layoutText('navigation',document.documentElement.lang));bar.replaceChildren();
+  const title=document.createElement('strong');title.textContent=activePage.name;bar.append(title);
+  if(activePage.page.navigationVisible===false)return;
+  for(const page of pages){const b=document.createElement('button');b.type='button';b.textContent=page.name;b.setAttribute('aria-current',String(page.id===activePage.id));b.onclick=()=>selectProjectPage(page.id);bar.append(b);}
+}
+if(runtimeMode){let lastSize='';new ResizeObserver(entries=>{const box=entries[0].contentRect,key=`${Math.round(box.width)}:${Math.round(box.height)}`;if(key===lastSize)return;lastSize=key;if(state.project)requestAnimationFrame(renderRuntimeStageWhenReady);}).observe(stageCanvas.parentElement);}
 document.addEventListener("keydown", (event) => {
   const editing = [event.target, document.activeElement].some(element => element instanceof HTMLElement && (element.isContentEditable || element.closest("input, textarea, select, [role='textbox']")));
   if (runtimeMode || inlineRuntime.busy || event.defaultPrevented || editing || document.querySelector("dialog[open]")) return;
