@@ -62,8 +62,12 @@ nach dem App-Update neu laden, da Speichern jetzt eine Revision erfordert.
 Lokale Prüfung: 406 Node-Tests erfolgreich, 46 Browserprüfungen ohne gestartete
 Testumgebung übersprungen; 133 Python-Tests erfolgreich, ein optionaler Test
 übersprungen. Zusätzliche Browserprüfung von Import mit eigener Ressourcenkopie,
-Versionsvergleich/Wiederherstellung und DE/EN/FR. Live-Test auf .193 und
-Veröffentlichung stehen zum Zeitpunkt dieses vorbereiteten Dokuments noch aus.
+Versionsvergleich/Wiederherstellung und DE/EN/FR. Auf .193 mit HA 2026.12.2 nach
+Vollbackup geprüft: API-Archiv-Rundlauf mit zwei Seiten und Medien, Einstellungen,
+Speicherkonflikt, Versionsvergleich/Wiederherstellung im Editor und Wiederherstellung
+eines gelöschten Testprojekts. Eigene aktive Testprojekte bereinigt; Originalprojekt
+laut SHA-256 unverändert. Die automatisierte Dateiauswahl im Live-Browser wurde
+von der Browsersteuerung zurückgesetzt und ist dort nicht vollständig bestätigt.
 
 ## English
 
@@ -115,7 +119,11 @@ requires a revision.
 Local verification: 406 Node tests passed (46 browser tests skipped without their
 test environment); 133 Python tests passed (one optional skip). Browser checks
 covered resource-copy import, version comparison/restore and DE/EN/FR dialogs.
-Live verification on .193 and publication are pending in this prepared document.
+Verified on .193 with HA 2026.12.2 after a full backup: app-API archive round trip
+with two pages/media/settings, save conflict, editor comparison/restore and deleted
+test-project recovery. Own active tests cleaned up; original SHA-256 unchanged.
+The live browser automation reset the file chooser; that interaction is not fully
+confirmed there.
 
 ## Français
 
@@ -171,5 +179,9 @@ Exportez-le puis rechargez le projet. Rechargez les anciens onglets après la mi
 Vérifications locales : 406 tests Node réussis (46 tests navigateur ignorés sans
 environnement dédié) ; 133 tests Python réussis (un test facultatif ignoré).
 Le navigateur a vérifié import et copie des ressources, comparaison/restauration
-et dialogues DE/EN/FR. Test réel sur .193 et publication encore en attente dans
-ce document préparatoire.
+et dialogues DE/EN/FR. Vérifié sur .193 avec HA 2026.12.2 après sauvegarde complète :
+aller-retour d’archive par l’API avec deux pages/médias/paramètres, conflit,
+comparaison/restauration dans l’éditeur et récupération d’un projet de test supprimé.
+Tests actifs nettoyés ; SHA-256 initial inchangé. L’automatisation du navigateur réel
+a réinitialisé le sélecteur de fichier ; cette interaction n’y est pas entièrement
+confirmée.
