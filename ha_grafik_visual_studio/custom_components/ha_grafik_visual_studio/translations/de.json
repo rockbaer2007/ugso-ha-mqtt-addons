@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Grafik Visual Studio",
+        "description": "Editor-/Runtime-Seiten und die HA-Admin-Aktion aktivieren. Fernsteuerung bleibt in der App und jedem Browser bis zur ausdrücklichen Freigabe ausgeschaltet."
+      }
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
+    }
+  },
+  "services": {
+    "runtime_command": {
+      "name": "Runtime fernsteuern",
+      "description": "Kurz gültigen Befehl an freigegebene, verbundene Runtime-Browser senden. Versand bedeutet keine bestätigte Ausführung.",
+      "fields": {
+        "studio_id": {
+          "name": "Studio-ID"
+        },
+        "project_id": {
+          "name": "Projekt-ID"
+        },
+        "browser_id": {
+          "name": "Browser-ID oder all"
+        },
+        "command": {
+          "name": "Befehl"
+        },
+        "page_id": {
+          "name": "Seiten-ID"
+        },
+        "message": {
+          "name": "Textmeldung"
+        },
+        "duration": {
+          "name": "Anzeigedauer"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "missing_page": {
+      "message": "Für den Seitenwechsel ist eine Seiten-ID erforderlich."
+    },
+    "missing_message": {
+      "message": "Für die Textmeldung ist ein Meldungstext erforderlich."
+    }
+  }
+}

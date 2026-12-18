@@ -6,6 +6,7 @@ import {mountProjectLibrary, projectRequest} from './project-library.js';
 import {createHALive,haStatusText} from './ha-live.js';
 import {mountEntityUsage} from './entity-usage.js';
 import {installAccess} from './access-rights.js';
+import {installRuntimeControl,openRuntimeAdmin,runtimeText} from './runtime-control.js';
 import {pageLayout,fitScale,placeLayoutWidget} from './page-layout.js';
 import {openPageLayout,layoutText} from './page-layout-editor.js';
 import {resolvePresentation,applyPresentation,resetPresentation,presentationEntityIds,presentationAttributes} from './property-bindings.js';
@@ -836,6 +837,10 @@ async function loadProject() {
     state.projectRevision = response.headers.get('X-Project-Revision'); state.projectConflict = false;
     await studioAccess.refresh();
     studioAccess.mount();
+    void studioRemote.mount();
+    if(studioAccess.session.admin&&!runtimeMode&&!document.getElementById('runtime-control-open')){
+      const button=document.createElement('button');button.id='runtime-control-open';button.type='button';button.className='toolbar-tile';button.textContent=runtimeText('title',projectWidgetLanguage());button.onclick=()=>openRuntimeAdmin(()=>({project:state.projectId,locale:projectWidgetLanguage()}));document.querySelector('.studio-menu')?.append(button);
+    }
     if(studioAccess.session.enabled&&!studioAccess.session.admin&&!Object.values(studioAccess.session.pages).some(level=>level>=3)&&!runtimeMode){const url=new URL('runtime',document.baseURI);url.search=new URLSearchParams({project:state.projectId,mode:'runtime'});location.replace(url);return;}
   } catch(error) {
     if(error.accessDenied){state.project=null;const notice=document.createElement('p');notice.setAttribute('role','alert');notice.textContent=({de:'Zugriff nicht möglich. Berechtigungen prüfen oder Seite neu laden.',en:'Access unavailable. Check permissions or reload the page.',fr:'Accès indisponible. Vérifiez les droits ou rechargez la page.'})[document.documentElement.lang]||'Access unavailable. Check permissions or reload the page.';$('#workspace').replaceChildren(notice);$('.toolbar').inert=true;return;}
@@ -6329,5 +6334,11 @@ document.querySelectorAll(".collapse").forEach((button) => button.addEventListen
 }));
 
 const studioAccess=installAccess(()=>({project:state.projectId,page:state.project?.currentPageId,locale:projectWidgetLanguage()}));
+const studioRemote=installRuntimeControl(()=>({project:state.projectId,page:state.project?.currentPageId,locale:projectWidgetLanguage()}),{
+ runtime:runtimeMode,
+ busy:()=>helperWriteQueue.size>0||pendingSwitches.size>0||!!document.querySelector("[data-writing='true'],[data-dragging='true'],[data-auto-pending='true'],[data-editing='true'],[data-material-writing='true'],[data-material-editing='true'],[data-material-menu-open='true'],.styled-dropdown.is-open")||!!document.activeElement?.closest('.device-controls,.climate-controls'),
+ navigate:id=>{if(!state.project?.pages.some(page=>page.id===id&&page.visible))return false;selectProjectPage(id);return true;},
+ refresh:()=>refreshRuntimeStates()
+});
 loadWidgetPackages().finally(loadProject);
 window.setInterval(() => { updateTechnicClocks(document); updateIndustrialClocks(document); }, 1000);

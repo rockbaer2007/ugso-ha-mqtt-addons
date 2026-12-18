@@ -1,0 +1,39 @@
+runtime_command:
+  name: Runtime command
+  description: Send an expiring command to opted-in, connected runtime browsers. Dispatch is not a delivery confirmation.
+  fields:
+    studio_id:
+      required: true
+      selector:
+        text:
+    project_id:
+      required: true
+      selector:
+        text:
+    browser_id:
+      required: true
+      selector:
+        text:
+    command:
+      required: true
+      selector:
+        select:
+          options:
+            - show_page
+            - refresh
+            - reload
+            - message
+    page_id:
+      selector:
+        text:
+    message:
+      selector:
+        text:
+          multiline: true
+    duration:
+      default: 5
+      selector:
+        number:
+          min: 3
+          max: 30
+          unit_of_measurement: s

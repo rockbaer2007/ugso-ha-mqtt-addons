@@ -36,6 +36,7 @@ from entity_usage import find_usage
 from page_sources import COMMANDS as PAGE_SOURCE_COMMANDS, source_catalog
 from access_rights import Access, Denied, ACTION_PATHS, READ_POSTS, entity_references
 import access_rights
+from runtime_control import RuntimeControl, EVENT as RUNTIME_EVENT
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
@@ -80,7 +81,7 @@ DEFAULT_PROJECT = {
 
 
 HomeAssistantAPIError = HAUnavailable
-HA_SESSION = SharedHA()
+HA_SESSION = SharedHA(event_handlers={RUNTIME_EVENT: lambda event: RUNTIME_CONTROL.receive(event)})
 HA_WATCHERS = BoundedSemaphore(64)
 
 
@@ -102,6 +103,20 @@ def project_widgets(project):
 def home_assistant_commands(commands, selected=None):
     """Use the shared authenticated session; cached get_states, no action retries."""
     return HA_SESSION.commands(commands) if selected is None else HA_SESSION.commands(commands, selected=selected)
+
+
+def remote_project(ident):
+    if not isinstance(ident, str) or not access_rights.ID.fullmatch(ident):
+        return None
+    path = PROJECTS_DIR / (ident + ".json")
+    if not path.exists() and ident == DEFAULT_PROJECT_ID:
+        path = PROJECT_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+RUNTIME_CONTROL = RuntimeControl(DATA_DIR / "runtime-control.json", home_assistant_commands,
+    remote_project, lambda: access_rights.load(DATA_DIR / "access-rights.json"), lambda: HA_SESSION.ready,
+    generation=lambda: HA_SESSION.connections)
 
 
 def load_calendar_events(entity_ids, start, end):
@@ -302,7 +317,7 @@ def access_checked(method):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.310"
+    server_version = "HAGrafikVisualStudio/0.1.311"
 
     def access_user(self):
         peer, user_id = self.client_address[0], self.headers.get("X-Remote-User-Id")
@@ -319,12 +334,14 @@ class Handler(BaseHTTPRequestHandler):
             return True
         query = parse_qs(parsed.query)
         self.access = Access(access_rights.load(PROJECTS_DIR.parent / "access-rights.json"), None)
-        if path.startswith("/api/access/") or self.access.policy["enabled"]:
+        if path.startswith(("/api/access/", "/api/runtime-control")) or self.access.policy["enabled"]:
             try:
                 self.access = Access(self.access.policy, self.access_user())
             except HomeAssistantAPIError:
                 if self.access.policy["enabled"] or path != "/api/access/session":
                     raise
+        if path.startswith("/api/runtime-control"):
+            return self.runtime_control_request(path)
         if path == "/api/access/session" and self.command == "GET":
             ident = query.get("project", [self.headers.get("X-Studio-Project", DEFAULT_PROJECT_ID)])[0]
             project = self.read_project(ident) or {}
@@ -434,6 +451,44 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
+
+    def runtime_control_request(self, path):
+        if not self.access.user:
+            raise Denied("Active HA user and trusted Ingress required")
+        operation = path.removeprefix("/api/runtime-control").strip("/")
+        try:
+            if not operation:
+                if not access_rights.administrator(self.access.user):
+                    raise Denied("HA administrator required")
+                if self.command == "GET":
+                    value = RUNTIME_CONTROL.overview()
+                elif self.command == "PUT":
+                    data = self.read_request_json()
+                    if data is None:
+                        return False
+                    value = RUNTIME_CONTROL.enable(data.get("enabled"), data.get("revision"))
+                else:
+                    raise Denied("Unsupported runtime operation")
+            elif operation == "session" and self.command == "GET":
+                ident = self.headers.get("X-Studio-Project", DEFAULT_PROJECT_ID)
+                page = self.headers.get("X-Studio-Page", "")
+                if not RUNTIME_CONTROL.allowed(self.access.user, ident, page):
+                    raise Denied("Runtime view unavailable")
+                value = RUNTIME_CONTROL.config()
+            elif operation in {"register", "poll", "ack", "unregister"} and self.command == "POST":
+                data = self.read_request_json()
+                if data is None:
+                    return False
+                if operation == "register":
+                    value = RUNTIME_CONTROL.register(self.access.user, data)
+                else:
+                    value = RUNTIME_CONTROL.request(self.access.user, operation, data)
+            else:
+                raise Denied("Unsupported runtime operation")
+            self.send_json(200, value)
+        except ValueError as error:
+            self.send_json(409, {"error": str(error)})
+        return False
 
     def send_bytes(self, status, body, content_type, headers=None):
         self.send_response(status)
@@ -572,7 +627,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.310"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.311"})
             return
         if path == '/api/action-targets':
             try:

@@ -1,5 +1,5 @@
 name: HA Grafik Visual Studio
-version: "0.1.310"
+version: "0.1.311"
 slug: ha_grafik_visual_studio
 description: Grafischer Home-Assistant-Editor mit Widgets und getrennter Runtime
 stage: stable

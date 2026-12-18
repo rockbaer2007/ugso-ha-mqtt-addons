@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Grafik Visual Studio",
+        "description": "Activer les panneaux éditeur/runtime et l’action administrateur HA. La télécommande reste désactivée dans l’app et chaque navigateur jusqu’à leur autorisation explicite."
+      }
+    },
+    "abort": {
+      "already_configured": "Déjà configuré"
+    }
+  },
+  "services": {
+    "runtime_command": {
+      "name": "Commander le runtime",
+      "description": "Envoyer une commande temporaire aux navigateurs runtime autorisés et connectés. L’envoi ne confirme pas l’exécution.",
+      "fields": {
+        "studio_id": {
+          "name": "Identifiant du studio"
+        },
+        "project_id": {
+          "name": "Identifiant du projet"
+        },
+        "browser_id": {
+          "name": "Identifiant du navigateur ou all"
+        },
+        "command": {
+          "name": "Commande"
+        },
+        "page_id": {
+          "name": "Identifiant de page"
+        },
+        "message": {
+          "name": "Message"
+        },
+        "duration": {
+          "name": "Durée d’affichage"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "missing_page": {
+      "message": "Un identifiant de page est requis pour changer de page."
+    },
+    "missing_message": {
+      "message": "Le texte du message est requis pour une notification."
+    }
+  }
+}

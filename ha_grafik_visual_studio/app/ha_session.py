@@ -12,7 +12,7 @@ class HAUnavailable(RuntimeError):
 
 
 class SharedHA:
-    def __init__(self, connect=None, token=None, url="ws://supervisor/core/websocket"):
+    def __init__(self, connect=None, token=None, url="ws://supervisor/core/websocket", event_handlers=None):
         self.connect = connect
         self.token = token or (lambda: os.environ.get("SUPERVISOR_TOKEN"))
         self.url = url
@@ -29,6 +29,7 @@ class SharedHA:
         self.events = deque(maxlen=1024)
         self.connections = 0
         self.tombstones = {}
+        self.event_handlers = dict(event_handlers or {})
 
     def start(self):
         with self.cv:
@@ -100,6 +101,11 @@ class SharedHA:
                         self._notify(entity)
                 elif event.get("event_type") == "homeassistant_stop":
                     raise HAUnavailable("Home Assistant stopping")
+        if message.get("type") == "event":
+            event = message.get("event", {})
+            handler = self.event_handlers.get(event.get("event_type"))
+            if handler:
+                handler(event)
         return message
 
     @staticmethod
@@ -158,6 +164,8 @@ class SharedHA:
                 self._status("starting")
                 self._bootstrap_request({"type":"subscribe_events", "event_type":"state_changed"})
                 self._bootstrap_request({"type":"subscribe_events", "event_type":"homeassistant_stop"})
+                for event_type in self.event_handlers:
+                    self._bootstrap_request({"type": "subscribe_events", "event_type": event_type})
                 while True:
                     config = self._bootstrap_request("get_config")
                     if isinstance(config, dict) and str(config.get("state", "")).lower() == "running":

@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Grafik Visual Studio",
+        "description": "Enable editor/runtime panels and the HA administrator action. Remote control stays disabled in the app and each browser until explicitly allowed."
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "services": {
+    "runtime_command": {
+      "name": "Runtime command",
+      "description": "Send a short-lived command to opted-in connected runtime browsers. Dispatch is not confirmation of execution.",
+      "fields": {
+        "studio_id": {
+          "name": "Studio ID"
+        },
+        "project_id": {
+          "name": "Project ID"
+        },
+        "browser_id": {
+          "name": "Browser ID or all"
+        },
+        "command": {
+          "name": "Command"
+        },
+        "page_id": {
+          "name": "Page ID"
+        },
+        "message": {
+          "name": "Message"
+        },
+        "duration": {
+          "name": "Display duration"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "missing_page": {
+      "message": "A page ID is required to show a page."
+    },
+    "missing_message": {
+      "message": "Message text is required for a notification."
+    }
+  }
+}

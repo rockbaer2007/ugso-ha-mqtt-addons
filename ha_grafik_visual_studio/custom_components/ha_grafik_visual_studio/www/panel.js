@@ -36,9 +36,16 @@ class HaGrafikIngressPanel extends HTMLElement {
         endpoint: "/addons",
         method: "get",
       });
-      const addon = (result.addons || []).find((item) => item.slug.endsWith(addonSuffix) && item.ingress);
-      if (!addon) throw new Error("Das installierte HA Grafik Visual Studio Add-on wurde nicht gefunden.");
+      // The installed-app list contains summaries, not ingress capability/URL.
+      const matches = (result.addons || []).filter((item) => typeof item.slug === "string" && item.slug.endsWith(addonSuffix));
+      if (!matches.length) throw new Error("Das installierte HA Grafik Visual Studio Add-on wurde nicht gefunden.");
+      if (matches.length !== 1) throw new Error("Mehrere Studio-Apps installiert. Bitte den gewünschten App-Ingress direkt öffnen.");
+      const addon = await this._hass.callWS({type: "supervisor/api", endpoint: `/addons/${encodeURIComponent(matches[0].slug)}/info`, method: "get"});
+      if (!addon.ingress) throw new Error("Die Studio-App bietet keinen Ingress-Zugang.");
       if (!addon.ingress_url) throw new Error("Home Assistant hat keine Ingress-Adresse für das Add-on geliefert.");
+
+      const ingressUrl = new URL(addon.ingress_url, location.origin);
+      if (ingressUrl.origin !== location.origin || !/^\/api\/hassio_ingress\/[a-zA-Z0-9_-]+\/?$/.test(ingressUrl.pathname) || ingressUrl.search || ingressUrl.hash) throw new Error("Die Ingress-Adresse verweist auf ein unerwartetes Ziel.");
 
       const session = await this._hass.callWS({
         type: "supervisor/api",
@@ -51,10 +58,8 @@ class HaGrafikIngressPanel extends HTMLElement {
 
       const frame = document.createElement("iframe");
       frame.title = this._panel.config.path === "/runtime" ? "HA Grafik Runtime" : "HA Grafik Editor";
-      const ingressUrl = new URL(addon.ingress_url, location.origin);
-      if (ingressUrl.origin !== location.origin) throw new Error("Die Ingress-Adresse verweist auf einen unerwarteten Host.");
       const ingressBase = ingressUrl.pathname.endsWith("/") ? ingressUrl.pathname : `${ingressUrl.pathname}/`;
-      frame.src = `${ingressBase}${this._panel.config.path.replace(/^\/+/, "")}`;
+      frame.src = `${ingressBase}${this._panel.config.path === "/runtime" ? "runtime" : "editor"}`;
       this.shadowRoot.replaceChildren(this.shadowRoot.querySelector("style"), frame);
       this._frame = frame;
     } catch (error) {
@@ -67,4 +72,8 @@ class HaGrafikIngressPanel extends HTMLElement {
   }
 }
 
-customElements.define("ha-grafik-ingress-panel", HaGrafikIngressPanel);
+// HA may load editor/runtime concurrently or retain an older version's module.
+// A versioned tag replaces the old class; the guard makes duplicate imports safe.
+if (!customElements.get("ha-grafik-ingress-panel-v0311")) {
+  customElements.define("ha-grafik-ingress-panel-v0311", HaGrafikIngressPanel);
+}

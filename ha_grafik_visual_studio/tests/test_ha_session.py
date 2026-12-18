@@ -168,5 +168,20 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(any(row['type']=='call_service' for row in session.socket.sent))
         self.assertEqual(session.commands(['get_states'])[0][0]['state'],'1')
 
+    def test_runtime_events_share_connection_and_do_not_leak_into_state_updates(self):
+        connection=Socket()
+        events=queue.Queue()
+        session=SharedHA(connect=lambda *args,**kwargs:connection,token=lambda:'test-secret',event_handlers={'ugso_grafik_runtime_command':events.put_nowait})
+        self.addCleanup(session.stop)
+        session.commands(['get_states'])
+        baseline=session.updates(0,[],timeout=0)
+        event={'event_type':'ugso_grafik_runtime_command','data':{'message':'private message'}}
+        connection.messages.put({'type':'event','event':event})
+        self.assertEqual(events.get(timeout=2),event)
+        self.assertEqual(session.connections,1)
+        self.assertEqual(sum(row.get('event_type')=='ugso_grafik_runtime_command' for row in connection.sent),1)
+        self.assertEqual(session.updates(baseline['cursor'],[],timeout=0)['cursor'],baseline['cursor'])
+        self.assertEqual(session.commands(['get_states'])[0][0]['state'],'1')
+
 
 if __name__=='__main__':unittest.main()

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.311 — Runtime-/Tablet-Fernsteuerung
+
+- Vier native HA-Fernbefehle: show_page, refresh, reload und Textmeldung. Separate App-/Browser-Freigaben standardmäßig aus, eindeutige Installation/Projekt/Tab-Ziele, DE/EN/FR und aktive Browser-/Ergebnisliste.
+- Optionale HA-Integration mit Admin-Aktion runtime_command, UI-Einrichtung und bestehender YAML-/Panel-Kompatibilität. Gemeinsame HA-Verbindung, zehn Sekunden Gültigkeit, keine automatische Wiederholung oder dauerhafte Warteschlange; Rechteprüfung und Bedienungsschutz.
+- 490 Node / 216 Python passed (46/1 skips). Live .193 / HA2026.12.2: production update, optional integration/UI setup/Core restarts, native HA service, four commands/acknowledgements, current-page reload, literal message, busy guard, DEENFR, six direct/spoofed denials, export/history and recoverable fixture cleanup verified. Original project bytes/options/start switches/packages preserved; app/browser permission restored to off. Final runtime/panel had no JS console errors; non-admin/offline/expiry/revocation locally simulated. No hardware switching or statistics changes. Native panel app-detail lookup, versioned assets/elements and duplicate import guard fixed. See docs/runtime-remote-0.1.311.md.
+
 ## 0.1.310 — Serverseitige Zugriffsrechte
 
 - Opt-in-Rechteverwaltung DE/EN/FR für HA-Benutzer/Gruppen, Projekte und Seiten. Anzeigen/Bedienen/Bearbeiten, explizite Bedienziele, persönliche Regeln und einschränkende Seitenvererbung. Rechte außerhalb der Projekte; HA-Admin-Verwaltung und gesicherte atomare Änderungen.
