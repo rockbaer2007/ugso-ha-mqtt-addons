@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.309 — Projektweite Stilvorlagen
+
+- Benannte Vorlagen, Projektstandard und ausdrücklich wählbare Zuweisung; lokale Ausnahmen einschließlich 0 und ursprünglichem Einzelwert. Gemeinsame typisierte Farben, Schrift, Rahmen, Abstand und Schatten in DE/EN/FR.
+- Originalwerte und CSS-Gruppen bleiben gespeichert. Dynamische Bindungen folgen zuletzt; Industrial-Gehäuse und unsichtbare Datenflusselemente ausgeschlossen. Keine Änderungen an HA-Entitäten, Aktionen oder Statistiken.
+- 479 Node / 173 Python passed (46/1 skips). Live .193 HA2026.12.2: eight widgets, defaults/inheritance/selected templates, zero/original overrides, selected/all assignments, missing/disabled fallback, undo/redo, save/reload, DEENFR editor/runtime, export/history verified. Industrial housing unchanged and excluded from bulk assignment. Dynamic positive binding precedence locally simulated; live source states absent. Original projects byte-identical, options/package inventory preserved; own fixture recoverably cleaned. No device switching or statistics changes. See docs/project-styles-0.1.309.md.
+
 ## 0.1.308 — Langzeitstatistik und Energietarife
 
 - Optionale native HA-Energie-Langzeitstatistik für Verbrauch und Kosten: stündliche change-Werte, HA-Resetbehandlung, explizite kWh, begrenzte Abfragen und Statistikkatalog einschließlich externer IDs.

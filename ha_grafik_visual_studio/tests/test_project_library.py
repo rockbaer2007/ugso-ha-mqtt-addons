@@ -56,6 +56,20 @@ class ProjectLibraryTests(unittest.TestCase):
         self.assertEqual(self.lib.read('main'), original)
         self.assertEqual(imported['settings'], original['settings'])
 
+    def test_project_styles_roundtrip_and_industrial_fields_preserved(self):
+        value = project()
+        value['styleTemplates'] = {'version': 1, 'defaultId': 'main-style', 'templates': [{'id': 'main-style', 'name': 'My style', 'values': {'textColor': '#112233', 'radius': 12}}]}
+        value['pages'][0]['widgets'][0]['styleTemplate'] = {'enabled': True, 'source': 'project', 'id': '', 'overrides': {'textColor': None, 'radius': 0}}
+        value['pages'][0]['widgets'].append({'id': 'industrial', 'type': 'ugso.industrial/gauge-poti', 'width': 64, 'height': 64, 'industrialBackgroundEnabled': True, 'industrialBackgroundColor': '#123456'})
+        self.lib.save('main', value, revision(self.lib.read('main')), 'styles')
+        original = self.lib.read('main')
+        copied = self.lib.import_copy(self.inspect(), 'Styled copy', {})
+        restored = self.lib.read(copied['id'])
+        self.assertEqual(restored['styleTemplates'], original['styleTemplates'])
+        self.assertEqual(restored['pages'][0]['widgets'][0]['styleTemplate'], original['pages'][0]['widgets'][0]['styleTemplate'])
+        self.assertEqual(restored['pages'][0]['widgets'][1], original['pages'][0]['widgets'][1])
+        self.assertEqual(self.lib.read('main'), original)
+
     def test_media_free_export_requires_ack_on_other_installation(self):
         body = self.lib.export('main', [], False)
         (self.lib.www / 'photo.png').unlink()

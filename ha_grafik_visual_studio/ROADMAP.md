@@ -10,10 +10,11 @@ Das erweiterte Geräte-Set ist in 0.1.306 auf .193 mit künstlichen Zuständen g
 Der gemeinsame Aktionseditor ist in 0.1.307 auf .193 ohne Geräteschaltungen geprüft.
 Native Langzeitstatistik und getrennte Tarife sind in 0.1.308 auf .193 mit zwei Archivstunden geprüft; vollständige Tarifkosten lokal simuliert.
 Details siehe `docs/energy-statistics-0.1.308.md`.
+Projektweite Stilvorlagen mit lokalen Ausnahmen sind in 0.1.309 auf .193 geprüft; Industrial-Gehäuse unverändert.
+Details siehe `docs/project-styles-0.1.309.md`.
 Live-Prüfstände siehe `docs/device-domains-0.1.306.md` und `docs/action-editor-0.1.307.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-11. Projektweite Stilvorlagen mit lokalen Ausnahmen; Industrial-Gehäuse erhalten.
 12. Serverseitige Projekt-/Seiten-/Editor-/Aktionsrechte.
 13. Runtime-/Tablet-Fernsteuerung aus HA.
 14. Widget-Fehlerisolierung und projektweite Hintergrunddienste.
