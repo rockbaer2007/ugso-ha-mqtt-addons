@@ -5,10 +5,10 @@ Projektpakete und Projektversionen sind in 0.1.301 umgesetzt; die zentrale
 HA-Verbindung und Entitätsverwendungssuche sind in 0.1.302 umgesetzt. Responsive
 Sektionen, Auflösungsprofile und Seiteneinstellungen sind in 0.1.303 auf .193 geprüft.
 Grafische Eigenschaftsbindungen und Mehrfachbedingungen sind in 0.1.304 auf .193 geprüft.
-Live-Prüfstand siehe `docs/property-bindings-0.1.304.md`. Die folgenden Vorschläge sind noch offen,
+Der HA-Seitengenerator ist in 0.1.305 auf .193 geprüft.
+Live-Prüfstand siehe `docs/page-generator-0.1.305.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-7. Seiten aus HA-Bereichen, Etagen, Labels oder Geräten erzeugen.
 8. Einheitliches Geräte-Set um weitere HA-Domänen ergänzen.
 9. Gemeinsamer Aktionseditor für Szenen, Skripte und Taster.
 10. Native HA-Langzeitstatistik und getrennte Energietarife.

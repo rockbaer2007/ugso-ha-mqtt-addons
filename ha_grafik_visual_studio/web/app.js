@@ -9,6 +9,7 @@ import {pageLayout,fitScale,placeLayoutWidget} from './page-layout.js';
 import {openPageLayout,layoutText} from './page-layout-editor.js';
 import {resolvePresentation,applyPresentation,resetPresentation,presentationEntityIds,presentationAttributes} from './property-bindings.js';
 import {openPropertyBindings,propertyText} from './property-bindings-editor.js';
+import {openPageGenerator,generatorText} from './page-generator-editor.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -1485,6 +1486,7 @@ function renderEditorPageTabs() {
 }
 
 function renderPageMenu() {
+  const generate=$("#page-generate");generate.textContent=generatorText('launch',document.documentElement.lang);generate.dataset.widgetLocale=document.documentElement.lang;generate.hidden=runtimeMode;generate.disabled=inlineRuntime.busy;
   const list = $("#page-list");
   list.replaceChildren();
   for (const page of state.project.pages) {
@@ -5829,6 +5831,25 @@ $("#pages-menu-toggle").addEventListener("click", () => togglePagesMenu());
 $("#runtime-pages-menu-toggle").addEventListener("click", () => togglePagesMenu());
 $("#pages-close").addEventListener("click", () => togglePagesMenu(false));
 $("#page-add").addEventListener("click", addPage);
+$("#page-generate").addEventListener("click",()=>{
+  if(runtimeMode||inlineRuntime.busy)return;
+  const project=state.project;
+  openPageGenerator({
+    pages:()=>project.pages,definition:getWidgetDefinition,
+    pageId:()=>`page-${createRandomId()}`,widgetId:()=>`widget-${createRandomId()}`,
+    prepare:widget=>{
+      for(const [index,group]of widgetPropertyGroups(widget).entries())if(!group.masterKey&&group.defaultEnabled===false){
+        widget.enabledPropertyGroups??={};widget.enabledPropertyGroups[propertyGroupKey(group,index)]=false;
+      }
+      if(hasSimpleOutput(widget)){widget.dataOutputEnabled=false;widget.dataOutputAnchor='right-center';}
+      setAllDockPoints(widget,widgetAnchorIds(widget),false);
+    },
+    apply:pages=>{
+      if(project!==state.project||pages.length+project.pages.length>1000)throw new Error('project changed');
+      recordHistorySnapshot();project.pages.push(...pages);selectProjectPage(pages[0].id);
+    },
+  });
+});
 $("#palette-search").addEventListener("input", renderPalette);
 const SETTINGS_TABS = ["general", "widgets", "tools"];
 

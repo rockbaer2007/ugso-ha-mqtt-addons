@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.305
+
+- Add a DE/EN/FR assistant under Pages to generate additive draft pages from HA areas, floors, labels or devices.
+- Read bounded, curated registry metadata through the shared HA session; respect entity-area overrides, device/effective-area label inheritance and disabled entries.
+- Preview/filter sources and entities, opt in to hidden/diagnostic rows, exclude selected matches, avoid name collisions and split at 20 read-only tiles per page.
+- Use existing device tiles and responsive sections; preserve base projects, settings, IDs, undo/export/history and HA assignments. No HA action during generation.
+- Verification: 444 Node and 155 Python tests passed (46/1 skips), isolated DE/EN/FR browser and narrow dialog. Live .193 / HA 2026.12.2 passed: actual label/device generation, 41 entities split 20/20/1, filtering, undo/redo, save/reload, read-only runtime, export/history and unchanged original projects/options. Empty area/floor selections checked; all four source kinds covered by local fixtures. Own test project soft-deleted after verification.
+
 ## 0.1.304
 
 - Add opt-in graphical presentation bindings: HA states/attributes, direct values, numeric scaling and conditional outputs.

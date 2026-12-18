@@ -30,6 +30,7 @@ from landlord_notification import notification_command
 from project_library import ProjectLibrary, Conflict, revision, MAX_ARCHIVE, LOCK as PROJECT_LOCK
 from ha_session import SharedHA, HAUnavailable
 from entity_usage import find_usage
+from page_sources import COMMANDS as PAGE_SOURCE_COMMANDS, source_catalog
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
@@ -281,7 +282,7 @@ PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.304"
+    server_version = "HAGrafikVisualStudio/0.1.305"
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -422,7 +423,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.304"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.305"})
             return
         if path == "/api/viewer":
             groups = []
@@ -443,6 +444,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(HTTPStatus.OK, body, "text/html; charset=utf-8", {"Content-Security-Policy": "sandbox allow-scripts"})
             except ValueError as error:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            return
+        if path == "/api/page-sources":
+            try:
+                self.send_json(HTTPStatus.OK, source_catalog(home_assistant_commands(PAGE_SOURCE_COMMANDS)))
+            except (HomeAssistantAPIError, ValueError):
+                self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Page source metadata unavailable"})
             return
         if path == "/api/entities":
             try:

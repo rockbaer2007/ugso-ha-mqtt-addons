@@ -1,5 +1,14 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.305:** **Seiten → Aus HA erzeugen** ergänzt neue
+Seiten aus HA-Bereichen, Etagen, Labels oder Geräten. Auswahl und Vorschau in
+DE/EN/FR; bestehende Seiten bleiben erhalten, Kacheln starten mit Nur lesen.
+[Bedienung, Grenzen und Prüfstand](docs/page-generator-0.1.305.md).
+Lokal und auf .193 mit HA 2026.12.2 erfolgreich geprüft; Projekte und Einstellungen erhalten.
+
+**English:** 0.1.305 adds page generation from HA registries; local and .193 tests passed, with existing projects/settings preserved.
+**Français :** 0.1.305 ajoute la génération de pages à partir des registres HA ; tests locaux et sur .193 réussis, projets/réglages conservés.
+
 **Neu in 0.1.304:** Grafische Eigenschaftsbindungen, verschachtelte
 Mehrfachbedingungen und Live-Vorschau in DE/EN/FR. Neue Regeln starten deaktiviert;
 Grundwerte, Schaltziele und Projekte bleiben erhalten. Auf .193 mit HA 2026.12.2
