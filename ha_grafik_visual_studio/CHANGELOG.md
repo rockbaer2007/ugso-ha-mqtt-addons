@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.310 — Serverseitige Zugriffsrechte
+
+- Opt-in-Rechteverwaltung DE/EN/FR für HA-Benutzer/Gruppen, Projekte und Seiten. Anzeigen/Bedienen/Bearbeiten, explizite Bedienziele, persönliche Regeln und einschränkende Seitenvererbung. Rechte außerhalb der Projekte; HA-Admin-Verwaltung und gesicherte atomare Änderungen.
+- Alle API-Verben zentral geprüft. Gefilterte Projektinhalte und Quellen, geschützte Teilseiten-Speicherung, Historien-/Exportprüfung sowie unveränderte gespeicherte Widget-Aktionen. Direkte gefälschte Identitäten, neue APIs und fremde Ziele werden bei aktivem Schutz verweigert.
+- Bestehende Projekte, Optionen, IDs, Statistiken und Industrial-Gehäuse erhalten. Keine Absicherung öffentlicher HA-Medien oder externer/browserseitiger HTTP-Ziele; Standalone erhält keine neue Benutzeranmeldung.
+- 482 Node / 197 Python passed (46/1 skips). Live .193 HA2026.12.2: production update/start, genuine Ingress admin, two own project/page rules, target persistence, save/reload, DEENFR, six direct/spoofed API denials, admin recovery and restoration to disabled/no rules verified. Original project bytes/options/start flags/package inventory preserved; own fixture recoverably removed; export/history and shared HA readiness passed, no JS console errors. Positive non-admin roles/partial saves/target tampering locally simulated; no real non-admin login or device switching. See docs/access-rights-0.1.310.md.
+
 ## 0.1.309 — Projektweite Stilvorlagen
 
 - Benannte Vorlagen, Projektstandard und ausdrücklich wählbare Zuweisung; lokale Ausnahmen einschließlich 0 und ursprünglichem Einzelwert. Gemeinsame typisierte Farben, Schrift, Rahmen, Abstand und Schatten in DE/EN/FR.

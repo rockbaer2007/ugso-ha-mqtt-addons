@@ -12,10 +12,11 @@ Native Langzeitstatistik und getrennte Tarife sind in 0.1.308 auf .193 mit zwei 
 Details siehe `docs/energy-statistics-0.1.308.md`.
 Projektweite Stilvorlagen mit lokalen Ausnahmen sind in 0.1.309 auf .193 geprüft; Industrial-Gehäuse unverändert.
 Details siehe `docs/project-styles-0.1.309.md`.
+Serverseitige Projekt-/Seiten-/Editor-/Aktionsrechte sind in 0.1.310 lokal und auf .193 geprüft; bisheriger ausgeschalteter Modus wiederhergestellt.
+Details siehe `docs/access-rights-0.1.310.md`.
 Live-Prüfstände siehe `docs/device-domains-0.1.306.md` und `docs/action-editor-0.1.307.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-12. Serverseitige Projekt-/Seiten-/Editor-/Aktionsrechte.
 13. Runtime-/Tablet-Fernsteuerung aus HA.
 14. Widget-Fehlerisolierung und projektweite Hintergrunddienste.
 15. Vollständige französische Studio-Oberfläche und Alttexte bereinigen.

@@ -34,6 +34,8 @@ from project_library import ProjectLibrary, Conflict, revision, MAX_ARCHIVE, LOC
 from ha_session import SharedHA, HAUnavailable
 from entity_usage import find_usage
 from page_sources import COMMANDS as PAGE_SOURCE_COMMANDS, source_catalog
+from access_rights import Access, Denied, ACTION_PATHS, READ_POSTS, entity_references
+import access_rights
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
@@ -284,8 +286,151 @@ FILE_MIME_TYPES = {
 PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
+def access_checked(method):
+    """One gate for every API verb, including future routes (deny by default)."""
+    def checked(self):
+        try:
+            if self.authorize_request():
+                method(self)
+        except Denied as error:
+            self.close_connection = True
+            self.send_json(HTTPStatus.FORBIDDEN, {"error": str(error), "code": "access_denied"})
+        except (OSError, ValueError, TypeError, KeyError, HomeAssistantAPIError):
+            self.close_connection = True
+            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Access verification unavailable", "code": "access_unavailable"})
+    return checked
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.309"
+    server_version = "HAGrafikVisualStudio/0.1.310"
+
+    def access_user(self):
+        peer, user_id = self.client_address[0], self.headers.get("X-Remote-User-Id")
+        if peer != "172.30.32.2" or not user_id:
+            return None
+        return access_rights.identity(peer, user_id, home_assistant_commands(["config/auth/list"])[0])
+
+    def authorize_request(self):
+        if hasattr(self, "_access_body"):
+            del self._access_body
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/")
+        if not path.startswith("/api/"):
+            return True
+        query = parse_qs(parsed.query)
+        self.access = Access(access_rights.load(PROJECTS_DIR.parent / "access-rights.json"), None)
+        if path.startswith("/api/access/") or self.access.policy["enabled"]:
+            try:
+                self.access = Access(self.access.policy, self.access_user())
+            except HomeAssistantAPIError:
+                if self.access.policy["enabled"] or path != "/api/access/session":
+                    raise
+        if path == "/api/access/session" and self.command == "GET":
+            ident = query.get("project", [self.headers.get("X-Studio-Project", DEFAULT_PROJECT_ID)])[0]
+            project = self.read_project(ident) or {}
+            self.send_json(200, {"enabled": self.access.policy["enabled"], "admin": access_rights.administrator(self.access.user),
+                "editor": self.access.whole_editor(ident, project), "projectRole": self.access.grant(ident)[0],
+                "pages": {p["id"]: self.access.grant(ident, p["id"])[0] for p in project.get("pages", []) if self.access.grant(ident, p["id"])[0] > 0}})
+            return False
+        if path == "/api/access/policy":
+            if not access_rights.administrator(self.access.user):
+                raise Denied("HA administrator and trusted Ingress required")
+            if self.command == "GET":
+                users = home_assistant_commands(["config/auth/list"])[0]
+                self.send_json(200, {"policy": self.access.policy, "revision": access_rights.digest(self.access.policy),
+                    "users": [{"id": u["id"], "name": u.get("name", u["id"]), "groups": u.get("group_ids", [])} for u in users if u.get("is_active")]})
+            elif self.command == "PUT":
+                request = self.read_request_json()
+                if request is not None:
+                    try:
+                        version = access_rights.save(PROJECTS_DIR.parent / "access-rights.json", request.get("policy"), request.get("revision"))
+                        self.send_json(200, {"revision": version})
+                    except ValueError as error:
+                        self.send_json(409, {"error": str(error)})
+            else:
+                raise Denied("Unsupported policy operation")
+            return False
+        if self.access.unrestricted:
+            return True
+        if not self.access.user:
+            raise Denied("Active HA user and trusted Ingress required")
+        ident = query.get("project", [self.headers.get("X-Studio-Project", DEFAULT_PROJECT_ID)])[0]
+        page_id = self.headers.get("X-Studio-Page", "")
+        if path == "/api/projects" and self.command == "GET":
+            self.send_json(200, [p for p in self.list_projects() if self.access.grant(p["id"])[0] >= 1 and any(self.access.grant(p["id"], page.get("id", ""))[0] >= 1 for page in (self.read_project(p["id"]) or {}).get("pages", []))])
+            return False
+        self.access.require(ident)
+        project = self.read_project(ident)
+        if project is None:
+            raise Denied("Project unavailable")
+        if path == "/api/project" and self.command == "GET":
+            visible = self.access.project_view(ident, project)
+            self.send_bytes(200, json.dumps(visible, ensure_ascii=False).encode(), "application/json; charset=utf-8", {"X-Project-Revision": revision(project)})
+            return False
+        if path == "/api/project" and self.command == "PUT":
+            # The save path rechecks permissions under the same project lock as the write.
+            return True
+        if path == "/api/project-library":
+            if query.get("action", ["state"])[0] not in {"state", "history", "version", "export", "restore"} or not self.access.whole_editor(ident, project):
+                raise Denied("Project library requires editor access to every page")
+            if query.get("action", ["state"])[0] in {"history", "version", "restore"}:
+                with PROJECT_LOCK:
+                    if any(not self.access.whole_editor(ident, item["project"]) for item in self.library().versions(ident)):
+                        raise Denied("Historical page permissions prevent access to these versions")
+            return True
+        if self.command == "GET" and path in {"/api/ha-status", "/api/viewer", "/api/widget-packages", "/api/tool-packages"}:
+            return True
+        if self.command == "GET" and path == "/api/entities":
+            allowed = entity_references(self.access.project_view(ident, project).get("pages", []))
+            data = load_home_assistant_entities()
+            data["entities"] = [entry for entry in data["entities"] if entry.get("entity_id") in allowed]
+            devices = {entry.get("device_id") for entry in data["entities"]}
+            data["devices"] = [entry for entry in data["devices"] if entry.get("id") in devices]
+            data["states"] = [entry for entry in data["states"] if entry.get("entity_id") in allowed]
+            self.send_json(200, data)
+            return False
+        if self.command == "GET" and path == "/api/action-targets":
+            allowed = entity_references(self.access.project_view(ident, project).get("pages", []))
+            entries, services = home_assistant_commands(["get_states", "get_services"])
+            self.send_json(200, action_catalog([entry for entry in entries if entry.get("entity_id") in allowed][:5000], services))
+            return False
+        if self.command == "GET" and path in {"/api/states", "/api/source-attributes", "/api/calendar-events", "/api/weather-forecasts"}:
+            visible = self.access.project_view(ident, project)
+            requested = set(query.get("entity_id", []))
+            if not requested or not requested <= entity_references(visible.get("pages", [])):
+                raise Denied("Entity is not assigned to an accessible page")
+            return True
+        if self.command == "POST" and path in READ_POSTS:
+            body = self.read_request_json()
+            if body is None:
+                return False
+            self._access_body = body
+            if body.get("catalog"):
+                raise Denied("Statistics catalogue requires an administrator")
+            requested = entity_references(body)
+            if not requested and path != "/api/ha-updates" or not requested <= entity_references(self.access.project_view(ident, project).get("pages", [])):
+                raise Denied("Source is not assigned to an accessible page")
+            return True
+        if self.command == "POST" and path in ACTION_PATHS:
+            self.access.require(ident, page_id, 2)
+            page = next((p for p in project.get("pages", []) if p.get("id") == page_id), None)
+            if page is None:
+                raise Denied("Saved page context required")
+            body = self.read_request_json()
+            if body is None:
+                return False
+            self._access_body = body
+            targets = entity_references({key: body.get(key) for key in ("entity_id", "entityId", "power_entity", "brightness_entity")})
+            if not targets or not targets <= self.access.grant(ident, page_id)[1] or not targets <= entity_references(page):
+                raise Denied("Action target not permitted on this page")
+            if path == "/api/widget-action":
+                configured = [action for widget in project_widgets({"pages": [page]}) if widget.get("haActionEnabled") and not widget.get("readOnly") and widget.get("interaction") != "read-only" for action in (widget.get("haActions") or {}).values() if isinstance(action, dict)]
+                candidate = {k: v for k, v in body.items() if k != "confirmed"}
+                if candidate not in configured:
+                    raise Denied("Only unchanged, saved widget actions may be executed")
+            return True
+        # Global files, packages, creation/deletion, discovery and usage search are admin-only.
+        raise Denied("This operation requires a HA administrator")
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -415,6 +560,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Favoriten konnten nicht gespeichert werden."})
 
+    @access_checked
     def do_GET(self):
         if urlparse(self.path).path == "/api/project-library":
             self.project_library_request()
@@ -426,7 +572,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.309"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.310"})
             return
         if path == '/api/action-targets':
             try:
@@ -574,6 +720,7 @@ class Handler(BaseHTTPRequestHandler):
         content_type = MIME_TYPES.get(target.suffix, "text/html; charset=utf-8" if target.suffix == ".html" else "application/octet-stream")
         self.send_bytes(HTTPStatus.OK, target.read_bytes(), content_type)
 
+    @access_checked
     def do_PUT(self):
         parsed = urlparse(self.path)
         if parsed.path != "/api/project":
@@ -591,7 +738,13 @@ class Handler(BaseHTTPRequestHandler):
             if not expected:
                 self.send_json(HTTPStatus.PRECONDITION_REQUIRED, {"error": "Reload the editor before saving (revision required)."})
                 return
-            digest = self.library().save(project_id, project, expected)
+            with PROJECT_LOCK:
+                if not self.access.unrestricted:
+                    original = self.read_project(project_id)
+                    if original is None:
+                        raise Denied("Project unavailable")
+                    project = self.access.merge_edit(project_id, original, project)
+                digest = self.library().save(project_id, project, expected)
         except Conflict as error:
             self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
             return
@@ -601,6 +754,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_json(HTTPStatus.OK, {"saved": True, "revision": digest})
 
+    @access_checked
     def do_POST(self):
         if urlparse(self.path).path == "/api/ha-updates":
             if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
@@ -966,6 +1120,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_json(HTTPStatus.CREATED, {"created": True, "path": target.relative_to(WWW_DIR.resolve()).as_posix()})
 
+    @access_checked
     def do_PATCH(self):
         path = urlparse(self.path).path
         project_id = path.removeprefix("/api/projects/")
@@ -990,6 +1145,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_json(HTTPStatus.OK, {"id": project_id, "name": project["name"], "revision": digest})
 
+    @access_checked
     def do_DELETE(self):
         parsed = urlparse(self.path)
         if parsed.path.startswith("/api/widget-packages/"):
@@ -1204,6 +1360,8 @@ class Handler(BaseHTTPRequestHandler):
             return None
 
     def read_request_json(self):
+        if hasattr(self, "_access_body"):
+            return self._access_body
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:

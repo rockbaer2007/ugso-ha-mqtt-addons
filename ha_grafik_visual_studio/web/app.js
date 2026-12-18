@@ -5,6 +5,7 @@ import {createInlineRuntime,previewUrl} from './inline-runtime.js';
 import {mountProjectLibrary, projectRequest} from './project-library.js';
 import {createHALive,haStatusText} from './ha-live.js';
 import {mountEntityUsage} from './entity-usage.js';
+import {installAccess} from './access-rights.js';
 import {pageLayout,fitScale,placeLayoutWidget} from './page-layout.js';
 import {openPageLayout,layoutText} from './page-layout-editor.js';
 import {resolvePresentation,applyPresentation,resetPresentation,presentationEntityIds,presentationAttributes} from './property-bindings.js';
@@ -830,10 +831,14 @@ async function loadProject() {
     const projects = projectsResponse.ok ? await projectsResponse.json() : [];
     if (projects.length && !projects.some((project) => project.id === state.projectId)) state.projectId = projects[0].id;
     const response = await fetch(`api/project?project=${encodeURIComponent(state.projectId)}`);
-    if (!response.ok) throw new Error("Projekt konnte nicht geladen werden");
+    if (!response.ok) {const error=new Error("Projekt konnte nicht geladen werden");error.accessDenied=[403,503].includes(response.status);throw error;}
     state.project = await response.json();
     state.projectRevision = response.headers.get('X-Project-Revision'); state.projectConflict = false;
-  } catch {
+    await studioAccess.refresh();
+    studioAccess.mount();
+    if(studioAccess.session.enabled&&!studioAccess.session.admin&&!Object.values(studioAccess.session.pages).some(level=>level>=3)&&!runtimeMode){const url=new URL('runtime',document.baseURI);url.search=new URLSearchParams({project:state.projectId,mode:'runtime'});location.replace(url);return;}
+  } catch(error) {
+    if(error.accessDenied){state.project=null;const notice=document.createElement('p');notice.setAttribute('role','alert');notice.textContent=({de:'Zugriff nicht möglich. Berechtigungen prüfen oder Seite neu laden.',en:'Access unavailable. Check permissions or reload the page.',fr:'Accès indisponible. Vérifiez les droits ou rechargez la page.'})[document.documentElement.lang]||'Access unavailable. Check permissions or reload the page.';$('#workspace').replaceChildren(notice);$('.toolbar').inert=true;return;}
     state.projectRevision = null; state.projectConflict = true;
     state.project = { schemaVersion: 2, name: "Mein Zuhause", pages: [{ id: "page-1", name: "main", visible: true, page: { preset: "desktop", ...PRESETS.desktop, background: "#242729", backgroundMode: "tile" }, widgets: [] }], currentPageId: "page-1" };
   }
@@ -5718,6 +5723,7 @@ function renderProperties() {
 }
 
 function render() {
+  queueMicrotask(()=>studioAccess.decorate());
   if(inlineRuntime.busy){renderEditorPageTabs();return;}
   if(runtimeMode&&params.get('inlinePreview')==='1'&&window.parent!==window)window.parent.postMessage({type:'studio-preview-page',pageId:state.project.currentPageId},location.origin);
   applyProjectCss();
@@ -6322,5 +6328,6 @@ document.querySelectorAll(".collapse").forEach((button) => button.addEventListen
   button.textContent = collapsed ? (isPalette ? "›" : "‹") : (isPalette ? "‹" : "›");
 }));
 
+const studioAccess=installAccess(()=>({project:state.projectId,page:state.project?.currentPageId,locale:projectWidgetLanguage()}));
 loadWidgetPackages().finally(loadProject);
 window.setInterval(() => { updateTechnicClocks(document); updateIndustrialClocks(document); }, 1000);
