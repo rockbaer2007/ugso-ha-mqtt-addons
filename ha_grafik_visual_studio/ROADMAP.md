@@ -6,10 +6,10 @@ HA-Verbindung und Entitätsverwendungssuche sind in 0.1.302 umgesetzt. Responsiv
 Sektionen, Auflösungsprofile und Seiteneinstellungen sind in 0.1.303 auf .193 geprüft.
 Grafische Eigenschaftsbindungen und Mehrfachbedingungen sind in 0.1.304 auf .193 geprüft.
 Der HA-Seitengenerator ist in 0.1.305 auf .193 geprüft.
-Live-Prüfstand siehe `docs/page-generator-0.1.305.md`. Die folgenden Vorschläge sind noch offen,
+Das erweiterte Geräte-Set ist in 0.1.306 auf .193 mit künstlichen Zuständen geprüft.
+Live-Prüfstand siehe `docs/device-domains-0.1.306.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-8. Einheitliches Geräte-Set um weitere HA-Domänen ergänzen.
 9. Gemeinsamer Aktionseditor für Szenen, Skripte und Taster.
 10. Native HA-Langzeitstatistik und getrennte Energietarife.
 11. Projektweite Stilvorlagen mit lokalen Ausnahmen; Industrial-Gehäuse erhalten.

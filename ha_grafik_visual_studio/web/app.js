@@ -27,6 +27,7 @@ import {createRendererLoader} from './renderer-loader.js';
 import {installRuntimeLifecycle} from './runtime-lifecycle.js';
 import {headingStatusGroup,headingStatus} from './heading-status.js';
 import {packageCapabilities} from './optional-capabilities.js';
+import {deviceAttributes} from './device-domains.js';
 import {localizeDeviceGroups,deviceLabel} from './device-locales.js';
 const rendererReady=()=>{if(!state.project)return;runtimeMode?renderRuntimeStageWhenReady():renderStage();};
 const deviceRenderer=createRendererLoader(()=>import('./devices.js'),rendererReady);
@@ -881,7 +882,7 @@ async function fetchEntityStates(ids, extraAttributes = []) {
     for (const id of dropdownIds) query.append("attribute", `${id}|options`);
     for(const widget of visibleWidgets()){
       if(widget.headingStatusEnabled&&ids.slice(offset,offset+100).includes(widget.headingEntityId))for(const name of [widget.headingAttribute||'unit_of_measurement'])query.append('attribute',`${widget.headingEntityId}|${name}`);
-      if(getWidgetDefinition(widget.type).deviceWidget&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['friendly_name','unit_of_measurement','supported_features','supported_color_modes','brightness','rgb_color','min_temp','max_temp','target_temp_step','temperature','current_temperature'])query.append('attribute',`${widget.entityId}|${name}`);
+      if(getWidgetDefinition(widget.type).deviceWidget&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['friendly_name','unit_of_measurement','supported_features','supported_color_modes','brightness','rgb_color','min_temp','max_temp','target_temp_step','temperature','current_temperature',...deviceAttributes])query.append('attribute',`${widget.entityId}|${name}`);
     }
     for (const widget of visibleWidgets()) if (widget.type === "interactive-table" && widget.entityAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.entityAttribute}`);
     for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "room-table" && widget.tableAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.tableAttribute}`);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.306
+
+- Add cover, fan, media player, lock, vacuum and binary contact to the native device set in tile/floorplan presentations (22 entries total), including previews and DE/EN/FR.
+- Add bounded, capability-checked native actions; unknown/unavailable and unsupported states stay blocked, unlock requires confirmation, PIN locks/latch opening remain in native HA. No automatic retries.
+- Extend page generator mappings; generated widgets remain read-only, existing projects and controls preserved.
+- Local: 451 Node / 159 Python passed (46/1 skips), isolated browser actions and popups checked. Live .193 / HA 2026.12.2 passed using six artificial state-only entities, twelve tile/floorplan widgets, DE/EN/FR, readonly runtime/popups, unavailable/recovery, save/reload, export/history and negative capability/unlock guards. No device switching. Original projects byte-identical, options unchanged; own project/states cleaned up.
+
 ## 0.1.305
 
 - Add a DE/EN/FR assistant under Pages to generate additive draft pages from HA areas, floors, labels or devices.

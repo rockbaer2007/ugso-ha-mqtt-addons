@@ -46,6 +46,7 @@ def source_catalog(responses):
                 "friendly_name": text(attrs.get("friendly_name")),
                 "unit_of_measurement": text(attrs.get("unit_of_measurement"), 64),
                 "icon": text(attrs.get("icon"), 100),
+                "device_class": text(attrs.get("device_class"), 64),
                 "supported_color_modes": [text(mode, 32) for mode in modes[:20] if isinstance(mode, str)] if isinstance(modes, list) else [],
             },
         })

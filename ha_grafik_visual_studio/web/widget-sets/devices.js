@@ -2,7 +2,7 @@ import {registerWidgetSet} from '../widget-registry.js';
 import {cssGroups} from './core.js';
 
 // Original HA-native definitions. Both presentations use the same state/control model.
-const devices=[['switch','Schalter','toggle-switch'],['dimmer','Dimmer','brightness-6'],['color','Farbiges Licht','palette'],['thermostat','Thermostat','thermostat'],['value','Messwert','gauge']];
+const devices=[['switch','Schalter','toggle-switch'],['dimmer','Dimmer','brightness-6'],['color','Farbiges Licht','palette'],['thermostat','Thermostat','thermostat'],['value','Messwert','gauge'],['cover','Rollladen','window-shutter'],['fan','Ventilator','fan'],['media','Mediaplayer','play-circle'],['lock','Schloss','lock'],['vacuum','Saugroboter','robot-vacuum'],['binary','Binärkontakt','door']];
 registerWidgetSet({id:'devices',label:'Geräte',widgets:devices.flatMap(([kind,label,icon])=>['tile','floorplan'].map(presentation=>({
   type:`device-${kind}-${presentation}`,label:`${label} · ${presentation==='tile'?'Kachel':'Grundriss'}`,icon:`mdi:${icon}`,
   deviceWidget:true,render:{kind:'device'},

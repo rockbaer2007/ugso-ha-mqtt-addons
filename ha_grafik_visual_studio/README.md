@@ -1,5 +1,9 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.306:** Sechs weitere HA-Gerätedomänen, Kacheln und Grundrisssymbole, DE/EN/FR, Fähigkeitsprüfung und bestätigtes Entriegeln. Projekte bleiben erhalten. [Bedienung und Grenzen](docs/device-domains-0.1.306.md). Lokal und auf .193 mit HA 2026.12.2 ohne Geräteschaltungen erfolgreich geprüft; Projekte und Einstellungen erhalten.
+
+**English:** Six more device domains, capability-aware controls and confirmed unlock. **Français :** Six domaines supplémentaires, capacités vérifiées et déverrouillage confirmé. Local and .193 tests passed, projects/settings preserved. / Tests locaux et sur .193 réussis, projets/réglages conservés.
+
 **Neu in 0.1.305:** **Seiten → Aus HA erzeugen** ergänzt neue
 Seiten aus HA-Bereichen, Etagen, Labels oder Geräten. Auswahl und Vorschau in
 DE/EN/FR; bestehende Seiten bleiben erhalten, Kacheln starten mit Nur lesen.

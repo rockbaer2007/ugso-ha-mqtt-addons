@@ -9,8 +9,8 @@ import {localizeDeviceGroups} from '../web/device-locales.js';
 import {getWidgetSets,getWidgetDefinition,replaceExternalWidgetSets} from '../web/widget-registry.js';
 import '../web/widget-sets/devices.js';
 
-test('five native devices in two presentations retain all CSS groups',()=>{
-  const set=getWidgetSets().find(s=>s.id==='devices');assert.equal(set.widgets.length,10);
+test('eleven native devices in two presentations retain all CSS groups',()=>{
+  const set=getWidgetSets().find(s=>s.id==='devices');assert.equal(set.widgets.length,22);
   for(const w of set.widgets){assert.equal(w.propertyGroups.filter(g=>g.css).length,5);assert.equal(w.defaults.entityId,'');assert.ok(w.propertyGroups.filter(g=>g.css&&g.label!=='CSS Allgemein').every(g=>g.defaultEnabled===false));}
 });
 test('device property IDs and technical choices remain stable across DE EN FR',()=>{

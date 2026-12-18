@@ -51,7 +51,7 @@ test('different selected scopes may intentionally repeat an entity on separate p
  assert.equal(plan.length,2);assert.ok(plan.every(p=>p.entities.some(e=>e.id==='switch.pump')));
 });
 test('existing HA device types selected by capabilities, other domains display read-only values',()=>{
- for(const [id,modes,type]of [['light.a',['onoff'],'switch'],['light.a',['brightness'],'dimmer'],['light.a',['rgb'],'color'],['climate.a',[],'thermostat'],['sensor.a',[],'value'],['cover.a',[],'value']]){
+ for(const [id,modes,type]of [['light.a',['onoff'],'switch'],['light.a',['brightness'],'dimmer'],['light.a',['rgb'],'color'],['climate.a',[],'thermostat'],['sensor.a',[],'value'],['cover.a',[],'cover']]){
   assert.equal(generatedType({id,state:{attributes:{supported_color_modes:modes}}}),'device-'+type+'-tile');
  }
 });

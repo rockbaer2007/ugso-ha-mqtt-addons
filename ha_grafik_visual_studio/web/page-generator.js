@@ -29,7 +29,7 @@ export function generatedType(entity){
  const domain=entity.id.split('.')[0],modes=array(entity.state?.attributes?.supported_color_modes);
  if(['switch','input_boolean'].includes(domain))return 'device-switch-tile';
  if(domain==='light')return modes.some(m=>['hs','xy','rgb','rgbw','rgbww'].includes(m))?'device-color-tile':modes.some(m=>['brightness','color_temp','white'].includes(m))?'device-dimmer-tile':'device-switch-tile';
- return domain==='climate'?'device-thermostat-tile':'device-value-tile';
+ return ({climate:'device-thermostat-tile',cover:'device-cover-tile',fan:'device-fan-tile',media_player:'device-media-tile',lock:'device-lock-tile',vacuum:'device-vacuum-tile',binary_sensor:'device-binary-tile'})[domain]||'device-value-tile';
 }
 export function planPages(index,options,existing=[]){
  const {kind,sourceIds,excluded=[],prefix=''}=options;
