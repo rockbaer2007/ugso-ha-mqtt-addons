@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.307 — Gemeinsamer Aktionseditor
+
+- Additiver Editor für Icon Toggle Button und Universal Element: Szene, Skript starten/stoppen und HA-/Helfer-Taster. Einzel-/Doppelklick, 800-ms-Halten, Bestätigung und native Vorschau in DE/EN/FR.
+- Serverseitige Ziel-/Dienstprüfung, begrenzte Szenenübergänge und typisierte Skriptvariablen; keine freien Dienste, keine automatischen Wiederholungen.
+- Bestehende Bedienungen bleiben bis zur Aktivierung erhalten. Projekte, IDs und CSS-Gruppen bleiben erhalten.
+- 460 Node / 164 Python passed (46/1 skips). Local simulated native calls/gestures/confirmation/errors; live .193 HA2026.12.2 passed with seven widgets/four state-only fixtures: DEENFR, typed save/reload, readonly/unavailable/recovery, cancelled confirmation, negative server guards, export/history, unchanged original project bytes/options and fixture cleanup. No device switching or positive live service calls. See docs/action-editor-0.1.307.md.
+
 ## 0.1.306
 
 - Add cover, fan, media player, lock, vacuum and binary contact to the native device set in tile/floorplan presentations (22 entries total), including previews and DE/EN/FR.

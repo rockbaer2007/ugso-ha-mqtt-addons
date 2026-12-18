@@ -1,5 +1,7 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.307:** Gemeinsamer Aktionseditor für Szenen, Skripte und Taster in DE/EN/FR. [Bedienung, Grenzen und Prüfstand](docs/action-editor-0.1.307.md). 460 Node-/164 Python-Tests sowie Live-Test auf .193 / HA 2026.12.2 mit künstlichen Zuständen erfolgreich; keine Geräteschaltungen, Projekte und Einstellungen erhalten. English: Shared native scene/script/button action editor, verified locally and on .193 with state-only fixtures. Français : Éditeur commun d’actions scène/script/bouton, vérifié localement et sur .193 avec des états artificiels.
+
 **Neu in 0.1.306:** Sechs weitere HA-Gerätedomänen, Kacheln und Grundrisssymbole, DE/EN/FR, Fähigkeitsprüfung und bestätigtes Entriegeln. Projekte bleiben erhalten. [Bedienung und Grenzen](docs/device-domains-0.1.306.md). Lokal und auf .193 mit HA 2026.12.2 ohne Geräteschaltungen erfolgreich geprüft; Projekte und Einstellungen erhalten.
 
 **English:** Six more device domains, capability-aware controls and confirmed unlock. **Français :** Six domaines supplémentaires, capacités vérifiées et déverrouillage confirmé. Local and .193 tests passed, projects/settings preserved. / Tests locaux et sur .193 réussis, projets/réglages conservés.

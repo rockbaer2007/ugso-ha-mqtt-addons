@@ -7,10 +7,10 @@ Sektionen, Auflösungsprofile und Seiteneinstellungen sind in 0.1.303 auf .193 g
 Grafische Eigenschaftsbindungen und Mehrfachbedingungen sind in 0.1.304 auf .193 geprüft.
 Der HA-Seitengenerator ist in 0.1.305 auf .193 geprüft.
 Das erweiterte Geräte-Set ist in 0.1.306 auf .193 mit künstlichen Zuständen geprüft.
-Live-Prüfstand siehe `docs/device-domains-0.1.306.md`. Die folgenden Vorschläge sind noch offen,
+Der gemeinsame Aktionseditor ist in 0.1.307 auf .193 ohne Geräteschaltungen geprüft.
+Live-Prüfstände siehe `docs/device-domains-0.1.306.md` und `docs/action-editor-0.1.307.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-9. Gemeinsamer Aktionseditor für Szenen, Skripte und Taster.
 10. Native HA-Langzeitstatistik und getrennte Energietarife.
 11. Projektweite Stilvorlagen mit lokalen Ausnahmen; Industrial-Gehäuse erhalten.
 12. Serverseitige Projekt-/Seiten-/Editor-/Aktionsrechte.

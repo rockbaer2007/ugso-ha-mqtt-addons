@@ -1,0 +1,12 @@
+.action-editor { width: min(840px, 94vw); max-height: 90dvh; overflow: auto; box-sizing: border-box; }
+.action-editor fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-block: .8rem; border: 1px solid var(--border-color, #526477); border-radius: .5rem; min-width: 0; }
+.action-editor legend { font-weight: 600; }
+.action-editor label { display: grid; gap: .35rem; min-width: 0; }
+.action-editor label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .6rem; }
+.action-editor input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; flex: 0 0 auto; }
+.action-editor input:not([type=checkbox]), .action-editor textarea, .action-editor select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.action-editor pre { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12rem; overflow: auto; }
+.action-editor footer { display: flex; gap: .6rem; justify-content: flex-end; position: sticky; bottom: -.1rem; background: var(--panel-bg, #152131); padding-block: .7rem; }
+.action-editor footer button { width: 10rem; min-height: 2.4rem; }
+.action-editor [hidden] { display: none; }
+@media(max-width: 600px) { .action-editor fieldset { grid-template-columns: minmax(0, 1fr); } .action-editor footer button { width: 50%; } }

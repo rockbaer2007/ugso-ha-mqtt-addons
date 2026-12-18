@@ -16,6 +16,7 @@ from threading import Lock, BoundedSemaphore
 from widget_packages import MAX_ZIP_BYTES, list_packages, read_package_zip, validate_additive_update
 from technic_cover import cover_position_command, cover_entry_writable
 from device_actions import device_command
+from widget_actions import action_command, action_catalog
 from technic_light import light_request, dimmer_commands
 from universal_color import universal_color_command
 from climate_controls import climate_command
@@ -283,7 +284,7 @@ PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.306"
+    server_version = "HAGrafikVisualStudio/0.1.307"
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -424,7 +425,14 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.306"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.307"})
+            return
+        if path == '/api/action-targets':
+            try:
+                entries, services = home_assistant_commands(['get_states', 'get_services'])
+                self.send_json(HTTPStatus.OK, action_catalog((entries or [])[:5000], services or {}))
+            except HomeAssistantAPIError:
+                self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {'error': 'HA actions unavailable'})
             return
         if path == "/api/viewer":
             groups = []
@@ -680,6 +688,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "HA-Anfrage fehlgeschlagen; Zustand erneut prüfen."})
                 return
             self.send_json(HTTPStatus.OK, result)
+            return
+        if parsed.path == '/api/widget-action':
+            if self.headers.get('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+                self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {'error': 'JSON request required'})
+                return
+            request = self.read_request_json()
+            if request is None:
+                return
+            try:
+                entries, services = home_assistant_commands(['get_states', 'get_services'])
+                command = action_command(request, entries or [], services or {})
+                home_assistant_commands([command])
+            except ValueError as error:
+                self.send_json(HTTPStatus.BAD_REQUEST, {'error': str(error)})
+                return
+            except HomeAssistantAPIError:
+                self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {'error': 'Action failed; check state before retrying'})
+                return
+            self.send_json(HTTPStatus.OK, {'accepted': True})
             return
         if parsed.path == '/api/device-control':
             if self.headers.get('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':

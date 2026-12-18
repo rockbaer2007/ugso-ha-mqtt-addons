@@ -28,6 +28,15 @@ import {installRuntimeLifecycle} from './runtime-lifecycle.js';
 import {headingStatusGroup,headingStatus} from './heading-status.js';
 import {packageCapabilities} from './optional-capabilities.js';
 import {deviceAttributes} from './device-domains.js';
+import {supportsActions,actionEntityIds,bindWidgetActions} from './widget-actions.js';
+import {openActionEditor,actionText} from './widget-actions-editor.js';
+
+function bindStudioActions(node,widget) {
+  return bindWidgetActions(node,widget,{runtime:runtimeMode,states:()=>state.entityStates,
+    message:key=>actionText(key==='confirm'?'confirmation':key,projectWidgetLanguage()),
+    status:value=>{$('#status').textContent=value;},settled:()=>void refreshRuntimeStates(),
+    send:async action=>{const response=await fetch('api/widget-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(action)});if(!response.ok)throw Error('HA action failed');}});
+}
 import {localizeDeviceGroups,deviceLabel} from './device-locales.js';
 const rendererReady=()=>{if(!state.project)return;runtimeMode?renderRuntimeStageWhenReady():renderStage();};
 const deviceRenderer=createRendererLoader(()=>import('./devices.js'),rendererReady);
@@ -964,6 +973,7 @@ function editorLiveEntityIds() {
     widget.type === "svg-connection" ? connectionAnimationEntityId(widget) : "",
     ...(widget.type === "event-calendar" ? eventSources(widget).map(source => source.entityId) : []),
     ...(widget.type === "universal-button" ? universalBindings(widget) : []),
+    ...actionEntityIds(widget),
   ]))]
     .filter((id) => /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id || ""));
 }
@@ -1025,6 +1035,7 @@ function runtimeLiveEntityIds() {
     widget.entityId, widget.visibilityEnabled ? widget.visibilityEntityId : "",
     ...(widget.type === "event-calendar" ? eventSources(widget).map(source => source.entityId) : []),
     ...(widget.type === "universal-button" ? universalBindings(widget) : []),
+    ...actionEntityIds(widget),
     widget.type === "svg-connection" ? connectionAnimationEntityId(widget) : "",
     widget.type === "linebox" && widget.outputHelperEnabled ? widget.outputHelperEntityId : "",
     ...(widget.type === "table" ? [widget.eventEntityId, widget.ackEntityId, widget.selectedEntityId] : []),
@@ -3250,6 +3261,7 @@ function renderUniversalElement(widget, content, runtimeMode, activePage = curre
     if (Number(visual.blinkInterval) > 0) { inside.classList.add("universal-blink"); inside.style.animationDuration = `${Math.max(100, Number(visual.blinkInterval))}ms`; }
     tile.append(surface, inside); content.append(tile);
     tile.setAttribute("aria-label", widget.title || inside.textContent || `Universal Element: ${actual ?? ""}`);
+    if(widget.haActionEnabled){bindStudioActions(tile,widget);continue;}
     if (!runtimeMode || widget.interaction === "read-only" || widget.clickThrough) continue;
     const nextValue = widget.buttonMode === "separate" ? selected.states[index].value : universalNext(widget, actual, index, selected.states);
     const pageTarget=state.project.pages.find(page=>page.id===widget.targetPage);
@@ -3754,7 +3766,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       }
       if (widget.title) { const caption = document.createElement("span"); caption.className = "button-icon-title"; caption.textContent = widget.title; content.append(caption); }
       content.setAttribute("aria-label", `${widget.title || "Schaltfläche"}: ${on ? "ein" : "aus"}`);
-      if (runtimeMode && !widget.readOnly) {
+      if(widget.haActionEnabled)bindStudioActions(content,widget);
+      else if (runtimeMode && !widget.readOnly) {
         const ready = switchWidgetReady(widget);
         content.classList.add("is-interactive"); content.setAttribute("role", "button"); content.tabIndex = ready ? 0 : -1; content.setAttribute("aria-disabled", String(!ready));
         if (ready) {
@@ -5419,6 +5432,14 @@ function renderProperties() {
   panel.append(tabs);
   const page = currentPage();
   const widget = page.widgets.find((item) => item.id === state.selectedId);
+  if(supportsActions(widget)&&state.propertyTab==='widget'){
+    const actions=document.createElement('button');actions.type='button';actions.dataset.widgetLocale=projectWidgetLanguage();
+    actions.textContent=actionText('title',projectWidgetLanguage());
+    actions.onclick=()=>void openActionEditor({widget,locale:projectWidgetLanguage(),apply:result=>{
+      recordHistorySnapshot();widget.haActionEnabled=result.enabled;widget.haActions=result.actions;
+      render();haLive.rebind(true);void refreshEditorLiveStates();
+    }});panel.append(actions);
+  }
   if(widget&&state.propertyTab==='widget'){const bind=document.createElement('button');bind.type='button';bind.dataset.widgetLocale=document.documentElement.lang;bind.textContent=propertyText('title',document.documentElement.lang);bind.onclick=()=>openPropertyBindings({widget,states:()=>state.entityStates,pick:openEntities,fetch:fetchEntityStates,apply:rules=>{recordHistorySnapshot();widget.presentationRules=rules;render();haLive.rebind(true);void refreshEditorLiveStates();}});panel.append(bind);}
   if (!widget && !["view", "css"].includes(state.propertyTab)) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "Wähle ein Widget aus, um seine Eigenschaften zu bearbeiten."; panel.append(empty); return; }
   if (state.propertyTab === "view") {
