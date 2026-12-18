@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.308 — Langzeitstatistik und Energietarife
+
+- Optionale native HA-Energie-Langzeitstatistik für Verbrauch und Kosten: stündliche change-Werte, HA-Resetbehandlung, explizite kWh, begrenzte Abfragen und Statistikkatalog einschließlich externer IDs.
+- Ein bis vier getrennte Tarife mit eigenen Bezugs-/Einspeisequellen, festen Preisen, Tagesgrundgebühren und Währung; Schutz vor Doppelzuordnung, unbekannte Stunden bleiben Datenlücken und Währungen werden getrennt summiert.
+- Neue Gruppen zunächst aus; Energy0.1.1, bisheriger Recorder, Projekte, Optionen, IDs und CSS erhalten. Keine Statistikänderung und keine Geräteaktionen.
+- 469 Node / 172 Python passed (46/1 skips). Live .193 HA2026.12.2: native archived metadata compatibility fixed/tested; two real archived hour changes match native HA exactly (0.019143/6kWh). Five widgets, DEENFR editor/runtime, tariff persistence, gaps/duplicates/missing IDs, export/history and four rejected requests verified. Complete positive tariff/currency totals locally simulated; archived daily totals intentionally unknown due to missing hours. Original projects/options/package inventory preserved; own project recoverably removed. No statistics changed or devices switched. See docs/energy-statistics-0.1.308.md.
+
 ## 0.1.307 — Gemeinsamer Aktionseditor
 
 - Additiver Editor für Icon Toggle Button und Universal Element: Szene, Skript starten/stoppen und HA-/Helfer-Taster. Einzel-/Doppelklick, 800-ms-Halten, Bestätigung und native Vorschau in DE/EN/FR.

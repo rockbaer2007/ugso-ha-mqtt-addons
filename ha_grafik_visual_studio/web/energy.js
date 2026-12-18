@@ -1,5 +1,6 @@
 // Independent HA adaptation. Reference and MIT attribution: packages/energy/UPSTREAM.txt.
 import { restText } from './rest-locales.js';
+import { energyText, statisticBuckets, statisticTotal, tariffRows, tariffIds, tariffCosts, elapsedBillingDays } from './energy-statistics.js';
 import { resolveSource, sourceKey, sourceTargetUnit, sourceUnitConversion } from './source-bindings.js';
 export const isEnergy = widget => widget.type?.startsWith('ugso.energy/');
 export const energyBindings = widget => [...new Set(Object.entries(widget).filter(([key,value]) => /EntityId$/.test(key) && typeof value === 'string' && value).map(([,value]) => value))];
@@ -91,6 +92,17 @@ function requestHistory(widget,range,ids,ctx){
   ctx.history({entity_ids:ids,start:range.start.toISOString(),end:new Date(Math.max(+range.start+1,end)).toISOString(),...(Object.keys(attributes).length?{attributes}: {})}).then(data=>{entry.data=data;entry.pending=false;ctx.refresh();}).catch(error=>{entry.error=error.message||(ctx.locale==='en'?'Recorder history unavailable':'Recorder-Verlauf nicht verfügbar');entry.pending=false;ctx.refresh();});
   return entry;
 }
+function requestStatistics(range,ids,ctx){
+  if(!ids.length)return {error:energyText(ctx.locale,'Statistik-IDs auswählen','Select statistic IDs','Sélectionner les ID de statistique')};
+  const end=Math.min(+range.end,Date.now()),key=JSON.stringify(['statistics',ids,+range.start,Math.floor(end/60000)]),found=historyCache.get(key);
+  if(found)return found;
+  const entry={pending:true};historyCache.set(key,entry);
+  while(historyCache.size>32)historyCache.delete(historyCache.keys().next().value);
+  Promise.resolve().then(()=>ctx.statistics({statistic_ids:ids,start:range.start.toISOString(),end:new Date(Math.max(+range.start+1,end)).toISOString()}))
+    .then(data=>{entry.data=data;entry.pending=false;ctx.refresh();})
+    .catch(()=>{entry.error=energyText(ctx.locale,'HA-Langzeitstatistik nicht verfügbar. Statistik-IDs, Energieeinheiten und vollständige Stunden prüfen.','HA long-term statistics unavailable. Check statistic IDs, energy units and complete hours.','Statistiques HA indisponibles. Vérifier les ID, les unités d’énergie et les heures complètes.');entry.pending=false;ctx.refresh();});
+  return entry;
+}
 export function renderEnergy(widget,doc,ctx={}) {
   const {states={},locale='de',widgets=[],runtime=false}=ctx,english=locale.startsWith('en'),kind=widget.energyKind;
   const root=doc.createElement('div');root.className='energy-widget';root.dataset.energyKind=kind;
@@ -100,6 +112,24 @@ export function renderEnergy(widget,doc,ctx={}) {
   const line=(label,value)=>{const row=doc.createElement('div');row.className='energy-value-row';const name=doc.createElement('span'),number=doc.createElement('strong');name.textContent=label;number.textContent=value;row.append(name,number);root.append(row);return row;};
   if(widget.heading&&!widget.noCard){const heading=doc.createElement('strong');heading.className='energy-heading';heading.textContent=widget.heading;root.append(heading);}
   const range=rangeFor(widget,widgets);
+  const nativeText=(de,en,fr)=>energyText(locale,de,en,fr);
+  if(kind==='costs'&&widget.separateTariffsEnabled===true){
+    const tariffs=tariffRows(widget);let ids;
+    try{ids=tariffIds(tariffs);}catch{line(nativeText('Tarife','Tariffs','Tarifs'),nativeText('Eigene Bezugsquelle je Tarif; Statistik-IDs nicht doppelt zuordnen.','Select a separate import source per tariff; do not assign statistic IDs twice.','Choisir une source d’importation par tarif ; ne pas affecter deux fois le même ID.'));return root;}
+    const history=requestStatistics(range,ids,ctx);
+    if(history.pending||history.error){line(nativeText('Langzeitstatistik','Long-term statistics','Statistiques à long terme'),history.error||words('Lädt…','Loading…'));return root;}
+    const days=elapsedBillingDays(range.start,Date.parse(history.data.end)),totals=new Map();
+    for(const tariff of tariffs){
+      const imported=statisticTotal(history.data,tariff.importId,range),exported=tariff.exportId?statisticTotal(history.data,tariff.exportId,range):0,cost=tariffCosts(tariff,imported,exported,days);
+      line(tariff.name+' · '+nativeText('Bezug','Import','Importation'),fmt(imported,'kWh'));
+      if(tariff.exportId)line(tariff.name+' · '+words('Einspeisung','Export'),fmt(exported,'kWh'));
+      line(tariff.name+' · '+words('Gesamtkosten','Total cost'),fmt(cost,tariff.currency));
+      const previous=totals.has(tariff.currency)?totals.get(tariff.currency):0;totals.set(tariff.currency,previous===null||cost===null?null:previous+cost);
+    }
+    for(const [currency,total]of totals){const row=line(nativeText('Summe','Total','Total')+' · '+currency,fmt(total,currency));row.classList.add('energy-cost-total');}
+    line(nativeText('Daten bis','Data through','Données jusqu’au'),new Date(history.data.end).toLocaleString(locale));
+    line(nativeText('Berechnung','Calculation','Calcul'),nativeText('Feste Tarifpreise · keine historische Preisrekonstruktion','Fixed tariff prices · no historical price reconstruction','Prix fixes · sans reconstitution des prix historiques'));return root;
+  }
   if(kind==='interval'){
     const controls=doc.createElement('div');controls.className='energy-period-controls';
     const choice={period:widget.period||'day',startDate:widget.startDate||'',...periods.get(widget.id)};
@@ -146,17 +176,24 @@ export function renderEnergy(widget,doc,ctx={}) {
     for(const p of points)p.color=p.x<=now&&p.x+3600000>now?widget.currentColor:cheap.has(p)?widget.cheapColor:expensive.has(p)?widget.expensiveColor:widget.accentColor;
     series=[{name:words('Preis','Price'),unit:widget.unit,color:widget.accentColor,points}];const current=points.find(p=>p.x<=now&&p.x+3600000>now);line(words('Aktueller Preis','Current price'),fmt(current?.y??null,widget.unit));
   }else if(kind==='consumption'||kind==='costs'){
-    const prefixes=kind==='costs'?['consumption',...(widget.exportEntityId?['export']:[])]:Array.from({length:Math.min(6,Math.max(1,n(widget.seriesCount,3)))},(_,i)=>'series'+(i+1));
-    if(kind==='consumption'||widget.costMode==='history'){
+    const native=widget.nativeStatisticsEnabled===true;
+    const prefixes=kind==='costs'?['consumption',...((native?widget.exportStatisticId:widget.exportEntityId)?['export']:[])]:Array.from({length:Math.min(6,Math.max(1,n(widget.seriesCount,3)))},(_,i)=>'series'+(i+1));
+    if(native){
+      if(prefixes.some(p=>!widget[p+'StatisticId'])){line(nativeText('Langzeitstatistik','Long-term statistics','Statistiques à long terme'),nativeText('Statistik-ID für jede Reihe auswählen','Select a statistic ID for every series','Choisir un ID de statistique pour chaque série'));return root;}
+      const ids=[...new Set(prefixes.map(p=>widget[p+'StatisticId']))],history=requestStatistics(range,ids,ctx);
+      if(history.pending||history.error){line(nativeText('Langzeitstatistik','Long-term statistics','Statistiques à long terme'),history.error||words('Lädt…','Loading…'));return root;}
+      for(const p of prefixes){const coverageEnd=Date.parse(history.data.end);series.push({name:widget[p+'Name']||p,unit:'kWh',color:widget[p+'Color']||widget.accentColor,coverageEnd,points:statisticBuckets(history.data.series[widget[p+'StatisticId']],range,coverageEnd)});}
+      line(nativeText('Daten bis','Data through','Données jusqu’au'),new Date(history.data.end).toLocaleString(locale));
+    }else if(kind==='consumption'||widget.costMode==='history'){
       const ids=[...new Set(prefixes.map(p=>widget[p+'EntityId']).filter(Boolean))];const history=requestHistory(widget,range,ids,ctx);
       if(history.pending||history.error){line(words('Verlauf','History'),history.error||words('Lädt…','Loading…'));return root;}
       for(const p of prefixes){const points=history.data?.series?.[widget[p+'EntityId']]||[];const coverageEnd=Date.parse(history.data.end),factor=energyHistoryFactor(widget,states,p);series.push({name:widget[p+'Name']||p,unit:widget.sourceOptionsEnabled&&widget[sourceKey('AutoUnit',p+'EntityId')]?sourceTargetUnit(widget,p+'EntityId',states):widget[p+'Unit']||'kWh',color:widget[p+'Color']||widget.accentColor,coverageEnd,points:energyBuckets(factor===null?[]:points,range,widget.historyMode,factor??1,coverageEnd)});}
     }
     if(kind==='costs'){
       const total=p=>{const points=series[p]?.points.filter(point=>point.x<series[p].coverageEnd)||[];return points.length&&points.every(p=>p.y!=null)?points.reduce((sum,p)=>sum+p.y,0):null;};
-      const consumption=widget.costMode==='history'?total(0):energyValue(widget,states,'consumption'),exported=widget.costMode==='history'?total(1):energyValue(widget,states,'export');
+      const consumption=native||widget.costMode==='history'?total(0):energyValue(widget,states,'consumption'),exported=native?widget.exportStatisticId?total(1):0:widget.costMode==='history'?total(1):energyValue(widget,states,'export');
       const civil=date=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
-      const days=(civil(range.end)-civil(range.start))/86400000,cost=energyCosts(consumption,exported,widget,days);
+      const days=native?elapsedBillingDays(range.start,series[0].coverageEnd):(civil(range.end)-civil(range.start))/86400000,cost=energyCosts(consumption,exported,native?{...widget,exportEntityId:widget.exportStatisticId}:widget,days);
       line(words('Verbrauch','Consumption'),fmt(consumption,'kWh'));line(words('Einspeisung','Export'),fmt(exported,'kWh'));line(words('Grundgebühr','Base fee'),fmt(days*n(widget.baseFee,0),widget.currency));const row=line(words('Gesamtkosten','Total cost'),fmt(cost,widget.currency));row.classList.add('energy-cost-total');return root;
     }
     line(words('Zeitraum','Period'),range.start.toLocaleDateString(locale)+' – '+new Date(+range.end-1).toLocaleDateString(locale));

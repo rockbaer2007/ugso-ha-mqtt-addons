@@ -159,6 +159,8 @@ import { isIndustrialWeather, weatherSize, weatherAnchors, weatherBindings, rend
 import { isIndustrialSection, sectionRows, sectionSize, renderIndustrialSection } from "./industrial-section.js";
 import { isIndustrialHeating, heatingSize, heatingBindings, heatingReturnGroup, renderIndustrialHeating } from "./industrial-heating.js";
 import { isEnergy, energyBindings, renderEnergy } from "./energy.js";
+import { energyStatisticsGroups, energyText } from './energy-statistics.js';
+let energyStatisticCatalog=[];
 import { isPrinter, cartridgeCount, printerSupplyStyle, printerBindings, printerWebUrl, renderPrinter } from "./printer.js";
 import { isSolar, solarAnchors, solarPortRole, solarBindings, solarSize, solarPortGroups, solarPropertyGroups, renderSolar } from "./solar.js";
 import { isCalendarPlus, calendarPlusCatalog, calendarPlusKey, calendarPlusSources, renderCalendarPlus, cleanupCalendarPlus } from "./calendar-plus.js";
@@ -339,6 +341,7 @@ const commonWidgetGroups = [
 
 function widgetPropertyGroups(widget) {
   const groups=baseWidgetPropertyGroups(widget);
+  if(isEnergy(widget))groups.push(...energyStatisticsGroups(widget,restLocale(widget,projectWidgetLanguage()),energyStatisticCatalog));
   if(widget.type==='border'||getWidgetDefinition(widget.type).deviceWidget)groups.push(headingStatusGroup);
   if(isRestWidget(widget)){groups.push(restLanguageGroup);groups.push(sourceGroups(widget,state.entityStates,Object.fromEntries(groups.flatMap(group=>group.fields).map(field=>[field.key,field.label]))));}
   if(getWidgetDefinition(widget.type).render?.kind==='technic-temperature')groups.push(climateOptionsGroup);
@@ -3646,6 +3649,9 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       content.append(renderEnergy(widget, document, {states:state.entityStates, locale:widgetLanguage, widgets:activePage.widgets, runtime:runtimeMode, refresh:()=>renderStage(), history:async request=>{
         const response=await fetch("api/energy-history",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
         const result=await response.json();if(!response.ok)throw new Error(result.error||uiText("Recorder-Verlauf nicht verfügbar"));return result;
+      },statistics:async request=>{
+        const response=await fetch('api/energy-statistics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+        const result=await response.json();if(!response.ok)throw new Error(result.error||'Statistics unavailable');return result;
       }}));
     } else if (isIndustrialHeating(widget)) {
       content.style.padding="0";content.style.border="0";
@@ -5490,6 +5496,15 @@ function renderProperties() {
       .map(group => ({ ...group, fields: group.fields.map(descriptor => descriptor.key === "targetPage" ? { ...descriptor, type: "page" } : descriptor.type === "select" ? { ...descriptor, options: descriptor.options.map(option => {const value=typeof option==='string'?option:option.value;return {value,label:labels[value]||(typeof option==='string'?option:option.label)};}) } : descriptor) }));
   }
   groups = [...groups, ...indexedWidgetGroups(widget)];
+  if(isEnergy(widget)&&['consumption','costs'].includes(widget.energyKind)){
+    const locale=restLocale(widget,projectWidgetLanguage()),button=document.createElement('button');button.type='button';button.className='property-action';
+    const t=(de,en,fr)=>energyText(locale,de,en,fr);
+    button.textContent=t('Statistik-IDs laden','Load statistic IDs','Charger les ID de statistique')+(energyStatisticCatalog.length?' ('+energyStatisticCatalog.length+')':'');
+    button.onclick=async()=>{button.disabled=true;try{
+      const response=await fetch('api/energy-statistics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({catalog:true})});
+      const result=await response.json();if(!response.ok)throw new Error();energyStatisticCatalog=result.statistics;renderProperties();
+    }catch{button.textContent=t('Statistikkatalog nicht verfügbar','Statistic catalog unavailable','Catalogue de statistiques indisponible');button.disabled=false;}};panel.append(button);
+  }
   if(isRestWidget(widget))groups=restGroups(groups,widget,propertyGroupKey,projectWidgetLanguage());
   const heading = document.createElement("div"); heading.className = "selected-widget-heading";
   const updateHeading = () => { const label=getWidgetDefinition(widget.dataFlowVariant || widget.type).label;heading.textContent = `${widgetDisplayName(widget)} — ${isRestWidget(widget)?restText(label,restLocale(widget,projectWidgetLanguage())):label} · ${widget.id}`; };

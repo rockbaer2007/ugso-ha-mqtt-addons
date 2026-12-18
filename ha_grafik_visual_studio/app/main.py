@@ -24,6 +24,7 @@ from technic_temperature import temperature_request, temperature_command, histor
 from material_history import material_history_plan, material_history_data
 from material_actions import material_action
 from energy_history import energy_history_plan, energy_history_data
+from energy_statistics import energy_statistics_plan, energy_statistics_catalog, energy_statistics_data
 from tool_packages import list_tool_packages, read_tool_package_zip
 from package_catalog import catalog_packages, package_download
 from color_favorites import favorites, is_admin
@@ -284,7 +285,7 @@ PROJECT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.307"
+    server_version = "HAGrafikVisualStudio/0.1.308"
 
     def log_message(self, fmt, *args):
         LOG.info("%s - %s", self.address_string(), fmt % args)
@@ -425,7 +426,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.307"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.308"})
             return
         if path == '/api/action-targets':
             try:
@@ -656,7 +657,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/tool-packages":
             self.install_tool_package()
             return
-        if parsed.path in ("/api/temperature", "/api/thermostat-history", "/api/material-history", "/api/energy-history"):
+        if parsed.path in ("/api/temperature", "/api/thermostat-history", "/api/material-history", "/api/energy-history", "/api/energy-statistics"):
             if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
                 self.send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "JSON-Anfrage erforderlich."})
                 return
@@ -669,6 +670,17 @@ class Handler(BaseHTTPRequestHandler):
                     command = temperature_command(request, entries or [])
                     home_assistant_commands([command])
                     result = {"accepted": True}
+                elif parsed.path == "/api/energy-statistics":
+                    if isinstance(request, dict) and set(request) == {'catalog'} and request['catalog'] is True:
+                        (metadata,) = home_assistant_commands([{'type': 'recorder/list_statistic_ids', 'statistic_type': 'sum'}])
+                        result = {'statistics': energy_statistics_catalog(metadata)}
+                    else:
+                        command, start, end = energy_statistics_plan(request)
+                        (metadata,) = home_assistant_commands([{'type': 'recorder/get_statistics_metadata', 'statistic_ids': command['statistic_ids']}])
+                        # Validate metadata before the potentially larger statistics query.
+                        energy_statistics_data(command['statistic_ids'], metadata, {}, start, end)
+                        (raw,) = home_assistant_commands([command])
+                        result = energy_statistics_data(command['statistic_ids'], metadata, raw, start, end)
                 elif parsed.path == "/api/energy-history":
                     command, start, end = energy_history_plan(request)
                     (raw,) = home_assistant_commands([command])

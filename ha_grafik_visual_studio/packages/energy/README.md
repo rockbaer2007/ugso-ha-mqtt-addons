@@ -25,7 +25,7 @@ Alle Messquellen bieten die Entitätenauswahl. Ohne konfigurierte oder gültige 
 
 Beim Verbrauch und Kosten-Verlauf kann `ID der Zeitauswahl` auf das Zeitauswahl-Widget derselben Seite zeigen (z. B. `widget-3`). Sonst gelten eigener Zeitraum und Datum. Recorder muss die numerischen Entitäten aufbewahren. Maximal 366 Tage, sechs Entitäten und 20.000 Zustände je Reihe; zu große Antworten werden mit Hinweis abgebrochen statt gekürzt berechnet. Tages-/Wochen-/Monats-/Jahresgrenzen folgen der lokalen Browserzeitzone. Fehlende, unbekannte oder zurückgesetzte Zähler erzeugen Lücken; ein Reset wird nicht als Verbrauch gewertet. Historische Kosten benötigen Verbrauchs-/Einspeisezähler in kWh, keine Leistungssensoren. Datenmodus `sum` summiert einzelne Verbrauchsmengen und eignet sich nicht für kumulative Zähler.
 
-Anders als das Original nutzt diese Version HA-Recorder-Zustände und lokale Zeitraumwahl, keine ioBroker-History-Instanz oder OID zur Zeitraumsteuerung. Keine Langzeitstatistik und keine automatische Integration von Leistung. Fehlen Recorder-Daten, werden keine Tages-/Monatssummen aus Live-Werten vorgetäuscht. Preise akzeptieren Arrays, `prices/today/data/values/result`, Zeitfelder `startsAt/start_timestamp/start/date/x` und Preisfelder `total/marketprice/price/value/y`. Array aus Zahlen = Stunden des heutigen lokalen Tages. Preisfaktor muss zur Quelle passen (z. B. 100 für EUR/kWh → ct/kWh, 0.1 für EUR/MWh → ct/kWh).
+Anders als das Original nutzt diese Version HA-Recorder-Zustände und lokale Zeitraumwahl, keine ioBroker-History-Instanz oder OID zur Zeitraumsteuerung. Bis Studio 0.1.307 keine Langzeitstatistik; keine automatische Integration von Leistung. Ab Studio 0.1.308 können native Energie-Langzeitstatistik und getrennte feste Tarife optional aktiviert werden: [DE/EN/FR-Anleitung und Prüfstand](../../docs/energy-statistics-0.1.308.md). Fehlen Recorder-Daten, werden keine Tages-/Monatssummen aus Live-Werten vorgetäuscht. Preise akzeptieren Arrays, `prices/today/data/values/result`, Zeitfelder `startsAt/start_timestamp/start/date/x` und Preisfelder `total/marketprice/price/value/y`. Array aus Zahlen = Stunden des heutigen lokalen Tages. Preisfaktor muss zur Quelle passen (z. B. 100 für EUR/kWh → ct/kWh, 0.1 für EUR/MWh → ct/kWh).
 
 ## English
 
@@ -36,4 +36,6 @@ local period selection, self-sufficiency, battery, costs and hourly prices.
 Numeric entity selection, explicit unit factors, unknown-state handling and
 read-only Recorder integration are included. This is an independent adaptation,
 not an exact React/vis-2 port. Recorder retention limits historical availability;
-no long-term statistics or automatic power-to-energy integration is provided.
+Before Studio 0.1.308 no long-term statistics were provided. Studio 0.1.308 adds opt-in native energy statistics and separate fixed tariffs; no automatic power-to-energy integration. [DE/EN/FR guide and verification](../../docs/energy-statistics-0.1.308.md).
+
+Français : Studio 0.1.308 ajoute les statistiques d’énergie natives et des tarifs fixes distincts, facultatifs. Le paquet 0.1.1 reste compatible ; les réglages existants sont conservés. [Guide DE/EN/FR](../../docs/energy-statistics-0.1.308.md).

@@ -1,5 +1,7 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.308:** Native HA-Langzeitstatistik und getrennte Energietarife in DE/EN/FR. [Bedienung, Grenzen und Prüfstand](docs/energy-statistics-0.1.308.md). 469 Node-/172 Python-Tests und Live-Prüfung auf .193 / HA 2026.12.2 erfolgreich. Zwei Archivstunden nativ abgeglichen; Tageskosten bleiben bei Datenlücken unbekannt. Projekte/Optionen erhalten. English: Native archived energy statistics and independent tariffs; positive complete totals locally simulated. Français : Statistiques archivées natives et tarifs distincts ; totaux complets positifs vérifiés en simulation locale.
+
 **Neu in 0.1.307:** Gemeinsamer Aktionseditor für Szenen, Skripte und Taster in DE/EN/FR. [Bedienung, Grenzen und Prüfstand](docs/action-editor-0.1.307.md). 460 Node-/164 Python-Tests sowie Live-Test auf .193 / HA 2026.12.2 mit künstlichen Zuständen erfolgreich; keine Geräteschaltungen, Projekte und Einstellungen erhalten. English: Shared native scene/script/button action editor, verified locally and on .193 with state-only fixtures. Français : Éditeur commun d’actions scène/script/bouton, vérifié localement et sur .193 avec des états artificiels.
 
 **Neu in 0.1.306:** Sechs weitere HA-Gerätedomänen, Kacheln und Grundrisssymbole, DE/EN/FR, Fähigkeitsprüfung und bestätigtes Entriegeln. Projekte bleiben erhalten. [Bedienung und Grenzen](docs/device-domains-0.1.306.md). Lokal und auf .193 mit HA 2026.12.2 ohne Geräteschaltungen erfolgreich geprüft; Projekte und Einstellungen erhalten.
