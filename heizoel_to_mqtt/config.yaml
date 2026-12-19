@@ -1,5 +1,5 @@
 name: Heizöl to MQTT
-version: "0.1.15"
+version: "0.1.16"
 slug: heizoel_to_mqtt
 description: Publish heating-oil price data to Home Assistant via MQTT Discovery
 url: https://github.com/rockbaer2007/heizoel-to-mqtt
@@ -27,6 +27,7 @@ options:
   short_vehicle: mit Anhänger möglich
   hoDe: true
   hoAt: false
+  hoApplyOptions: false
   log_response_details: false
 schema:
   plz: str
@@ -41,4 +42,5 @@ schema:
   short_vehicle: "list(mit Anhänger möglich|ohne Anhänger)"
   hoDe: bool
   hoAt: bool
+  hoApplyOptions: bool
   log_response_details: bool

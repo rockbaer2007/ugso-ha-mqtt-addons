@@ -27,6 +27,7 @@ class Options:
     esyoil: bool
     heizoel24_de: bool
     heizoel24_at: bool
+    heizoel24_apply_options: bool
     unloading_points: int
     payment_type: str
     product: str
@@ -85,6 +86,7 @@ class HeatingOilClient:
     def __init__(self, options: Options) -> None:
         self.options = options
         self.session = requests.Session()
+        self._heizoel24_init_cache: dict[tuple[int, int], dict[str, Any]] = {}
         self.session.headers.update({
             "accept": "application/json, text/plain, */*",
             "accept-language": "de,en;q=0.9",
@@ -173,13 +175,16 @@ class HeatingOilClient:
     def fetch_heizoel24(self, amount: int, country_id: int) -> PriceResult | None:
         source = "heizoel24_at" if country_id == 2 else "heizoel24_de"
         source_name = "Heizöl24 AT" if country_id == 2 else "Heizöl24 DE"
-        url = "https://www.heizoel24.at/api/kalkulation/berechnen" if country_id == 2 else "https://www.heizoel24.de/api/kalkulation/berechnen"
-        payload = heizoel24_payload(
-            postal_code=self.options.postal_code,
-            amount=amount,
-            unloading_points=self.options.unloading_points,
-            country_id=country_id,
-        )
+        url = f"{heizoel24_base_url(country_id)}/api/kalkulation/berechnen"
+        if self.options.heizoel24_apply_options:
+            payload = self.heizoel24_filtered_payload(amount, country_id)
+        else:
+            payload = heizoel24_payload(
+                postal_code=self.options.postal_code,
+                amount=amount,
+                unloading_points=self.options.unloading_points,
+                country_id=country_id,
+            )
         try:
             response = self.session.post(
                 url,
@@ -226,6 +231,78 @@ class HeatingOilClient:
         except Exception as exc:
             LOG.warning("Could not fetch %s price for %sl: %s", source_name, amount, exc)
             return empty_result(source, source_name, amount)
+
+
+    def heizoel24_init(self, country_id: int, product_id: int) -> dict[str, Any]:
+        """Load Heizöl24's calculator setup (product list and filter parameter IDs)."""
+        key = (country_id, product_id)
+        if key in self._heizoel24_init_cache:
+            return self._heizoel24_init_cache[key]
+        base = heizoel24_base_url(country_id)
+        try:
+            response = self.session.get(f"{base}/api/kalkulation/init/{country_id}/{product_id}", headers={"origin": base}, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+            if not isinstance(data, dict) or not isinstance(data.get("Groups"), list):
+                raise ValueError("unexpected init response")
+        except Exception as exc:
+            LOG.warning("Could not load Heizöl24 filter list for country %s: %s", country_id, exc)
+            # Fall back to the known German parameter IDs, but do not cache the failure.
+            return HEIZOEL24_DE_FALLBACK_INIT if country_id == 1 else {}
+        self._heizoel24_init_cache[key] = data
+        return data
+
+    def heizoel24_filtered_payload(self, amount: int, country_id: int) -> dict[str, Any]:
+        """Build a Heizöl24 request that applies the configured delivery, payment, product, hose and truck options."""
+        default_product = HEIZOEL24_DEFAULT_PRODUCT.get(country_id, 1)
+        product_id, climate_neutral = heizoel24_product(self.options.product, country_id)
+        init = self.heizoel24_init(country_id, default_product)
+        available_products = {item.get("Id") for item in init.get("Products") or [] if isinstance(item, dict)}
+        if country_id == 1 and available_products and product_id not in available_products:
+            LOG.warning("Heizöl24 does not offer product '%s' here, using its standard product", self.options.product)
+            product_id = default_product
+
+        parameter_ids: dict[str, int] = {}
+        for group in init.get("Groups") or []:
+            for parameter in group.get("Parameters") or []:
+                key = parameter.get("Key")
+                if key and isinstance(parameter.get("Id"), int):
+                    parameter_ids[key] = parameter["Id"]
+            if group.get("Key") == "Payment":
+                all_payment = next((p.get("Id") for p in group.get("Parameters") or [] if p.get("Key") is None), None)
+                if isinstance(all_payment, int):
+                    parameter_ids["PaymentAll"] = all_payment
+
+        term_key, time_key = HEIZOEL24_DELIVERY.get(self.options.delivery_times, ("DeliveryMax", "DeliveryTimeWholeDay"))
+        wanted = [
+            term_key,
+            time_key,
+            HEIZOEL24_PAYMENT.get(self.options.payment_type, "PaymentAll"),
+            HEIZOEL24_TRUCK.get(self.options.short_vehicle, "TruckBigTrailer"),
+            HEIZOEL24_HOSE.get(self.options.hose, "TubeLength40m"),
+        ]
+        parameters = []
+        for key in wanted:
+            parameter_id = parameter_ids.get(key)
+            if parameter_id is None:
+                # Not every country offers every filter (Heizöl24 AT has no hose length, for example).
+                LOG.debug("Heizöl24 country %s has no filter '%s', skipping it", country_id, key)
+                continue
+            parameters.append({"Key": None, "Id": parameter_id, "Modifier": -1, "Selected": True})
+
+        return {
+            "ZipCode": self.options.postal_code,
+            "Amount": amount,
+            "Stations": self.options.unloading_points,
+            "Parameters": parameters,
+            "CountryId": country_id,
+            "Product": {"Id": product_id, "ClimateNeutral": False},
+            "Cn": climate_neutral,
+            "Ap": False,
+            "AppointmentPlus": False,
+            "Ordering": 0,
+            "UpsellCount": 0,
+        }
 
 
 class MqttPublisher:
@@ -458,6 +535,79 @@ class MqttPublisher:
         }
 
 
+HEIZOEL24_DEFAULT_PRODUCT = {1: 1, 2: 6}
+
+# App option values (normalised) -> Heizöl24 parameter keys. The numeric IDs are read
+# at runtime from /api/kalkulation/init because they differ between .de and .at.
+HEIZOEL24_DELIVERY = {
+    "normal": ("DeliveryMax", "DeliveryTimeWholeDay"),
+    "weekTimeOne": ("DeliveryMax", "DeliveryTimeBeforeNoon"),
+    "weekTimeTwo": ("DeliveryMax", "DeliveryTimeAfternoon"),
+    "twoWorkingDays": ("DeliveryExpress48", "DeliveryTimeWholeDay"),
+    "threeFiveDays": ("DeliveryShort", "DeliveryTimeWholeDay"),
+    "fiveTenDays": ("DeliveryShort", "DeliveryTimeWholeDay"),
+}
+HEIZOEL24_PAYMENT = {
+    "ec": "PaymentEC",
+    "cash": "PaymentCash",
+    "guaranteedPayment": "PaymentMonthly",
+    "invoice": "PaymentInvoice",
+    "directDebit": "PaymentSEPA",
+    "inAdvance": "PaymentPrepayment",
+}
+HEIZOEL24_TRUCK = {
+    "withTrailer": "TruckBigTrailer",
+    "withoutTrailer": "Truck",
+}
+HEIZOEL24_HOSE = {
+    "fortyMetre": "TubeLength40m",
+    "sixtyMetre": "TubeLength60m",
+    "eightyMetre": "TubeLength80m",
+}
+HEIZOEL24_DE_FALLBACK_INIT: dict[str, Any] = {
+    "Products": [{"Id": 1}, {"Id": 2}, {"Id": 4}, {"Id": 16}, {"Id": 19}],
+    "Groups": [
+        {"Key": "TermOfDelivery", "Parameters": [
+            {"Key": "DeliveryMax", "Id": 5}, {"Key": "DeliveryShort", "Id": 15},
+            {"Key": "DeliveryExpress48", "Id": 1}, {"Key": "DeliveryExpress24", "Id": 31},
+        ]},
+        {"Key": "DeliveryTime", "Parameters": [
+            {"Key": "DeliveryTimeWholeDay", "Id": 24}, {"Key": "DeliveryTimeEarly", "Id": 26},
+            {"Key": "DeliveryTimeBeforeNoon", "Id": 27}, {"Key": "DeliveryTimeAfternoon", "Id": 28},
+            {"Key": "DeliveryTimeLate", "Id": 29},
+        ]},
+        {"Key": "Payment", "Parameters": [
+            {"Key": None, "Id": -2}, {"Key": "PaymentCash", "Id": 6}, {"Key": "PaymentEC", "Id": 4},
+            {"Key": "PaymentInvoice", "Id": 30}, {"Key": "PaymentMonthly", "Id": 23},
+            {"Key": "PaymentSEPA", "Id": 3}, {"Key": "PaymentPrepayment", "Id": 10},
+        ]},
+        {"Key": "TruckSize", "Parameters": [
+            {"Key": "TruckBigTrailer", "Id": 11}, {"Key": "Truck", "Id": 13}, {"Key": "Truck10t", "Id": 12},
+        ]},
+        {"Key": "TubeLength", "Parameters": [
+            {"Key": "TubeLength40m", "Id": 9}, {"Key": "TubeLength60m", "Id": 7}, {"Key": "TubeLength80m", "Id": 8},
+        ]},
+    ],
+}
+
+
+def heizoel24_base_url(country_id: int) -> str:
+    return "https://www.heizoel24.at" if country_id == 2 else "https://www.heizoel24.de"
+
+
+def heizoel24_product(product: str, country_id: int) -> tuple[int, bool]:
+    """Map the app's product option to a Heizöl24 product ID and the CO2 compensation flag."""
+    climate_neutral = product in ("climateNeutralNormal", "climateNeutralPremium")
+    if country_id != 1:
+        # Heizöl24 AT only exposes its standard product to this app.
+        return HEIZOEL24_DEFAULT_PRODUCT.get(country_id, 1), climate_neutral
+    if product in ("premium", "climateNeutralPremium"):
+        return 2, climate_neutral  # "Super"
+    if product in ("bio10", "bio15", "bio10Premium"):
+        return 4, climate_neutral  # "Bio 10", the only bio product Heizöl24 DE offers
+    return 1, climate_neutral
+
+
 def heizoel24_payload(postal_code: str, amount: int, unloading_points: int, country_id: int) -> dict[str, Any]:
     return {
         "ZipCode": postal_code,
@@ -511,6 +661,7 @@ def load_options() -> Options:
         esyoil=bool(raw.get("esyActive", True)),
         heizoel24_de=bool(raw.get("hoDe", True)),
         heizoel24_at=bool(raw.get("hoAt", False)),
+        heizoel24_apply_options=bool(raw.get("hoApplyOptions", False)),
         unloading_points=max(1, min(9, int(raw.get("unloading_points", 1)))),
         payment_type=normalize_payment_type(str(raw.get("payment_type", "EC-Karte"))),
         product=normalize_product(str(raw.get("prod", raw.get("product", "normal")))),
