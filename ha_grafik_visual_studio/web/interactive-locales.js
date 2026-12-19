@@ -1,5 +1,44 @@
 import { basicText } from './basic-locales.js';
 const rows=`
+Schnee|Snow|Neige
+Regen|Rain|Pluie
+Konfetti|Confetti|Confettis
+Blasen|Bubbles|Bulles
+Sterne|Stars|Étoiles
+Matrix|Matrix|Matrice
+Polarlicht|Aurora|Aurore
+Farbverlauf|Gradient|Dégradé
+Kein Effekt|No effect|Aucun effet
+Uhr|Clock|Horloge
+Effekte|Effects|Effets
+Effekt|Effect|Effet
+Effekt-Entität|Effect entity|Entité de l’effet
+Effektfarbe|Effect color|Couleur de l’effet
+Effektanzahl|Effect count|Nombre de particules
+Effektdauer (s)|Effect duration (s)|Durée de l’effet (s)
+Animierter Rahmen|Animated border|Bordure animée
+Rahmenanimation|Border animation|Animation de la bordure
+Animationsfarbe|Animation color|Couleur de l’animation
+Animationsdauer (s)|Animation duration (s)|Durée de l’animation (s)
+Animationsbreite (px)|Animation width (px)|Largeur de l’animation (px)
+Digitaluhr|Digital clock|Horloge numérique
+Flip-Uhr|Flip clock|Horloge à volets
+Sekunden anzeigen|Show seconds|Afficher les secondes
+12-Stunden-Format|12-hour format|Format 12 heures
+Zeitzone|Time zone|Fuseau horaire
+Uhrtextfarbe|Clock text color|Couleur du texte de l’horloge
+Ziffernfeldfarbe|Digit panel color|Couleur du panneau des chiffres
+snow|Snow|Neige
+rain|Rain|Pluie
+confetti|Confetti|Confettis
+bubbles|Bubbles|Bulles
+stars|Stars|Étoiles
+matrix|Matrix|Matrice
+aurora|Aurora|Aurore
+gradient|Gradient|Dégradé
+pulse|Pulse|Pulsation
+cycle|Color cycle|Cycle de couleurs
+dash|Moving dashes|Tirets mobiles
 Interaktiv-Sprache|Interactive language|Langue interactive
 Tasterverhalten|Button behavior|Comportement du bouton
 Nächster Zustand (bisher)|Next state (legacy)|État suivant (ancien)

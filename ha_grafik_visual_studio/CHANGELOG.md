@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.314
+
+- Geprüft: 513 Node-/216 Python-Tests, drei Chrome-Tests und Live .193 / HA 2026.12.2. Vollsicherung 733,11 MB; 16 eigene Testwidgets, Effektentität, gemeinsame Uhren, Theme-Kopien, DE/EN/FR, Export/Verlauf und erhaltener Originalbestand. Keine Geräteschaltungen.
+
+- Interaktiv: acht begrenzte Effekte, Digital-/Flip-Uhren und optionale animierte Rahmen.
+- Fünf Theme-Vorlagen als eigene Kopien in den projektweiten Stilvorlagen.
+- Zentraler Uhrtakt, reduzierte Bewegung, ausgeblendete Tabs und unveränderte Bestandswerte berücksichtigt.
+
+
 ## 0.1.313 — Technic, Material und Gauges
 
 - Technic 1.6.2: Textzeilen mit Präfix/Suffix und ON/OFF ohne Unterscheidung der Großschreibung. Additive Paketaktualisierung mit unveränderten bisherigen Feldern und Standardwerten.

@@ -27,6 +27,7 @@ import { renderInteractivePreview } from "./interactive-preview.js";
 import { isMaterialDefinition, renderMaterialPreview } from "./material-preview.js";
 import { universalUrl, universalBindings, renderUniversalView, openUniversalDialog, bindUniversalHold, renderUniversalColor, renderUniversalClock, updateUniversalClocks } from "./universal-runtime.js";
 import { interactiveLocale, interactiveText, interactiveGroups, localizeInteractiveDOM } from "./interactive-locales.js";
+import {applyInteractiveDesign,renderEffect,renderDigitalClock,updateDigitalClocks,installInteractiveVisibility} from './interactive-design.js';
 import { CLIMATE_ATTRIBUTES, climateOptionsGroup, renderClimateControls } from './climate-controls.js';
 import { isRestWidget, restLocale, restText, restLanguageGroup, restGroups, localizeRestProperties, markRestRuntime, observeRestRuntime } from './rest-locales.js';
 import { sourceGroups, sourceEntries, sourceAttributes, resolveSource, mapDisplaySources } from './source-bindings.js';
@@ -102,7 +103,7 @@ async function refreshViewerGroups() {
   catch { viewerGroups = []; }
   if (state.project) renderRuntimeStageWhenReady();
 }
-const basicBindings = widget => getWidgetDefinition(widget.type).basicWidget ? [widget.qualityEntityId, widget.ackEntityId, widget.extraTrueEntityId, widget.extraFalseEntityId] : [];
+const basicBindings = widget => [...(getWidgetDefinition(widget.type).basicWidget ? [widget.qualityEntityId, widget.ackEntityId, widget.extraTrueEntityId, widget.extraFalseEntityId] : []),...(getWidgetDefinition(widget.type).interactiveWidget && (widget.type==='interactive-effects'||widget.enabledPropertyGroups?.['interactive-effects']===true) ? [widget.effectEntityId] : [])];
 function separateBasicTarget(widget) {
   return widget.extraActionMode === "replace" && optionalWidgetGroupEnabled(widget, "extraControlEnabled");
 }
@@ -583,6 +584,7 @@ const pageFilters = new Map();
 const filterPageKey = page => `${state.projectId}:${page.id}`;
 
 function propertyGroupEnabled(widget, group, index) {
+  if(['interactive-effects','interactive-border'].includes(group.id))return widget.enabledPropertyGroups?.[group.id]===true;
   if(group.cardCss||group.sharedCss)return cardCssEnabled(widget,group.id);
   if (group.required || (group.css && group.label === "CSS Allgemein")) return true;
   return widget.enabledPropertyGroups?.[propertyGroupKey(group, index)] !== false;
@@ -1320,6 +1322,7 @@ async function writeIndustrialOutput(widget, value) {
 
 function healthyLiveWidgets(){return visibleWidgets().filter(widget=>widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'definition',()=>{getWidgetDefinition(widget.type);return true;},false));}
 const projectServices=createProjectServices();
+projectServices.register('interactive-visibility',()=>installInteractiveVisibility(document));
 let haReady=false;
 let haClient=null;
 const haLive={rebind:force=>haClient?.rebind(force)};
@@ -1420,7 +1423,7 @@ function renderPalette() {
         preview.append(line);
       }
       const nameOnly=nameOnlyPalette(set,definition);
-      const miniature=definition.iconSvg?null:isGauge(definition)?renderGauge({...definition.defaults,type:definition.type,width:120,height:60,showTitle:false,entityId:''},document,{runtime:false}):deviceMiniature(definition,document);if(miniature){preview.replaceChildren(miniature);preview.dataset.kind='miniature';}
+      const miniature=interactivePreview||definition.iconSvg?null:isGauge(definition)?renderGauge({...definition.defaults,type:definition.type,width:120,height:60,showTitle:false,entityId:''},document,{runtime:false}):deviceMiniature(definition,document);if(miniature){preview.replaceChildren(miniature);preview.dataset.kind='miniature';}
       if(nameOnly){button.classList.add('name-only');button.append(label);}else{button.append(preview,label);}
       wirePaletteButton(button,set,definition);
       list.append(button);
@@ -3198,6 +3201,7 @@ function updateRuntimeClocks() {
     if(widget)widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'clock',update);else try{update();}catch{/* Detached embedded clock. */}
   }
   updateClockNodes('.universal-clock',updateUniversalClocks);
+  updateClockNodes('.interactive-digital-clock',updateDigitalClocks);
 }
 function updateClockNodes(selector,update){
   for(const node of document.querySelectorAll(selector)){
@@ -3292,7 +3296,8 @@ function renderUniversalElement(widget, content, runtimeMode, activePage = curre
     else if(type==='view')media.append(renderUniversalView(document,{...style,...visual},context));
     else if(type==='colorpicker')media.append(renderUniversalColor(document,{...style,...visual},context));
     else if(type==='analogclock')media.append(renderUniversalClock(document,{...style,...visual}));
-    if(['view','colorpicker','analogclock'].includes(type)){media.classList.add('universal-rich-media');}
+    else if(['digitalclock','flipclock'].includes(type))media.append(renderDigitalClock({...style,...visual},document,{flip:type==='flipclock',runtime:runtimeMode}));
+    if(['view','colorpicker','analogclock','digitalclock','flipclock'].includes(type)){media.classList.add('universal-rich-media');}
     if (type !== "text") inside.append(media);
     if (visual.text || type === "text") {
       const caption = document.createElement("span"); caption.className = "universal-widget-text";
@@ -3677,7 +3682,11 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     const widgetBackgroundImage = safeUrl(widget.backgroundImage);
     content.style.backgroundImage = widgetBackgroundImage ? `url(${JSON.stringify(widgetBackgroundImage)})` : "";
     content.dataset.cardBackgroundImage=content.style.backgroundImage;
-    if (isConnection) {
+    if (['interactive-clock-digital','interactive-clock-flip'].includes(widget.type)) {
+      content.append(renderDigitalClock(displayWidget,document,{flip:widget.type==='interactive-clock-flip',runtime:runtimeMode}));
+    } else if (widget.type==='interactive-effects') {
+      content.append(renderEffect(displayWidget,document,{states:displayStates,runtime:runtimeMode,standalone:true}));
+    } else if (isConnection) {
       content.style.background = "none"; content.style.border = "0"; content.style.padding = "0"; content.style.overflow = "visible";
       content.append(renderSvgConnection(widget, geometryWidgets, page.width, page.height, selected));
     } else if (isSeparator(widget)) {
@@ -4588,6 +4597,7 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
         makeResizable(element, handle, widget);
       }
     }
+    if(getWidgetDefinition(widget.type).interactiveWidget)applyInteractiveDesign(element,displayWidget,document,{runtime:runtimeMode,states:displayStates});
     if (!runtimeMode) element.addEventListener("contextmenu", event => openWidgetContextMenu(event, widget));
     if (!runtimeMode && !isConnection) element.addEventListener("click", event => { if (!event.target.closest("[data-tab-switch]")) { if (!(state.selectedIds.includes(widget.id) && state.selectedIds.length > 1 && !event.ctrlKey)) selectWidget(widget.id, event.ctrlKey && event.shiftKey); render(); } }, { capture: true });
     if (!runtimeMode && !isConnection && !widgetLocked) makeDraggable(element, widget);
@@ -5546,7 +5556,7 @@ function renderProperties() {
   let groups = widgetPropertyGroups(widget);
   if (getWidgetDefinition(widget.type).basicWidget) groups = basicGroups(groups, widget, propertyGroupKey, document.documentElement.lang);
   if (getWidgetDefinition(widget.type).render?.kind === "material-widget") groups = materialGroups(groups, widget, propertyGroupKey,document.documentElement.lang || 'de');
-  if(['universal-button','radial-slider'].includes(widget.type))groups=interactiveGroups(groups,widget,propertyGroupKey,document.documentElement.lang);
+  if(getWidgetDefinition(widget.type).interactiveWidget)groups=interactiveGroups(groups,widget,propertyGroupKey,projectWidgetLanguage());
   if (["material-dialog", "material-iframe-dialog"].includes(getWidgetDefinition(widget.type).render?.kind)) groups = materialDialogGroups(groups, widget, propertyGroupKey,document.documentElement.lang || 'de');
   if(getWidgetDefinition(widget.type).render?.kind==='material-color-schemes')groups=materialGroups(groups,{...widget,showAdvanced:true},propertyGroupKey,document.documentElement.lang || 'de');
   if (getWidgetDefinition(widget.type).render?.kind === "technic-clock") {

@@ -1,0 +1,26 @@
+.interactive-fx,.interactive-animated-border{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;overflow:hidden;border-radius:inherit;z-index:2}
+.interactive-fx-particle{position:absolute;color:var(--fx-colour);font-size:clamp(10px,2vw,24px);animation:ugso-fx-fall 8s linear infinite;opacity:.65;user-select:none}
+.interactive-fx[data-effect=bubbles] .interactive-fx-particle{animation-name:ugso-fx-rise}
+.interactive-fx[data-effect=stars] .interactive-fx-particle{animation-name:ugso-fx-twinkle}
+.interactive-fx[data-effect=confetti] .interactive-fx-particle{color:var(--fx-colour);transform:rotate(var(--fx-turn));animation-name:ugso-fx-confetti}
+.interactive-fx[data-effect=matrix]{font-family:monospace}
+.interactive-fx[data-effect=aurora] .interactive-fx-particle,.interactive-fx[data-effect=gradient] .interactive-fx-particle{width:80%;height:80%;background:radial-gradient(ellipse,var(--fx-colour),transparent 65%);filter:blur(12px);animation-name:ugso-fx-aurora;opacity:.3}
+.interactive-fx[data-effect=gradient] .interactive-fx-particle{background:linear-gradient(45deg,transparent,var(--fx-colour),transparent)}
+.interactive-animated-border{color:var(--fx-colour);animation:ugso-border-pulse 4s ease-in-out infinite}
+.interactive-animated-border[data-animation=cycle]{animation-name:ugso-border-cycle}
+.interactive-animated-border[data-animation=dash]{animation:none}.interactive-animated-border[data-animation=dash] rect{stroke-dasharray:8 5;animation:ugso-border-dash 4s linear infinite;animation-duration:inherit}
+.interactive-digital-clock{display:flex;align-items:center;justify-content:center;gap:.08em;width:100%;height:100%;font:clamp(12px,4vw,48px)/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.interactive-flip-clock .clock-digit{display:inline-block;background:var(--clock-panel);border-radius:.12em;padding:.1em;box-shadow:inset 0 -1px 0 #0008;transform-origin:center}
+.clock-flipping{animation:ugso-clock-flip .4s ease-out}
+[data-paused=true] .interactive-fx-particle,[data-paused=true].interactive-animated-border,[data-paused=true].interactive-animated-border rect,[data-paused=true] .clock-flipping{animation-play-state:paused!important}
+@keyframes ugso-fx-fall{from{transform:translateY(-120px)}to{transform:translateY(200px)}}
+@keyframes ugso-fx-rise{from{transform:translateY(120px)}to{transform:translateY(-200px)}}
+@keyframes ugso-fx-confetti{from{transform:translateY(-100px) rotate(0)}to{transform:translateY(200px) rotate(360deg)}}
+@keyframes ugso-fx-twinkle{50%{opacity:.1;transform:scale(.6)}}
+@keyframes ugso-fx-aurora{50%{transform:translate(-20%,10%) rotate(25deg)}}
+@keyframes ugso-border-pulse{50%{opacity:.2}}
+@keyframes ugso-border-cycle{to{filter:hue-rotate(360deg)}}
+@keyframes ugso-border-dash{to{stroke-dashoffset:-26}}
+@keyframes ugso-clock-flip{from{transform:rotateX(-80deg)}to{transform:rotateX(0)}}
+@media(prefers-reduced-motion:reduce){.interactive-fx-particle,.interactive-animated-border,.interactive-animated-border rect,.clock-flipping{animation:none!important}}
+.interactive-document-hidden .interactive-fx-particle,.interactive-document-hidden .interactive-animated-border,.interactive-document-hidden .interactive-animated-border rect,.interactive-document-hidden .clock-flipping{animation-play-state:paused!important}

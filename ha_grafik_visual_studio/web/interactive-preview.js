@@ -12,6 +12,9 @@ const drawings = {
   "styled-switch": '<rect x="1" y="4" width="30" height="18" rx="9" fill="currentColor" fill-opacity=".25"/><circle cx="22" cy="13" r="8" fill="var(--panel,white)"/>',
   "radial-slider": '<path d="M7 22A12 12 0 1 1 25 22" stroke-width="3"/><circle cx="25" cy="5" r="3" fill="var(--panel,white)"/><path d="M12 14H20"/>',
   dropdown: '<path d="M1 6H18M1 13H15M1 20H18M23 10L27 15L31 10"/>',
+  'interactive-clock-digital':'<rect x="1" y="4" width="30" height="18" rx="2"/><path d="M5 9H9V17H5M13 9V17M19 9H23V13H19V17H23M27 10V11M27 15V16"/>',
+  'interactive-clock-flip':'<rect x="1" y="3" width="13" height="20" rx="2"/><rect x="18" y="3" width="13" height="20" rx="2"/><path d="M1 13H14M18 13H31M6 7H9V19M23 7H27V13H23V19H27"/>',
+  'interactive-effects':'<path d="M8 1V11M3 6H13M4 2L12 10M12 2L4 10M24 13V25M18 19H30M20 15L28 23M28 15L20 23"/>',
 };
 export const INTERACTIVE_PREVIEW_TYPES = Object.freeze(Object.keys(drawings));
 export function renderInteractivePreview(type, doc) {

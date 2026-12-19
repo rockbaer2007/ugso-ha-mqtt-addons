@@ -22,8 +22,9 @@ export const universalDialogGroup={id:"ue-dialog",label:"Ansicht im Dialog",fiel
   {label:"Außenklick schließt Dialog",key:"dialogOutsideClose",type:"checkbox",default:false},
   {label:"Dialog automatisch schließen (s)",key:"dialogAutoClose",type:"number",min:0,max:86400,default:0},
 ]};
-export const universalContentOptions=[{value:"view",label:"Eingebettete Ansicht"},{value:"colorpicker",label:"Farbwähler"},{value:"analogclock",label:"Analoguhr"}];
+export const universalContentOptions=[{value:"view",label:"Eingebettete Ansicht"},{value:"colorpicker",label:"Farbwähler"},{value:"analogclock",label:"Analoguhr"},{value:"digitalclock",label:"Digitaluhr"},{value:"flipclock",label:"Flip-Uhr"}];
 export const universalContentFields=[
+  ...[{label:'Sekunden anzeigen',key:'clockSeconds',type:'checkbox',default:true},{label:'12-Stunden-Format',key:'clock12h',type:'checkbox',default:false},{label:'Zeitzone',key:'clockTimeZone'},{label:'Uhrtextfarbe',key:'clockTextColor',type:'color',optionalColor:true},{label:'Ziffernfeldfarbe',key:'clockPanelColor',type:'color',optionalColor:true}].map(field=>({...field,showWhen:{key:'contentType',values:['digitalclock','flipclock']}})),
   {label:"Inhaltsseite",key:"contentPage",type:"page",showWhen:{key:"contentType",value:"view"}},
   {label:"Ansicht einpassen",key:"viewScaleToFit",type:"checkbox",default:false,showWhen:{key:"contentType",value:"view"}},
   {label:"Farb-Entität",key:"colorEntityId",universalEntity:true,showWhen:{key:"contentType",value:"colorpicker"}},

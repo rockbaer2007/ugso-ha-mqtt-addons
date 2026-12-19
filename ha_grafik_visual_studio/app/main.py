@@ -317,7 +317,7 @@ def access_checked(method):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.313"
+    server_version = "HAGrafikVisualStudio/0.1.314"
 
     def access_user(self):
         peer, user_id = self.client_address[0], self.headers.get("X-Remote-User-Id")
@@ -627,7 +627,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.313"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.314"})
             return
         if path == '/api/action-targets':
             try:
