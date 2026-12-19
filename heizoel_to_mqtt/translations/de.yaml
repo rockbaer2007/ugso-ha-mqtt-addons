@@ -13,13 +13,13 @@ configuration:
     description: Preise über EasyOil abfragen.
   deliveryTimes:
     name: Liefertermin
-    description: Liefertermin für die EasyOil-Abfrage wie in der ioBroker-Maske.
+    description: Liefertermin für die EasyOil-Abfrage wie in der ioBroker-Maske. Gilt auch für Heizöl24, wenn die Übernahme der Filter aktiviert ist.
   payment_type:
     name: Zahlungsart
-    description: Zahlungsart für die EasyOil-Abfrage wie in der ioBroker-Maske.
+    description: Zahlungsart für die EasyOil-Abfrage wie in der ioBroker-Maske. Gilt auch für Heizöl24, wenn die Übernahme der Filter aktiviert ist.
   prod:
     name: Sorte
-    description: Heizöl-Sorte für die EasyOil-Abfrage wie in der ioBroker-Maske.
+    description: Heizöl-Sorte für die EasyOil-Abfrage wie in der ioBroker-Maske. Gilt auch für Heizöl24, wenn die Übernahme der Filter aktiviert ist.
   unloading_points:
     name: Entladestellen
     description: Anzahl der Entladestellen.
@@ -30,11 +30,14 @@ configuration:
     name: Tankwagen
     description: Auswahl, ob ein Tankwagen mit Anhänger möglich ist oder ohne Anhänger kommen soll.
   hoDe:
-    name: Heizöl24 Deutschland aktivieren (Nur PLZ und Menge wird übernommen)
-    description: Preise über Heizöl24 Deutschland abfragen. Nur für Deutschland gültig; übernommen werden PLZ und Menge.
+    name: Heizöl24 Deutschland aktivieren
+    description: Preise über Heizöl24 Deutschland abfragen. Nur für Deutschland gültig. Ohne Filterübernahme werden nur PLZ und Menge verwendet.
   hoAt:
-    name: Heizöl24 Österreich aktivieren (Nur PLZ und Menge wird übernommen)
-    description: Preise über Heizöl24 Österreich abfragen. Nur für Österreich gültig; übernommen werden PLZ und Menge.
+    name: Heizöl24 Österreich aktivieren
+    description: Preise über Heizöl24 Österreich abfragen. Nur für Österreich gültig. Ohne Filterübernahme werden nur PLZ und Menge verwendet.
+  hoApplyOptions:
+    name: Filter auch für Heizöl24 übernehmen
+    description: Liefertermin, Zahlungsart, Sorte, Entladestellen, Schlauchlänge und Tankwagen auch an Heizöl24 übergeben. Aus = Heizöl24-Standardsuche (alle Zahlarten, mit Hänger, 40m).
   log_response_details:
     name: Rohantworten protokollieren
     description: Anbieter-Antworten im App-Protokoll ausgeben. Nur zur Fehlersuche aktivieren.

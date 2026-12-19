@@ -13,13 +13,13 @@ configuration:
     description: Fetch prices from EasyOil.
   deliveryTimes:
     name: Delivery time
-    description: Delivery time used for the EasyOil request, matching the ioBroker mask.
+    description: Delivery time used for the EasyOil request, matching the ioBroker mask. Also used for Heizöl24 when filter forwarding is enabled.
   payment_type:
     name: Payment method
-    description: Payment method used for the EasyOil request, matching the ioBroker mask.
+    description: Payment method used for the EasyOil request, matching the ioBroker mask. Also used for Heizöl24 when filter forwarding is enabled.
   prod:
     name: Product type
-    description: Heating-oil product type used for the EasyOil request, matching the ioBroker mask.
+    description: Heating-oil product type used for the EasyOil request, matching the ioBroker mask. Also used for Heizöl24 when filter forwarding is enabled.
   unloading_points:
     name: Unloading points
     description: Number of unloading points.
@@ -30,11 +30,14 @@ configuration:
     name: Tank truck
     description: Select whether a tank truck with trailer is possible or a truck without trailer is required.
   hoDe:
-    name: Enable Heizöl24 Germany (only postal code and amount are used)
-    description: Fetch prices from Heizöl24 Germany. Valid for Germany only; postal code and amount are used.
+    name: Enable Heizöl24 Germany
+    description: Fetch prices from Heizöl24 Germany. Valid for Germany only. Without filter forwarding only postal code and amount are used.
   hoAt:
-    name: Enable Heizöl24 Austria (only postal code and amount are used)
-    description: Fetch prices from Heizöl24 Austria. Valid for Austria only; postal code and amount are used.
+    name: Enable Heizöl24 Austria
+    description: Fetch prices from Heizöl24 Austria. Valid for Austria only. Without filter forwarding only postal code and amount are used.
+  hoApplyOptions:
+    name: Apply filters to Heizöl24 too
+    description: Also send delivery time, payment method, product, unloading points, hose length and tank truck to Heizöl24. Off = Heizöl24 standard search (all payment methods, with trailer, 40m).
   log_response_details:
     name: Log raw responses
     description: Write provider responses to the app log. Enable only for troubleshooting.
