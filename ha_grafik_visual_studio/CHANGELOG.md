@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.315
+
+- Geprüft: 517 Node-/216 Python-Tests, zwei Chrome-Tests mit 72 Größenfällen und Live .193 / HA 2026.12.2 mit 39 eigenen Widgets, automatischen Werten, Einheiten und Recorder-Attributquelle. Vollsicherung 733,23 MB; Originalbestand erhalten, eigene Tests bereinigt, keine Geräteschaltungen.
+
+- Energy: getrennte positive Einspeisung nicht doppelt abziehen; unbekannte Quellen bleiben unbekannt.
+- Attribut-/Einheitenquellen ohne browserinterne Ersatz-IDs auswerten; originale Recorder-IDs erhalten.
+- Zweitwerte in Verteilungsknoten berücksichtigen Quellenoptionen; schmale Wertzeilen und Bedienelemente bleiben innerhalb der Karte.
+- 72 lokale Größenfälle für zehn Gauges und acht Energy-Typen; keine Änderung von IDs, Statistiken oder Industrial-Gehäusen.
+
+
 ## 0.1.314
 
 - Geprüft: 513 Node-/216 Python-Tests, drei Chrome-Tests und Live .193 / HA 2026.12.2. Vollsicherung 733,11 MB; 16 eigene Testwidgets, Effektentität, gemeinsame Uhren, Theme-Kopien, DE/EN/FR, Export/Verlauf und erhaltener Originalbestand. Keine Geräteschaltungen.

@@ -1,5 +1,15 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Fortschreibung bis 0.1.315 / Update / Actualisation
+
+**DE:** 0.1.313 erledigt Technic-Textzeilen, Material-Textwerte und optionale Gauge-Details. 0.1.314 ergänzt Interaktiv um acht Effekte, fünf Theme-Vorlagen, Digital-/Flip-Uhren und Rahmen (14 Interaktiv-Typen). Die Haltewert-Rücksetzung war bereits in 0.1.295 umgesetzt. 0.1.315: 72 lokale Gauge-/Energy-Größenfälle und Korrekturen für separate Einspeisung, unbekannte Exportquellen, Attribut-/Einheitenquellen und schmale Energy-Karten. Nach Bestätigung der Fehler in 0.1.314 sind Installation und Abschlusstest mit 39 eigenen Widgets in 0.1.315 auf .193 erfolgreich: Originalprojekte bytegenau, Optionen/Pakete erhalten und eigene Tests bereinigt. Bestandsprojekte, IDs und Statistiken werden nicht migriert.
+
+**EN:** 0.1.313 completed Technic text rows, Material text writes and optional gauge details. 0.1.314 added bounded Interactive effects/themes, digital/flip clocks and borders (14 Interactive types); hold-value restoration already existed in 0.1.295. 0.1.315 covers 72 local size cases and fixes separate export, missing export, attribute/unit sources and narrow Energy cards. Issues confirmed on running 0.1.314 on .193; final 0.1.315 live testing passed with 39 own widgets, original bytes/options/packages preserved and own fixtures cleaned. Existing projects, IDs and statistics are not migrated.
+
+**FR :** 0.1.313 complète textes Technic/Material et détails facultatifs des Gauges. 0.1.314 ajoute effets/thèmes bornés, horloges et bordures (14 types interactifs) ; retour à la valeur précédente déjà présent en 0.1.295. 0.1.315 : 72 cas locaux et corrections d’injection séparée/inconnue, sources attributs/unités et petites cartes Energy. Erreurs confirmées sur .193 en 0.1.314 ; test final 0.1.315 réussi avec 39 widgets propres, originaux/options/paquets conservés et tests nettoyés. Projets, identifiants et statistiques conservés.
+
+Die folgenden Originalstände und der Rauchtest mit 192 Typen sind historische Befunde zu 0.1.312. Es wurde für diesen Nachtrag kein neuer Upstream-Releasevergleich und kein erneuter Volltest aller Typen behauptet. Mit den drei neuen Interaktiv-Typen umfasst der bekannte Bestand nun 195 Typen; die neue Variantenprüfung betrifft gezielt Gauges/Energy.
+
 ## Deutsch
 
 Prüfdatum: 19.12.2026. Studio-Arbeitsstand 0.1.312. Abgleich der tatsächlichen
@@ -39,21 +49,13 @@ Optionen, Browser und physischen Geräte. Der gleiche Standardwert-Rauchtest wur
 erfolgreich wiederholt; Details im Release-Prüfbericht. Bestehende Projekte,
 Paketversionen, IDs und Industrial-Gehäuse wurden für diesen Vergleich nicht migriert.
 
-### Vorschläge nach Punkt 14
+### Verbleibende Vorschläge aus dem Widgetpack-Vergleich
 
-1. Technic-Textzeilen mit Präfix/Suffix und einheitlicher ON/OFF-Auswertung.
-2. Material-Design-Tastatur und Textziel-Schreibwerte mit dem Original 2.1.0 vergleichen; Ziffernfolgen in Texthelfern als Text erhalten.
-3. Optionale Material-Vorlagen mit Vorschau und Schutz bestehender Werte; upstream derzeit Entwicklung, nicht Release.
-4. HA-Mediaplayer um Shuffle/Repeat, Album und optionale Größen ergänzen; Stopp ist im Geräte-Set bereits vorhanden. Neue Original-Playerfelder sind noch Entwicklung.
-5. Wetter-/Heizungs-Raumauswahl mit HA-Bereichen statt ioBroker-Adapterobjekten entwerfen; Original noch Entwicklung.
-6. Gezielte Variantenprüfung für kleine Gauge-/Energy-Flächen und separate Einspeisequellen, mit simulierten Zuständen und ohne Geräteschaltung.
-7. Interaktiv mit Inventwo 3.4.2 ergänzend vergleichen: Effects und Themen, digitale/Flip-Uhr, animierte Rahmen und sichere Rücksetzung auf den vorherigen Wert. Input, Segment-Uhr und Tabellen-Zellbedingungen als Entwicklungsvorschläge getrennt führen.
-8. Gauge-Beschriftungen, Einheitsfarben, Zeilenumbrüche und Skalenpräzision gegen 3.0.3 gezielt prüfen und optional ergänzen; vorhandene Projekte nicht umgestalten.
+1. Material-Vorlagen mit Vorschau und Schutz bestehender Werte.
+2. HA-Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
+3. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
 
-Diese Liste ist ein Befund, keine automatische Freigabe zur Übernahme aller
-Änderungen. Punkt 14 wird im eigenen [Prüfbericht](runtime-health-0.1.312.md)
-behandelt. Bestehende Darstellung und Einstellungen werden nicht durch neue
-Original-Standardwerte überschrieben.
+Diese drei Punkte waren beim festgehaltenen Originalvergleich Entwicklungsvorschläge. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
 
 ## English
 

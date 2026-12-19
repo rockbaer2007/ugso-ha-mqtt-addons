@@ -22,3 +22,10 @@ Live-Prüfstände siehe `docs/device-domains-0.1.306.md` und `docs/action-editor
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
 15. Vollständige französische Studio-Oberfläche und Alttexte bereinigen.
+
+## Widgetpack-Vergleich: offene Folgeschritte
+
+- Material-Vorlagen mit Vorschau und Schutz vorhandener Werte.
+- Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
+- Wetter-/Heizungs-Raumauswahl mit HA-Bereichen.
+- Input, Segment-Uhr und Tabellen-Zellbedingungen zunächst gegen ihren aktuellen Entwicklungsstand prüfen.

@@ -11,9 +11,13 @@ export function energyValue(widget, states, prefix) {
   return value == null ? null : energyNumber(value*(source.converted?1:n(widget[prefix+'Factor'],1)));
 }
 export function energyHistoryFactor(widget,states,prefix){const key=prefix+'EntityId';if(widget.sourceOptionsEnabled && widget[sourceKey('AutoUnit',key)]){const from=states[widget[key]]?.attributes?.unit_of_measurement,to=sourceTargetUnit(widget,key,states),model=sourceUnitConversion(1,from,to);return from&&to&&model.valid&&model.factor!==null?model.factor:null;}return n(widget[prefix+'Factor'],1);}
+export function energyGrid(widget,states){
+  const raw=energyValue(widget,states,'grid'),separate=Boolean(widget.exportEntityId);
+  const imported=raw==null?null:Math.max(0,raw),exported=separate?energyValue(widget,states,'export'):raw==null?null:Math.max(0,-raw);
+  return {imported,exported,net:separate?(imported==null||exported==null?null:energyNumber(imported-exported)):raw};
+}
 export function energyBalance(widget,states) {
-  const production=energyValue(widget,states,'production'),net=energyValue(widget,states,'grid'),separate=energyValue(widget,states,'export');
-  const imported=net==null?null:Math.max(0,net),exported=widget.exportEntityId?separate:net==null?null:Math.max(0,-net);
+  const production=energyValue(widget,states,'production'),{imported,exported}=energyGrid(widget,states);
   const house=widget.houseEntityId?energyValue(widget,states,'house'):production==null||imported==null||exported==null?null:Math.max(0,production+imported-exported);
   const used=production==null||exported==null?null:Math.max(0,production-exported);
   const clamp=value=>Math.min(100,Math.max(0,value));
@@ -154,8 +158,8 @@ export function renderEnergy(widget,doc,ctx={}) {
   }
   if(kind==='distribution'){
     makeSvg(640,500);const home={x:320,y:250,r:65};const count=Math.min(10,Math.max(1,Math.trunc(n(widget.nodeCount,3))));
-    const net=energyValue(widget,states,'grid'),exported=energyValue(widget,states,'export');const nodes=[{name:words('Netz','Grid'),value:net==null?null:net-(exported??0),color:widget.accentColor,reverse:false,second:null},...Array.from({length:count},(_,i)=>{const p='node'+(i+1);return {name:widget[p+'Name'],value:energyValue(widget,states,p),color:widget[p+'Color'],reverse:widget[p+'Reverse'],second:energyNumber(states[widget[p+'SecondEntityId']]?.state),secondUnit:widget[p+'SecondUnit']};})];
-    const total=nodes.reduce((sum,node)=>sum+(node.value==null?0:Math.abs(node.value)),0);let angle=-90;
+    const net=energyGrid(widget,states).net;const nodes=[{name:words('Netz','Grid'),value:net,color:widget.accentColor,reverse:false,second:null},...Array.from({length:count},(_,i)=>{const p='node'+(i+1);return {name:widget[p+'Name'],value:energyValue(widget,states,p),color:widget[p+'Color'],reverse:widget[p+'Reverse'],second:energyValue(widget,states,p+'Second'),secondUnit:widget[p+'SecondUnit']};})];
+    const total=nodes.some(node=>node.value==null)?null:nodes.reduce((sum,node)=>sum+Math.abs(node.value),0);let angle=-90;
     nodes.forEach((node,i)=>{const radians=-Math.PI/2+i*2*Math.PI/nodes.length,x=320+205*Math.cos(radians),y=250+175*Math.sin(radians),r=nodes.length>7?42:52;
       const length=Math.hypot(x-home.x,y-home.y),ux=(x-home.x)/length,uy=(y-home.y)/length,x1=x-ux*r,y1=y-uy*r,x2=home.x+ux*home.r,y2=home.y+uy*home.r;
       el('line',{x1,y1,x2,y2,stroke:node.color,'stroke-width':n(widget.lineWidth,3),opacity:node.value==null?.3:1});

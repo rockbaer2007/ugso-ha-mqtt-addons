@@ -3581,7 +3581,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     if (getWidgetDefinition(widget.type).render?.kind === "industrial-gauge") Object.assign(widget, industrialSize(widget));
     const boundStyle=styleResult.active?Object.fromEntries(Object.entries(presentationResult?.values||{}).filter(([key])=>STYLE_FIELDS.some(field=>field.key===key))):{};
     const appearanceWidget=styleResult.active?{...widget,...styleResult.values,...boundStyle}:widget;
-    const sourceDisplay=isRestWidget(widget)?mapDisplaySources(appearanceWidget,state.entityStates):{widget:appearanceWidget,states:state.entityStates},displayWidget=sourceDisplay.widget,displayStates=sourceDisplay.states;
+    // Energy resolves scalar attributes/units itself and sends original IDs to HA history.
+    const sourceDisplay=isRestWidget(widget)&&!isEnergy(widget)?mapDisplaySources(appearanceWidget,state.entityStates):{widget:appearanceWidget,states:state.entityStates},displayWidget=sourceDisplay.widget,displayStates=sourceDisplay.states;
     if(geometryWidget!==widget)for(const key of ['x','y','width','height'])if(!Object.hasOwn(presentationResult.values,key))geometryWidget[key]=widget[key];
     if (widget.visible === false) continue;
     if (runtimeMode && (widget.hideInRuntime === true || widget.type === "value-converter" || widget.dataFlowVariant === "value-connection" || isValuePointConnection(widget, activePage.widgets) || widget.cssZIndex !== "" && Number(widget.cssZIndex) <= -100)) continue;

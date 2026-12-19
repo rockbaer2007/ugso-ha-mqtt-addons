@@ -1,5 +1,8 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.315:** Gauge-/Energy-Varianten, korrigierte separate Einspeisung und originale Attribut-/Verlaufsquellen. [DE/EN/FR: Bedienung und Prüfstand](docs/gauge-energy-variants-0.1.315.md). 517 Node-/216 Python-Tests und zwei Chrome-Tests erfolgreich, einschließlich 72 Größenfällen. Live auf .193 / HA 2026.12.2 mit 39 eigenen Widgets geprüft; Originalprojekte, Optionen und Pakete erhalten, Testobjekte bereinigt, keine Geräteschaltungen.
+
+
 **Neu in 0.1.314:** Interaktiv-Effekte, fünf Theme-Vorlagen, Digital-/Flip-Uhr und animierte Rahmen. [DE/EN/FR: Bedienung und Prüfstand](docs/interactive-design-0.1.314.md). 513 Node-/216 Python-Tests und drei Chrome-Tests erfolgreich. Auf .193 / HA 2026.12.2 mit 16 eigenen Widgets, automatischer Effektsteuerung, gespeicherten Themes und DE/EN/FR geprüft. Originalprojekte, Optionen und Pakete erhalten; eigene Testobjekte bereinigt, keine Geräteschaltungen.
 
 
