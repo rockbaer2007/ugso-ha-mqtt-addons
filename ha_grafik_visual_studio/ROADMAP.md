@@ -16,8 +16,9 @@ Serverseitige Projekt-/Seiten-/Editor-/Aktionsrechte sind in 0.1.310 lokal und a
 Details siehe `docs/access-rights-0.1.310.md`.
 Runtime-/Tablet-Fernsteuerung ist in 0.1.311 lokal und auf .193 geprüft; App-/Browser-Freigaben nach Test wieder aus.
 Details siehe `docs/runtime-remote-0.1.311.md`.
+Widget-Fehlerisolierung und projektweite Browserdienste sind in 0.1.312 lokal und auf .193 geprüft; Originalbestand und ausgeschaltete Freigaben erhalten.
+Details siehe `docs/runtime-health-0.1.312.md` und aktueller Widget-Abgleich `docs/vis2-widget-review-2026-12-19.md`.
 Live-Prüfstände siehe `docs/device-domains-0.1.306.md` und `docs/action-editor-0.1.307.md`. Die folgenden Vorschläge sind noch offen,
 keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
-14. Widget-Fehlerisolierung und projektweite Hintergrunddienste.
 15. Vollständige französische Studio-Oberfläche und Alttexte bereinigen.

@@ -4,6 +4,9 @@ import {cssGroups} from './widget-sets/core.js';
 import {createInlineRuntime,previewUrl} from './inline-runtime.js';
 import {mountProjectLibrary, projectRequest} from './project-library.js';
 import {createHALive,haStatusText} from './ha-live.js';
+import {createWidgetBoundary,createProjectServices,widgetFailure,openHealth,healthText} from './runtime-health.js';
+const widgetBoundary=createWidgetBoundary();
+const widgetHealthKey=(page,widget)=>`${state.projectId}/${page.id}/${widget.id}`;
 import {mountEntityUsage} from './entity-usage.js';
 import {installAccess} from './access-rights.js';
 import {installRuntimeControl,openRuntimeAdmin,runtimeText} from './runtime-control.js';
@@ -632,8 +635,10 @@ function projectForSave(project) {
     // Page settings always apply to the page; legacy group flags must not drop values.
     delete page.page.enabledPropertyGroups;
     for (const widget of page.widgets || []) {
+      // Unknown packages must stay byte-for-byte in the export, including fields.
+      try{getWidgetDefinition(widget.type);}catch{continue;}
       clearSeparatorConnections(widget);
-      const groups = [...widgetPropertyGroups(widget), ...indexedWidgetGroups(widget)];
+      let groups;try{groups=[...widgetPropertyGroups(widget), ...indexedWidgetGroups(widget)];}catch{continue;}
       widget.enabledPropertyGroups ??= {};
       for (const [index, group] of groups.entries()) {
         if (group.required || (group.css && group.label === "CSS Allgemein")) widget.enabledPropertyGroups[propertyGroupKey(group, index)] = true;
@@ -662,7 +667,7 @@ function ensureProjectPages(project) {
     page.visible ??= true;
     page.page ||= { preset: "desktop", ...PRESETS.desktop, background: "#242729", backgroundMode: "tile" };
     page.widgets = Array.isArray(page.widgets) ? page.widgets : [];
-    for (const widget of page.widgets) if (widget.type !== "svg-connection") initializeDockPoints(widget, widgetAnchorIds(widget));
+    for (const widget of page.widgets) widgetBoundary.run(widgetHealthKey(page,widget),JSON.stringify(widget),'initialization',()=>{if(widget.type !== "svg-connection")initializeDockPoints(widget, widgetAnchorIds(widget));});
     ensureWidgetNames(page);
   });
   project.currentPageId = project.pages.some((page) => page.id === project.currentPageId) ? project.currentPageId : project.pages[0].id;
@@ -683,7 +688,7 @@ function currentPage() {
       surface=ownTabSurface(owner,step.index);
     }
     if (surface) {
-      for (const widget of surface.widgets) if (widget.type !== "svg-connection") initializeDockPoints(widget, widgetAnchorIds(widget));
+      for (const widget of surface.widgets) widgetBoundary.run(widgetHealthKey(surface,widget),JSON.stringify(widget),'initialization',()=>{if(widget.type !== "svg-connection")initializeDockPoints(widget, widgetAnchorIds(widget));});
       ensureWidgetNames(surface); return surface;
     }
     if (!runtimeMode) state.tabEditor = null;
@@ -848,6 +853,11 @@ async function loadProject() {
     state.project = { schemaVersion: 2, name: "Mein Zuhause", pages: [{ id: "page-1", name: "main", visible: true, page: { preset: "desktop", ...PRESETS.desktop, background: "#242729", backgroundMode: "tile" }, widgets: [] }], currentPageId: "page-1" };
   }
   ensureProjectPages(state.project);
+  projectServices.project(state.projectId);
+  if(!document.getElementById('runtime-health-open')){
+    const button=document.createElement('button');button.id='runtime-health-open';button.type='button';button.textContent=healthText('title',projectWidgetLanguage());button.onclick=()=>openHealth({locale:projectWidgetLanguage(),boundary:widgetBoundary,services:projectServices,retryWidgets:()=>renderStage()});
+    if(runtimeMode){button.className='runtime-health-open';document.body.append(button);}else document.querySelector('.page-transfer-actions')?.append(button);
+  }
   const requestedPage = params.get("page");
   if (requestedPage && state.project.pages.some(page => page.id === requestedPage)) state.project.currentPageId = requestedPage;
   if(runtimeMode && !requestedPage && !params.get('tabsWidget') && params.get('embedded')!=='1') {
@@ -898,34 +908,35 @@ function displayedWidgetState(widget) {
 }
 
 async function fetchEntityStates(ids, extraAttributes = []) {
+  const widgets=healthyLiveWidgets();
   const states = [];
   for (let offset = 0; offset < ids.length; offset += 100) {
     const query = new URLSearchParams(ids.slice(offset, offset + 100).map((id) => ["entity_id", id]));
-    const dropdownIds = new Set(visibleWidgets().filter(widget => widget.type === "dropdown" && ids.slice(offset, offset + 100).includes(widget.entityId)).map(widget => widget.entityId));
-    for(const widget of visibleWidgets())if(isIndustrialWeather(widget) && ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ["temperature","temperature_unit","humidity","wind_speed","wind_speed_unit"])query.append("attribute",`${widget.entityId}|${name}`);
+    const dropdownIds = new Set(widgets.filter(widget => widget.type === "dropdown" && ids.slice(offset, offset + 100).includes(widget.entityId)).map(widget => widget.entityId));
+    for(const widget of widgets)if(isIndustrialWeather(widget) && ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ["temperature","temperature_unit","humidity","wind_speed","wind_speed_unit"])query.append("attribute",`${widget.entityId}|${name}`);
     for (const id of dropdownIds) query.append("attribute", `${id}|options`);
-    for(const widget of visibleWidgets()){
+    for(const widget of widgets){
       if(widget.headingStatusEnabled&&ids.slice(offset,offset+100).includes(widget.headingEntityId))for(const name of [widget.headingAttribute||'unit_of_measurement'])query.append('attribute',`${widget.headingEntityId}|${name}`);
       if(getWidgetDefinition(widget.type).deviceWidget&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['friendly_name','unit_of_measurement','supported_features','supported_color_modes','brightness','rgb_color','min_temp','max_temp','target_temp_step','temperature','current_temperature',...deviceAttributes])query.append('attribute',`${widget.entityId}|${name}`);
     }
-    for (const widget of visibleWidgets()) if (widget.type === "interactive-table" && widget.entityAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.entityAttribute}`);
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "room-table" && widget.tableAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.tableAttribute}`);
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "technic-window" && ids.slice(offset, offset + 100).includes(widget.coverEntityId)) for (const name of ["current_position", "supported_features"]) query.append("attribute", `${widget.coverEntityId}|${name}`);
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "technic-light" && ids.slice(offset, offset + 100).includes(widget.brightnessEntityId)) for (const name of ["brightness", "supported_color_modes", "min", "max", "step"]) query.append("attribute", `${widget.brightnessEntityId}|${name}`);
-    for(const widget of visibleWidgets())if(widget.type==='universal-button')for(const entity of universalBindings(widget))if(ids.slice(offset,offset+100).includes(entity))for(const name of ['rgb_color','supported_color_modes','min_color_temp_kelvin','max_color_temp_kelvin'])query.append('attribute',`${entity}|${name}`);
-    for(const widget of visibleWidgets())if(isRestWidget(widget))for(const attribute of sourceAttributes(widget))if(ids.slice(offset,offset+100).includes(attribute.split('|')[0]))query.append('attribute',attribute);
+    for (const widget of widgets) if (widget.type === "interactive-table" && widget.entityAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.entityAttribute}`);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "room-table" && widget.tableAttribute && ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", `${widget.entityId}|${widget.tableAttribute}`);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "technic-window" && ids.slice(offset, offset + 100).includes(widget.coverEntityId)) for (const name of ["current_position", "supported_features"]) query.append("attribute", `${widget.coverEntityId}|${name}`);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "technic-light" && ids.slice(offset, offset + 100).includes(widget.brightnessEntityId)) for (const name of ["brightness", "supported_color_modes", "min", "max", "step"]) query.append("attribute", `${widget.brightnessEntityId}|${name}`);
+    for(const widget of widgets)if(widget.type==='universal-button')for(const entity of universalBindings(widget))if(ids.slice(offset,offset+100).includes(entity))for(const name of ['rgb_color','supported_color_modes','min_color_temp_kelvin','max_color_temp_kelvin'])query.append('attribute',`${entity}|${name}`);
+    for(const widget of widgets)if(isRestWidget(widget))for(const attribute of sourceAttributes(widget))if(ids.slice(offset,offset+100).includes(attribute.split('|')[0]))query.append('attribute',attribute);
     const temperatureAttributes = new Set();
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "technic-temperature") {
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "technic-temperature") {
       for (const id of temperatureBindings(widget).filter(id => ids.slice(offset, offset + 100).includes(id))) {
         const names = id.startsWith("climate.") ? ["temperature", "current_temperature", "current_humidity", "hvac_action", ...CLIMATE_ATTRIBUTES] : id === widget.targetEntityId ? ["min", "max", "step"] : [];
         for (const name of names) temperatureAttributes.add(`${id}|${name}`);
       }
     }
     for (const attribute of temperatureAttributes) query.append("attribute", attribute);
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "window-overview") for (const [id, attribute] of [[widget.entityId, widget.tableAttribute], [widget.openCountEntityId, widget.openCountAttribute]]) if (attribute && ids.slice(offset, offset + 100).includes(id)) query.append("attribute", `${id}|${attribute}`);
-    for (const widget of visibleWidgets()) if (getWidgetDefinition(widget.type).render?.kind === "chart") for (const source of chartBindings(widget)) if (source.attribute && ids.slice(offset, offset + 100).includes(source.entityId)) query.append("attribute", `${source.entityId}|${source.attribute}`);
-    for (const widget of visibleWidgets()) if (isEnergy(widget) && widget.pricesAttribute && ids.slice(offset, offset + 100).includes(widget.pricesEntityId)) query.append("attribute", `${widget.pricesEntityId}|${widget.pricesAttribute}`);
-    for(const attribute of [...visibleWidgets().flatMap(presentationAttributes),...extraAttributes])if(ids.slice(offset,offset+100).includes(attribute.split('|')[0]))query.append('attribute',attribute);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "window-overview") for (const [id, attribute] of [[widget.entityId, widget.tableAttribute], [widget.openCountEntityId, widget.openCountAttribute]]) if (attribute && ids.slice(offset, offset + 100).includes(id)) query.append("attribute", `${id}|${attribute}`);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "chart") for (const source of chartBindings(widget)) if (source.attribute && ids.slice(offset, offset + 100).includes(source.entityId)) query.append("attribute", `${source.entityId}|${source.attribute}`);
+    for (const widget of widgets) if (isEnergy(widget) && widget.pricesAttribute && ids.slice(offset, offset + 100).includes(widget.pricesEntityId)) query.append("attribute", `${widget.pricesEntityId}|${widget.pricesAttribute}`);
+    for(const attribute of [...widgets.flatMap(presentationAttributes),...extraAttributes])if(ids.slice(offset,offset+100).includes(attribute.split('|')[0]))query.append('attribute',attribute);
     const attributes = [...new Set(query.getAll("attribute"))], entries = new Map();
     query.delete("attribute");
     for (let index = 0; index < Math.max(1, attributes.length); index += 100) {
@@ -939,7 +950,7 @@ async function fetchEntityStates(ids, extraAttributes = []) {
     states.push(...entries.values());
   }
   const result = Object.fromEntries(states.map((entry) => [entry.entity_id, entry]));
-  const weather = visibleWidgets().filter(w => (w.chartMode === "weather" && w.weatherSource === "home-assistant" || isIndustrialWeather(w) && (w.weatherRain!==false || w.weatherMinMax!==false)) && /^weather\.[a-z0-9_]+$/.test(w.entityId || "") && ids.includes(w.entityId));
+  const weather = widgets.filter(w => (w.chartMode === "weather" && w.weatherSource === "home-assistant" || isIndustrialWeather(w) && (w.weatherRain!==false || w.weatherMinMax!==false)) && /^weather\.[a-z0-9_]+$/.test(w.entityId || "") && ids.includes(w.entityId));
   for (const type of ["daily", "hourly"]) {
     const entities = [...new Set(weather.filter(w => (w.forecastType || "daily") === type).map(w => w.entityId))];
     for (const entity of entities) {
@@ -960,7 +971,7 @@ async function fetchEntityStates(ids, extraAttributes = []) {
 
 function editorLiveEntityIds() {
   // Include the external industrial output in live state polling.
-  return [...new Set(visibleWidgets().flatMap((widget) => [
+  return [...new Set(healthyLiveWidgets().flatMap((widget) => widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'sources',()=>[
     ...presentationEntityIds(widget),
     ...(widget.headingStatusEnabled?[widget.headingEntityId]:[]),
     ...(isEnergy(widget) ? energyBindings(widget) : []),
@@ -989,7 +1000,7 @@ function editorLiveEntityIds() {
     ...(widget.type === "event-calendar" ? eventSources(widget).map(source => source.entityId) : []),
     ...(widget.type === "universal-button" ? universalBindings(widget) : []),
     ...actionEntityIds(widget),
-  ]))]
+  ],[])))]
     .filter((id) => /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id || ""));
 }
 
@@ -997,13 +1008,14 @@ async function refreshEditorLiveStates() {
   if(inlineRuntime.busy)return;
   if (runtimeMode || !state.project || document.hidden || editorNumberRequestPending) return;
   const pageId = currentPage().id;
+  const projectId = state.projectId;
   const ids = editorLiveEntityIds();
   haLive.rebind();
   if (!ids.length) return;
   editorNumberRequestPending = true;
   try {
     const fresh = await fetchEntityStates(ids);
-    if (currentPage().id !== pageId) return;
+    if (state.projectId !== projectId || currentPage().id !== pageId) return;
     const next = { ...state.entityStates };
     for (const id of ids) {
       if (fresh[id]) next[id] = fresh[id];
@@ -1011,7 +1023,7 @@ async function refreshEditorLiveStates() {
     }
     if (JSON.stringify(next) !== JSON.stringify(state.entityStates)) { state.entityStates = next; renderStage(); }
   } catch {
-    if (currentPage().id !== pageId) return;
+    if (state.projectId !== projectId || currentPage().id !== pageId) return;
     const next = { ...state.entityStates };
     for (const id of ids) delete next[id];
     if (JSON.stringify(next) !== JSON.stringify(state.entityStates)) { state.entityStates = next; renderStage(); }
@@ -1023,7 +1035,7 @@ async function refreshEditorLiveStates() {
 
 function runtimeLiveEntityIds() {
   // Energy sources must also be polled on the read-only runtime surface.
-  return [...new Set(visibleWidgets().flatMap((widget) => [
+  return [...new Set(healthyLiveWidgets().flatMap((widget) => widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'sources',()=>[
     ...presentationEntityIds(widget),
     ...(widget.headingStatusEnabled?[widget.headingEntityId]:[]),
     ...(isPrinter(widget) ? printerBindings(widget) : []),
@@ -1054,7 +1066,7 @@ function runtimeLiveEntityIds() {
     widget.type === "svg-connection" ? connectionAnimationEntityId(widget) : "",
     widget.type === "linebox" && widget.outputHelperEnabled ? widget.outputHelperEntityId : "",
     ...(widget.type === "table" ? [widget.eventEntityId, widget.ackEntityId, widget.selectedEntityId] : []),
-  ]))]
+  ],[])))]
     .filter((id) => /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id));
 }
 
@@ -1062,13 +1074,14 @@ async function refreshRuntimeStates() {
   if (runtimeMode) void refreshViewerGroups();
   if (!runtimeMode || !state.project || document.hidden || runtimeStateRequestPending) return;
   const pageId = currentPage().id;
+  const projectId = state.projectId;
   const ids = runtimeLiveEntityIds();
   haLive.rebind();
   if (!ids.length) return;
   runtimeStateRequestPending = true;
   try {
     const next = await fetchEntityStates(ids);
-    if (currentPage().id !== pageId) return;
+    if (state.projectId !== projectId || currentPage().id !== pageId) return;
     for (const [entityId, staged] of stagedEntityValues) {
       if (String(next[entityId]?.state) === staged.value) { stagedEntityValues.delete(entityId); continue; }
       if (helperWriteQueue.has(entityId) || pendingSwitches.has(entityId) || Date.now() < staged.expiresAt) {
@@ -1082,7 +1095,7 @@ async function refreshRuntimeStates() {
     if (runtimeStateError) $("#status").textContent = "Home-Assistant-Zustände wieder verfügbar";
     runtimeStateError = false;
   } catch {
-    if (currentPage().id !== pageId) return;
+    if (state.projectId !== projectId || currentPage().id !== pageId) return;
     if (Object.keys(state.entityStates).length) { state.entityStates = {}; renderRuntimeStageWhenReady(); }
     $("#status").textContent = "Home-Assistant-Zustände konnten nicht geladen werden";
     runtimeStateError = true;
@@ -1137,7 +1150,7 @@ function stageRuntimeEntityValue(entityId, value) {
 
 function scheduleLineboxHelperOutputs() {
   if (!runtimeMode || !state.project || document.hidden) return;
-  for (const widget of visibleWidgets()) {
+  for (const widget of healthyLiveWidgets()) {
     if (!["industrial-gauge","industrial-linear"].includes(getWidgetDefinition(widget.type).render?.kind) || !widget.outputEntityId || widget.outputEntityId === widget.entityId) continue;
     const model = industrialModel(widget, state.entityStates, widget.dataInputEnabled === true ? displayedWidgetState(widget) : undefined);
     if (model.gauge && model.valid && model.value != null) void writeIndustrialOutput(widget, model.value);
@@ -1305,20 +1318,24 @@ async function writeIndustrialOutput(widget, value) {
   }, 100));
 }
 
+function healthyLiveWidgets(){return visibleWidgets().filter(widget=>widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'definition',()=>{getWidgetDefinition(widget.type);return true;},false));}
+const projectServices=createProjectServices();
 let haReady=false;
-const haLive=createHALive({
+let haClient=null;
+const haLive={rebind:force=>haClient?.rebind(force)};
+function newHALive(){return createHALive({
   entities:()=>state.project?(runtimeMode?runtimeLiveEntityIds():editorLiveEntityIds()):[],
   status:result=>{haReady=result.ready===true;const badge=$('#ha-connection-status');if(badge){const locale=['de','en','fr'].includes(projectWidgetLanguage())?projectWidgetLanguage():'en';badge.dataset.widgetLocale=locale;badge.dataset.ready=String(haReady);badge.textContent=haStatusText(result.status,locale);badge.title=badge.textContent+(result.limited?({de:' · Weitere Quellen: 30 Sekunden',en:' · Additional sources: 30 seconds',fr:' · Autres sources : 30 secondes'})[locale]:'');}},
   refresh:async()=>{if(!state.project)return;if(!haReady){state.entityStates={};runtimeMode?renderRuntimeStageWhenReady():renderStage();return;}await(runtimeMode?refreshRuntimeStates():refreshEditorLiveStates());}
-});
-void haLive.start();
-window.addEventListener('pagehide',()=>haLive.rebind(true));
-window.addEventListener('pageshow',()=>haLive.rebind(true));
+});}
+projectServices.register('ha-live',({guard})=>{const client=newHALive();haClient=client;void guard(()=>client.start())();return ()=>client.stop();});
+window.addEventListener('pagehide',()=>projectServices.stop());
+window.addEventListener('pageshow',()=>{if(state.project)projectServices.project(state.projectId);haLive.rebind(true);});
 document.addEventListener('visibilitychange',()=>haLive.rebind(true));
 // Forecasts/viewer metadata and recovery watchdog; states themselves come from cache.
-window.setInterval(()=>{if(!document.hidden)void(runtimeMode?refreshRuntimeStates():refreshEditorLiveStates());},30000);
+projectServices.register('ha-recovery',({guard})=>{const timer=window.setInterval(guard(async()=>{if(!document.hidden)await(runtimeMode?refreshRuntimeStates():refreshEditorLiveStates());}),30000);return()=>window.clearInterval(timer);});
 if (runtimeMode) {
-  installRuntimeLifecycle({settings:()=>state.project?.settings||{},pages:()=>state.project?.pages||[],current:()=>state.project?.currentPageId,navigate:selectProjectPage,refresh:async()=>{await refreshRuntimeStates();await checkWidgetPackageChanges();}});
+  projectServices.register('tablet-lifecycle',()=>installRuntimeLifecycle({settings:()=>state.project?.settings||{},pages:()=>state.project?.pages||[],current:()=>state.project?.currentPageId,navigate:selectProjectPage,refresh:async()=>{await refreshRuntimeStates();await checkWidgetPackageChanges();}}));
 } else {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void refreshEditorLiveStates(); });
 }
@@ -1562,7 +1579,7 @@ function renderWidgetFinder() {
   list.replaceChildren();
   const draft = state.widgetSelectionDraft || selected;
   for (const widget of page.widgets) {
-    const definition = getWidgetDefinition(widget.type);
+    let definition;try{definition=getWidgetDefinition(widget.type);}catch{definition={type:widget.type,label:healthText('widget',projectWidgetLanguage()),icon:'!'};}
     const row = document.createElement("label"); row.className = "widget-selector-row";
     const check = document.createElement("input"); check.type = "checkbox"; check.checked = draft.has(widget.id); check.dataset.widgetId = widget.id;
     check.addEventListener("change", () => {
@@ -3174,13 +3191,22 @@ function formatDate(value, format, relative, locale = "de") {
   if (locale !== "de") return `${formatted} (${basicDate(value, format, true, locale)})`;
   return `${formatted} (${seconds <= 0 ? "vor" : "in"} ${amount} ${unit})`;
 }
-setInterval(() => {
+function updateRuntimeClocks() {
   for (const node of document.querySelectorAll("[data-basic-date]")) {
-    const [value, format, mode, locale, unit] = JSON.parse(node.dataset.basicDate);
-    node.textContent = mode === "localized" ? basicDate(value, format, true, locale, Date.now(), unit) : formatDate(value, format, true, locale);
+    const widget=currentPage().widgets.find(widget=>widget.id===node.closest('[data-widget-id]')?.dataset.widgetId);
+    const update=()=>{const [value, format, mode, locale, unit] = JSON.parse(node.dataset.basicDate);node.textContent = mode === "localized" ? basicDate(value, format, true, locale, Date.now(), unit) : formatDate(value, format, true, locale);};
+    if(widget)widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'clock',update);else try{update();}catch{/* Detached embedded clock. */}
   }
-  updateUniversalClocks(document);
-}, 1000);
+  updateClockNodes('.universal-clock',updateUniversalClocks);
+}
+function updateClockNodes(selector,update){
+  for(const node of document.querySelectorAll(selector)){
+    const widget=allProjectWidgets(state.project).find(widget=>widget.id===node.closest('[data-widget-id]')?.dataset.widgetId);
+    if(!widget)continue;
+    const okay=widgetBoundary.run(widgetHealthKey(currentPage(),widget),JSON.stringify(widget),'clock',()=>{update({querySelectorAll:()=>[node]});return true;},false);
+    if(!okay)requestAnimationFrame(()=>renderStage());
+  }
+}
 
 function listEntry(widget) {
   if (["value-list-html", "value-list-html-style"].includes(widget.type)) return htmlListEntry(widget, displayedWidgetState(widget), !runtimeMode);
@@ -3432,11 +3458,17 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     for (const entry of mediaRefreshers) if (entry.timer) clearInterval(entry.timer);
     mediaRefreshers.clear();
   }
-  const activePage = surface || currentPage();
+  const sourcePage = surface || currentPage();
+  const failedWidgets=[];
+  const activePage={...sourcePage,widgets:sourcePage.widgets.filter(widget=>{
+    const key=widgetHealthKey(sourcePage,widget),signature=JSON.stringify(widget);
+    const valid=widgetBoundary.run(key,signature,'definition',()=>{getWidgetDefinition(widget.type);return true;},false);
+    if(!valid)failedWidgets.push(widget);return valid;
+  })};
   const materialProjectId=state.projectId;
   const page = activePage.page;
   const projectStyle=projectStyleResolver(state.project);
-  const presentation=runtimeMode?new Map(activePage.widgets.map(widget=>[widget.id,resolvePresentation(widget,state.entityStates)])):new Map();
+  const presentation=runtimeMode?new Map(activePage.widgets.map(widget=>[widget.id,widgetBoundary.run(widgetHealthKey(activePage,widget),JSON.stringify(widget),'bindings',()=>resolvePresentation(widget,state.entityStates),{values:{},model:widget,condition:{match:true}})])):new Map();
   const geometryWidgets=runtimeMode?activePage.widgets.map(widget=>['x','y','width','height'].some(key=>Object.hasOwn(presentation.get(widget.id).values,key))?presentation.get(widget.id).model:widget):activePage.widgets;
   const geometryById=new Map(geometryWidgets.map(widget=>[widget.id,widget]));
   const layout=runtimeMode&&!embedded&&!params.get('onlyWidget')?pageLayout({...activePage,widgets:geometryWidgets},stageCanvas.parentElement.clientWidth,params.get('layoutProfile')||'',widget=>connectionRoute(widget,geometryWidgets)):null;
@@ -3517,6 +3549,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
   if (!pageFilters.has(filterKey)) pageFilters.set(filterKey, defaultFilters(activePage.widgets.find(widget => widget.type === "filter-dropdown") || {}));
   const selectedFilters = pageFilters.get(filterKey);
   for (const widget of activePage.widgets) {
+    try {
+    if(widgetBoundary.blocked(widgetHealthKey(activePage,widget),JSON.stringify(widget))){failedWidgets.push(widget);continue;}
     const styleResult=projectStyle(widget,getWidgetDefinition(widget.type));
     const presentationResult=presentation.get(widget.id),geometryWidget=geometryById.get(widget.id)||widget;
     const basicT = value => basicText(value, basicLocale(widget, document.documentElement.lang));
@@ -4560,8 +4594,15 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     applyProjectStyle(element,styleResult.active?{...styleResult,values:{...styleResult.values,...boundStyle}}:styleResult);
     if(runtimeMode)applyPresentation(element,presentationResult,widget);
     if (element.parentElement !== stage) stage.append(element);
+    } catch {
+      widgetBoundary.fail(widgetHealthKey(activePage,widget),JSON.stringify(widget),'render');
+      for(const child of [...stage.children])if(child.dataset.widgetId===widget.id)child.remove();
+      retainedDashboards.get(widget.id)?.remove();retainedDashboards.delete(widget.id);
+      failedWidgets.push(widget);
+    }
   }
   for (const element of retainedDashboards.values()) element.remove();
+  for(const widget of failedWidgets)if(widget.visible!==false&&(!runtimeMode||!widget.hideInRuntime))stage.append(widgetFailure(document,widget,{locale:projectWidgetLanguage(),retry:()=>{widgetBoundary.retry(widgetHealthKey(activePage,widget));renderStage(surface,target,surfaceChain);},select:runtimeMode?undefined:()=>{selectWidget(widget.id,false);renderProperties();renderWidgetFinder();}}));
   queueMicrotask(cleanupBasicRuntime);
   cleanupCalendarPlus();
   if (!embedded) syncTechnicControls(dashboardSurfaceKey, [...stage.querySelectorAll(".technic-window")].map(element => element.closest("[data-widget-id]")?.dataset.widgetId));
@@ -5456,6 +5497,7 @@ function renderProperties() {
   panel.append(tabs);
   const page = currentPage();
   const widget = page.widgets.find((item) => item.id === state.selectedId);
+  if(widget){try{getWidgetDefinition(widget.type);}catch{const hint=document.createElement('p');hint.textContent=healthText('widget',projectWidgetLanguage());panel.append(hint);return;}}
   if(supportsActions(widget)&&state.propertyTab==='widget'){
     const actions=document.createElement('button');actions.type='button';actions.dataset.widgetLocale=projectWidgetLanguage();
     actions.textContent=actionText('title',projectWidgetLanguage());
@@ -6341,4 +6383,4 @@ const studioRemote=installRuntimeControl(()=>({project:state.projectId,page:stat
  refresh:()=>refreshRuntimeStates()
 });
 loadWidgetPackages().finally(loadProject);
-window.setInterval(() => { updateTechnicClocks(document); updateIndustrialClocks(document); }, 1000);
+projectServices.register('clocks',({guard})=>{const timer=window.setInterval(guard(()=>{updateRuntimeClocks();updateClockNodes('.technic-clock',updateTechnicClocks);updateClockNodes('.industrial-clock',updateIndustrialClocks);}),1000);return()=>window.clearInterval(timer);});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.312 — Widget-Fehlerisolierung und projektweite Dienste
+
+- Fehlergrenzen für Initialisierung, Bindungen, Darstellung und Host-Uhren; kompakte Fehlerkachel, manuelle Wiederholung und begrenzte Diagnose ohne Rohfehler. Fehlende Widget-Pakete blockieren Auswahl und Speichern nicht; gespeicherte Daten bleiben erhalten.
+- Gemeinsamer Dienstlebenszyklus je Projekt/Browser-Tab für HA-Live-Verbindung, Wiederherstellungs-Takt, Uhren und Tablet-Lebenszyklus. Seitenwechsel starten Dienste nicht neu; Fehler und verspätete Rückmeldungen bleiben getrennt, Ressourcen werden freigegeben.
+- 500 Node / 216 Python passed (46/1 skips). Live .193 / HA2026.12.2: production update/start, 192 types/14 sets with safe defaults, unknown/corrupt widget isolation, retry, page changes, shared HA connection=1, automatic21.5→42.7 updates, editor selection/save, DEENFR diagnostics and repaired-project reload verified without JS console errors. Original project bytes/options/start flags preserved, eight own test packages removed, own project exported/history retained and soft-deleted, artificial test state removed. No device switching or Core restart; .197 untouched. Async service failures/disposal locally simulated; no exhaustive options/hardware or physical tablet-sleep test. Pinned upstream comparison recorded separately.
+
 ## 0.1.311 — Runtime-/Tablet-Fernsteuerung
 
 - Vier native HA-Fernbefehle: show_page, refresh, reload und Textmeldung. Separate App-/Browser-Freigaben standardmäßig aus, eindeutige Installation/Projekt/Tab-Ziele, DE/EN/FR und aktive Browser-/Ergebnisliste.

@@ -1,0 +1,8 @@
+.widget-error{box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px;overflow:auto;border:1px solid #d89c42;border-radius:8px;background:var(--panel,#202932);color:var(--text,#e7ecee);font-size:12px;z-index:3}
+.widget-error strong,.widget-error span,.widget-error small{overflow-wrap:anywhere}
+.widget-error button{align-self:flex-start;min-height:28px}
+.runtime-health-dialog{width:min(640px,90vw);max-height:85vh;overflow:auto}
+.runtime-health-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}
+.runtime-health-row span{min-width:0;overflow-wrap:anywhere}
+.runtime-health-row button{flex:0 0 130px;min-height:30px}
+.runtime-health-open{position:fixed;left:8px;bottom:8px;z-index:10000;max-width:45vw;min-height:30px;font-size:12px}
