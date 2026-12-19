@@ -38,4 +38,4 @@ jobs:
         run: |
           mkdir -p "$DOCKER_CONFIG"
           docker build -t grafik-studio:test .
-      - run: docker run --rm grafik-studio:test python -c "import main, project_library, ha_session, entity_usage, page_sources, device_actions, widget_actions, energy_statistics, access_rights, runtime_control; assert main.Handler.server_version.endswith('0.1.312'); assert project_library.revision(None) == 'missing'"
+      - run: docker run --rm grafik-studio:test python -c "import main, project_library, ha_session, entity_usage, page_sources, device_actions, widget_actions, energy_statistics, access_rights, runtime_control; assert main.Handler.server_version.endswith('0.1.313'); assert project_library.revision(None) == 'missing'"

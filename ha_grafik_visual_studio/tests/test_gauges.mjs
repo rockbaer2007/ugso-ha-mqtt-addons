@@ -45,6 +45,30 @@ class Element {
 }
 const doc = { createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag) };
 const nodes = root => [root, ...root.children.flatMap(nodes)];
+
+test("optional gauge details preserve old rendering until explicitly enabled", () => {
+  const w={...getWidgetDefinition('gauge-radial').defaults,type:'gauge-radial',state:12.34,digits:1,label:'Tank\nNord',unit:'kWh'};
+  const baseline=renderGauge(w,doc);
+  const dormant=renderGauge({...w,labelColor:'#f00',unitColor:'#0f0',scaleDigits:3,multilineLabel:true,enabledPropertyGroups:{'gauge-details':false}},doc);
+  assert.equal(JSON.stringify(dormant),JSON.stringify(baseline));
+  assert.equal(getWidgetDefinition('gauge-radial').propertyGroups.find(g=>g.id==='gauge-details').defaultEnabled,false);
+});
+test("independent gauge unit/label colours, line breaks and scale precision keep value precision", () => {
+  for(const type of ['gauge-radial','gauge-linear','gauge-tank','gauge-thermometer']) {
+    const w={...getWidgetDefinition(type).defaults,type,state:12.34,digits:1,label:'Tank\nNord',unit:'kWh',labelColor:'#123456',unitColor:'#654321',scaleDigits:2,multilineLabel:true,enabledPropertyGroups:{'gauge-details':true}};
+    const root=renderGauge(w,doc),all=nodes(root);
+    assert.ok(all.some(n=>n.tag==='tspan' && n.textContent===' kWh' && n.attributes.fill==='#654321'));
+    assert.ok(all.some(n=>n.tag==='tspan' && n.textContent==='12.3'));
+    assert.ok(all.some(n=>n.tag==='text' && /^-?\d+\.\d{2}$/.test(n.textContent)));
+    const caption=all.find(n=>n.className==='gauge-instrument-label');
+    assert.equal(caption.style.color,'#123456');assert.equal(caption.style.whiteSpace,'pre-line');
+  }
+});
+test("ring labels split into safe bounded SVG text lines", () => {
+  const root=renderGauge({...getWidgetDefinition('gauge-rings').defaults,type:'gauge-rings',label:'<b>Nord</b>\nTank',labelColor:'#123456',multilineLabel:true,enabledPropertyGroups:{'gauge-details':true}},doc);
+  assert.ok(nodes(root).some(n=>n.tag==='tspan' && n.textContent==='<b>Nord</b>'));
+  assert.equal(nodes(root).some(n=>n.tag==='b'),false);
+});
 test("all instruments render SVG safely across empty, negative, full and unavailable values", () => {
   for (const definition of getWidgetSets().find(s => s.id === "ha-grafik-gauges").widgets) for (const value of [null, -100, 0, 50, 500, "unavailable"]) {
     const root = renderGauge({ ...definition.defaults, type: definition.type, label: "<script>not markup</script>" }, doc, { value });

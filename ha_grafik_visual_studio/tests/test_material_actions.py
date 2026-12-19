@@ -32,6 +32,9 @@ class MaterialActionTests(unittest.TestCase):
                 self.assertEqual(command['service_data'],data)
                 self.assertEqual(command['target'],{'entity_id':entity})
     def test_selection_and_entity_limits(self):
+        self.assertEqual(self.plan('input_text.x','00123')['service_data'],{'value':'00123'})
+        for value in (123, True, None, 'a', 'abcdef'):
+            with self.assertRaises(ValueError):self.plan('input_text.x',value,{'min':2,'max':5})
         self.assertEqual(self.plan('button.x','PRESS',state='unknown')['service'],'press')
         with self.assertRaises(ValueError):self.plan('button.x','PRESS',state='unavailable')
         self.assertEqual(self.plan('select.x','B',{'options':['A','B']})['service_data'],{'option':'B'})

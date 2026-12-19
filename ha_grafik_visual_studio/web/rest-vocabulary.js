@@ -1,5 +1,13 @@
 // DE/EN/FR widget vocabulary; values and technical IDs are never translated.
 const builtinVocabulary=`
+Text-Präfix|Text prefix|Préfixe du texte
+Text-Suffix|Text suffix|Suffixe du texte
+Beschriftungsdetails|Label details|Détails des libellés
+Bezeichnungsfarbe|Label colour|Couleur du libellé
+Einheitsfarbe|Unit colour|Couleur de l’unité
+Skalen-Nachkommastellen|Scale decimal places|Décimales de l’échelle
+Mehrzeilige Bezeichnung|Multiline label|Libellé multiligne
+text|Text|Texte
 HA Grafik – Spezial|HA Graphics – Special|Graphique HA – Spécial
 HA Grafik – Gauges|HA Graphics – Gauges|Graphique HA – Jauges
 HA Grafik – Datenfluss|HA Graphics – Data flow|Graphique HA – Flux de données

@@ -3,6 +3,21 @@ import assert from "node:assert/strict";
 import { technicRoomBindings, technicRoomRows, technicRoomUrl, renderTechnicRoom, closeTechnicRoom, syncTechnicRoom } from "../web/technic-room.js";
 const widget = { id: "room", roomName: "Wohnzimmer", rowCount: 2, rowLabel1: "Temperatur", rowEntityId1: "sensor.temperature", decimals1: 1, unit1: "°C", valueType2: "bool", rowLabel2: "Fenster", rowEntityId2: "binary_sensor.window", extraEntityIds2: "binary_sensor.door, binary_sensor.window", trueText2: "Offen", falseText2: "Geschlossen" };
 const states = { "sensor.temperature": { state: "21.56" }, "binary_sensor.window": { state: "off" }, "binary_sensor.door": { state: "on" } };
+
+test("literal text preserves leading zeros, accents and markup as text in both row renderers", () => {
+  const w = { rowCount: 1, rowEntityId1: "sensor.text", valueType1: "text", prefix1: "[", suffix1: "]" };
+  for (const raw of ["00123", "Étage <b>Nord</b>", "", "  espace  ", 0, false]) {
+    assert.equal(technicRoomRows(w, { "sensor.text": { state: raw } })[0].text, `[${raw}]`);
+  }
+  for (const raw of [null, undefined, "unknown", "UNAVAILABLE", {}]) assert.equal(technicRoomRows(w, { "sensor.text": { state: raw } })[0].text, "—");
+});
+
+test("Boolean row matching accepts ON/OFF case and whitespace without treating unknown as false", () => {
+  const w = { rowCount: 1, rowEntityId1: "sensor.bool", valueType1: "bool" };
+  for (const raw of ["ON", " On ", "TRUE", 1]) assert.equal(technicRoomRows(w, { "sensor.bool": { state: raw } })[0].text, "Ein");
+  for (const raw of ["OFF", " off ", "FALSE", 0]) assert.equal(technicRoomRows(w, { "sensor.bool": { state: raw } })[0].text, "Aus");
+  assert.equal(technicRoomRows(w, { "sensor.bool": { state: "unknown" } })[0].text, "—");
+});
 test("numeric formatting and Boolean AND/OR use all declared live bindings", () => {
   assert.deepEqual(technicRoomBindings(widget), Object.keys(states));
   const rows = technicRoomRows(widget, states);

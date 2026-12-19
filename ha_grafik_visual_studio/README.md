@@ -1,5 +1,7 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.313:** Technic-Textzeilen, sichere Material-Texteingaben und optionale Gauge-Beschriftungsdetails. [DE/EN/FR: Bedienung und Prüfstand](docs/widget-details-0.1.313.md). 508 Node-/216 Python-Tests und separater Chrome-Test erfolgreich; auf .193 mit echten Texthelfer-Aktionen, gespeicherten Optionen und erhaltenem Originalbestand geprüft.
+
 **Neu in 0.1.312:** Widget-Fehlerisolierung, Runtime-Diagnose und projektweite Browserdienste in DE/EN/FR. [Bedienung und Prüfstand](docs/runtime-health-0.1.312.md). 500 Node-/216 Python-Tests sowie Live-Test auf .193 / HA 2026.12.2 erfolgreich: 192 Typen, Fehlertrennung, Live-Werte und erhaltene Projekte/Optionen. [Aktueller VIS-2-Widget-Abgleich](docs/vis2-widget-review-2026-12-19.md). English: Widget isolation and browser services verified locally/live; own fixtures cleaned up. Français : Isolation et services vérifiés localement et sur .193 ; tests nettoyés.
 
 **Neu in 0.1.311:** Runtime-/Tablet-Fernsteuerung aus HA: Seitenwechsel, Aktualisieren, Neuladen und Textmeldung, mit App-/Browser-Freigabe und nativer HA-Admin-Aktion. [DE/EN/FR: Einrichtung, Grenzen und Prüfstand](docs/runtime-remote-0.1.311.md). 490 Node-/216 Python-Tests und Live-Test auf .193 / HA 2026.12.2 erfolgreich. Projekte und Einstellungen erhalten; beide Freigaben wieder ausgeschaltet. English: HA remote control locally/live verified; permissions disabled afterwards. Français : Télécommande HA vérifiée localement et sur .193 ; autorisations ensuite désactivées.

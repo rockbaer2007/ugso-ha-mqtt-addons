@@ -2,7 +2,10 @@
 import {restText} from './rest-locales.js';
 const count = widget => Math.min(10, Math.max(0, Math.trunc(Number(widget.rowCount) || 0)));
 const extras = (widget, i) => String(widget[`extraEntityIds${i}`] || "").split(",").map(id => id.trim()).filter(Boolean);
-const boolean = value => [true, "true", "on", 1, "1"].includes(value) ? true : [false, "false", "off", 0, "0"].includes(value) ? false : null;
+const boolean = value => {
+  const normalized = typeof value === "string" ? value.trim().toLowerCase() : value;
+  return [true, "true", "on", 1, "1"].includes(normalized) ? true : [false, "false", "off", 0, "0"].includes(normalized) ? false : null;
+};
 const bounded = (value, fallback, min, max) => Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
 export function technicRoomBindings(widget) {
   return [...new Set(Array.from({ length: count(widget) }, (_, n) => [widget[`rowEntityId${n + 1}`], ...(widget[`valueType${n + 1}`] === "bool" ? extras(widget, n + 1) : [])]).flat().filter(Boolean))];
@@ -17,6 +20,10 @@ export function technicRoomRows(widget, states = {}, locale = "de") {
       const value = values.includes(null) ? null : widget[`logic${i}`] === "or" ? values.some(Boolean) : values.every(Boolean);
       if (value !== null) text = widget[`${value ? "true" : "false"}Text${i}`] || (locale === "de" ? value ? "Ein" : "Aus" : value ? "On" : "Off");
       color = widget[`${value ? "true" : "false"}Color${i}`] || "#c8e6e3";
+    } else if (widget[`valueType${i}`] === "text") {
+      if (["string", "number", "boolean"].includes(typeof raw) && !["unknown", "unavailable"].includes(String(raw).trim().toLowerCase())) {
+        text = `${widget[`prefix${i}`] || ""}${raw}${widget[`suffix${i}`] || ""}`;
+      }
     } else if ((typeof raw === "number" || typeof raw === "string" && raw.trim() !== "") && Number.isFinite(Number(raw))) {
       text = Number(raw).toLocaleString(locale, { minimumFractionDigits: bounded(widget[`decimals${i}`], 1, 0, 6), maximumFractionDigits: bounded(widget[`decimals${i}`], 1, 0, 6) });
       if (widget[`unit${i}`]) text += ` ${widget[`unit${i}`]}`;

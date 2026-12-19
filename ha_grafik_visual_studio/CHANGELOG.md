@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.313 — Technic, Material und Gauges
+
+- Technic 1.6.2: Textzeilen mit Präfix/Suffix und ON/OFF ohne Unterscheidung der Großschreibung. Additive Paketaktualisierung mit unveränderten bisherigen Feldern und Standardwerten.
+- Material: Textziele behalten Ziffernfolgen und Exponentialschreibweise als Text, auch bei Zahlentastatur; Zahlenziele akzeptieren Dezimalzahlen, leere Werte werden nicht zu Null. Browservalidierung und serverseitige Textlängengrenzen.
+- Optionale, zunächst deaktivierte Gauge-Beschriftungsdetails: Farben, Zeilenumbrüche und unabhängige Skalenpräzision. Bestehende Darstellung und Industrial-Gehäuse bleiben erhalten.
+- Lokal: 508 Node-/216 Python-Tests und ein separater echter Chrome-Test erfolgreich. Live .193 / HA2026.12.2: 732.94 MB full backup, real helper writes 00123/1e3, automatic Technic updates, ON, optional gauge colours/line breaks/scale precision and disabled fallback, editor save and unchanged original project/options verified. Own project exported/soft-deleted and package inventory restored; no device switching/Core restart.
+
 ## 0.1.312 — Widget-Fehlerisolierung und projektweite Dienste
 
 - Fehlergrenzen für Initialisierung, Bindungen, Darstellung und Host-Uhren; kompakte Fehlerkachel, manuelle Wiederholung und begrenzte Diagnose ohne Rohfehler. Fehlende Widget-Pakete blockieren Auswahl und Speichern nicht; gespeicherte Daten bleiben erhalten.

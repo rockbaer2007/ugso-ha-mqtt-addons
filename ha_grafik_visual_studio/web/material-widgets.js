@@ -47,7 +47,7 @@ export function materialWritable(w, states, value) {
   if (!known(entry?.state)) return false;
   if (/^(switch|input_boolean)\./.test(w.entityId)) return ['on','off','true','false','1','0'].includes(String(value));
   if (/^(input_number|number)\./.test(w.entityId)) return String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value)>=num(entry.attributes?.min,-Infinity) && Number(value)<=num(entry.attributes?.max,Infinity);
-  if (/^(input_text|text)\./.test(w.entityId)) return String(value).length <= Math.min(255,num(entry.attributes?.max,255));
+  if (/^(input_text|text)\./.test(w.entityId)) return typeof value === 'string' && value.length >= num(entry.attributes?.min,0) && value.length <= Math.min(255,num(entry.attributes?.max,255));
   if (/^(light|fan|cover)\./.test(w.entityId)) return /^(light)\./.test(w.entityId) && ['on','off'].includes(String(value)) || String(value).trim()!=='' && Number.isFinite(Number(value)) && Number(value)>=0 && Number(value)<=100;
   if (/^(button|input_button)\./.test(w.entityId))return value==='PRESS';
   return /^(select|input_select)\./.test(w.entityId) && entry.attributes?.options?.includes(String(value));
@@ -151,7 +151,16 @@ export function renderMaterialWidget(w,doc,context={}) {
 
 function renderInput(root,w,value,states,doc,context,commit) {
   const isSelect=w.materialKind==='select',entry=states[w.entityId],label=element(doc,'label',w.inputLabelText || w.labelText,'material-input-label'),input=element(doc,'input');
-  input.type=['text','number','date','time','password','email','url','tel'].includes(w.inputType)?w.inputType:'text';input.value=known(value)?String(value):'';input.id=`material-input-${w.id}`;label.htmlFor=input.id;input.maxLength=Math.max(1,count(w.maxLength,255));input.readOnly=isSelect || w.readOnly || Boolean(w.entityAttribute);
+  const textTarget=/^(input_text|text)\./.test(w.entityId || '');
+  // A numeric keyboard is a presentation choice, never permission to coerce a text helper.
+  input.type=textTarget && w.inputType==='number'?'text':['text','number','date','time','password','email','url','tel'].includes(w.inputType)?w.inputType:'text';
+  if(textTarget && w.inputType==='number')input.inputMode='decimal';
+  if(input.type==='number') {
+    input.step='any';
+    if(Number.isFinite(entry?.attributes?.min))input.min=String(entry.attributes.min);
+    if(Number.isFinite(entry?.attributes?.max))input.max=String(entry.attributes.max);
+  }
+  input.value=known(value)?String(value):'';input.id=`material-input-${w.id}`;label.htmlFor=input.id;input.maxLength=Math.min(Math.max(1,count(w.maxLength,255)),Math.max(1,num(entry?.attributes?.max,255)));input.readOnly=isSelect || w.readOnly || Boolean(w.entityAttribute);
   if(w.inputMask){input.pattern=String(w.inputMask).slice(0,255).split('').map(char=>char==='#'?'[0-9]':char==='A'?'[A-Za-z]':char==='*'?'[A-Za-z0-9]':char.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('');input.title=context.text('Eingabemaske')+': '+w.inputMask;}
   input.disabled=!context.runtime || w.entityId && (!known(entry?.state) || !/^(input_text|text|input_number|number|select|input_select)\./.test(w.entityId)) || on(states[w.lockEntityId]?.state);
   input.setAttribute('aria-label',w.inputLabelText || w.labelText);label.style.color=w.inputLabelColor || 'inherit';label.style.fontSize=`${num(w.inputLabelFontSize,16)}px`;label.style.fontFamily=w.inputLabelFontFamily || 'inherit';label.style.transform=`translate(${num(w.inputTranslateX)}px,${num(w.inputTranslateY)}px)`;
@@ -182,9 +191,9 @@ function renderInput(root,w,value,states,doc,context,commit) {
     const toggle=element(doc,'button',null,'material-menu-toggle');toggle.type='button';toggle.setAttribute('aria-label',context.text('Menü öffnen'));toggle.disabled=input.disabled || w.readOnly;toggle.append(icon(doc,w.collapseIcon,w.collapseIconSize,w.collapseIconColor,context));toggle.addEventListener('click',()=>menu.hidden?show():hide());line.append(toggle);input.addEventListener('click',show);input.addEventListener('input',show);
     root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget))hide();});
   }
-  const validInput=()=>{if(!w.inputMask || input.checkValidity())return true;input.reportValidity();return false;};
-  input.addEventListener('input',updateCounter);input.addEventListener('change',()=>{if(!validInput())return;if(w.materialKind==='input' || w.materialKind==='autocomplete' && w.inputMode==='write'){const match=items.find(item=>item.text===input.value || item.value===input.value);void commit(match?match.value:input.type==='number'?Number(input.value):input.value);}else if(!items.some(item=>item.text===input.value || item.value===input.value))input.value=items.find(item=>item.value===String(value))?.text || '';});
-  input.addEventListener('keydown',event=>{if(menu && ['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();if(menu.hidden)show();active=(active+(event.key==='ArrowDown'?1:-1)+shown.length)%shown.length;const rows=[...menu.children];rows.forEach((row,i)=>row.classList.toggle('is-active',i===active));if(rows[active]){input.setAttribute('aria-activedescendant',rows[active].id);rows[active].scrollIntoView({block:'nearest'});}}else if(event.key==='Enter' && menu && !menu.hidden && shown[active]){event.preventDefault();void choose(shown[active]);}else if(event.key==='Escape')hide();else if(event.key==='Enter' && w.materialKind==='input' && validInput())void commit(input.type==='number'?Number(input.value):input.value);});
+  const validInput=()=>{if(input.checkValidity())return true;input.reportValidity();return false;};
+  input.addEventListener('input',updateCounter);input.addEventListener('change',()=>{if(!validInput())return;if(w.materialKind==='input' || w.materialKind==='autocomplete' && w.inputMode==='write'){const match=items.find(item=>item.text===input.value || item.value===input.value);void commit(match?match.value:!w.entityId && input.type==='number'?input.value.trim()===''?NaN:Number(input.value):input.value);}else if(!items.some(item=>item.text===input.value || item.value===input.value))input.value=items.find(item=>item.value===String(value))?.text || '';});
+  input.addEventListener('keydown',event=>{if(menu && ['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();if(menu.hidden)show();active=(active+(event.key==='ArrowDown'?1:-1)+shown.length)%shown.length;const rows=[...menu.children];rows.forEach((row,i)=>row.classList.toggle('is-active',i===active));if(rows[active]){input.setAttribute('aria-activedescendant',rows[active].id);rows[active].scrollIntoView({block:'nearest'});}}else if(event.key==='Enter' && menu && !menu.hidden && shown[active]){event.preventDefault();void choose(shown[active]);}else if(event.key==='Escape')hide();else if(event.key==='Enter' && w.materialKind==='input' && validInput())void commit(!w.entityId && input.type==='number'?input.value.trim()===''?NaN:Number(input.value):input.value);});
   if(w.clearIconShow){const clear=element(doc,'button',null,'material-input-clear');clear.type='button';clear.setAttribute('aria-label',context.text('Text löschen'));clear.disabled=input.disabled || w.readOnly || !materialWritable(w,states,'');clear.append(icon(doc,w.clearIcon,w.clearIconSize,w.clearIconColor,context));clear.addEventListener('click',async()=>{if(await commit('')){input.value='';updateCounter();if(w.openOnClear)show();else hide();}});line.append(clear);}
   if(w.autofocus && context.runtime)queueMicrotask(()=>{if(input.isConnected && doc.activeElement===doc.body)input.focus();});
 }

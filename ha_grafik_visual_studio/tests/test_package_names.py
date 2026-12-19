@@ -24,7 +24,11 @@ class PackageNameTests(unittest.TestCase):
                 current = read_package_zip((ROOT / "packages" / folder / (package_id + ".wg")).read_bytes())
                 self.assertEqual(current["id"], package_id)
                 self.assertEqual(current["name"], name)
-                self.assertEqual(previous["widgets"], current["widgets"])
+                if package_id == 'ugso.technic':
+                    from technic_compat import previous_row_contract
+                    self.assertEqual(previous["widgets"], [previous_row_contract(w) for w in current["widgets"]])
+                else:
+                    self.assertEqual(previous["widgets"], current["widgets"])
                 validate_additive_update(previous, current)
                 legacy = dict(previous, name=previous_name)
                 validate_additive_update(legacy, current)

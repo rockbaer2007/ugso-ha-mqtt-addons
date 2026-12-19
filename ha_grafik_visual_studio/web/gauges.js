@@ -35,6 +35,7 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
     widget = { ...widget };
     for (const key of ["activeColor", "trackColor", "scaleColor", "needleColor", "valueColor", "valueSize", "trackWidth", "roundedCaps"]) delete widget[key];
   }
+  const details = widget.enabledPropertyGroups?.["gauge-details"] === true;
   const model = gaugeValue(widget, states, value), kind = widget.type.slice(6), root = doc.createElement("div");
   root.className = `gauge-instrument gauge-instrument-${kind}`;
   const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -43,11 +44,23 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
   const el = (name, attrs = {}, parent = svg) => { const node = doc.createElementNS("http://www.w3.org/2000/svg", name); for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, val); parent.append(node); return node; };
   const textColor = widget.valueColor || "#fff", track = widget.trackColor || "#33434c", scaleColor = widget.scaleColor || "#dce6eb", active = gaugeColor(widget, model.value), width = clamp(widget.trackWidth, 12, 1, 30);
   const fmt = number => number == null ? "—" : Number(number).toFixed(clamp(widget.digits, 0, 0, 6));
+  const scaleFmt = number => details ? Number(number).toFixed(Math.trunc(clamp(widget.scaleDigits, widget.digits || 0, 0, 6))) : fmt(number);
   const reading = model.valid ? `${fmt(model.value)}${widget.unit ? ` ${widget.unit}` : ""}` : "—";
   const label = String(widget.label || "");
   svg.setAttribute("aria-label", `${label || kind}: ${reading}`);
   const title = el("title"); title.textContent = `${label || kind}: ${reading}`;
   const text = (x, y, content, size = 12, fill = textColor, parent = svg) => { const node = el("text", { x, y, fill, "font-size": size, "font-family": "system-ui, sans-serif", "text-anchor": "middle", "dominant-baseline": "middle" }, parent); node.textContent = content; if (String(content).length > 22) { node.setAttribute("textLength", 200); node.setAttribute("lengthAdjust", "spacingAndGlyphs"); } return node; };
+  const readingText = (x, y, content, size) => {
+    const node = text(x, y, content, size);
+    if (details && widget.unit && model.valid && content.startsWith(fmt(model.value)) && content.includes(` ${widget.unit}`)) {
+      const start = fmt(model.value), suffix = content.slice(start.length + String(widget.unit).length + 1);
+      node.textContent = "";
+      const amount = el("tspan", {}, node); amount.textContent = start;
+      const unit = el("tspan", { fill: widget.unitColor || textColor }, node); unit.textContent = ` ${widget.unit}`;
+      if (suffix) { const extra = el("tspan", {}, node); extra.textContent = suffix; }
+    }
+    return node;
+  };
   const line = (x1, y1, x2, y2, stroke = scaleColor, strokeWidth = 1, parent = svg) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": strokeWidth }, parent);
   const arc = (radius, start, sweep, stroke, strokeWidth = width, parent = svg) => sweep > 0 && el("path", { d: radialArc(120, radius, start, sweep), fill: "none", stroke, "stroke-width": strokeWidth, "stroke-linecap": widget.roundedCaps === false ? "butt" : "round" }, parent);
   const sweep = clamp(widget.sweepAngle, 240, 30, 360), start = 180 + (360 - sweep) / 2 + (finite(widget.rotation) ?? 0);
@@ -60,8 +73,8 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
     const major = Math.trunc(clamp(widget.majorTicks, 5, 1, 20)), minor = Math.trunc(clamp(widget.minorTicks, 4, 0, 10)) + 1;
     for (let i = 0; i <= major * minor; i++) {
       const f = i / (major * minor), main = i % minor === 0;
-      if (radial) { const a = point(87, start + sweep * f), b = point(main ? 77 : 82, start + sweep * f); line(a.x, a.y, b.x, b.y, scaleColor, main ? 2 : 1, parent); if (main) { const p = point(66, start + sweep * f); text(p.x, p.y, fmt(model.min + f * (model.max - model.min)), 9, scaleColor, parent); } }
-      else { const y = kind === "thermometer" ? 172 - f * 134 : widget.tankShape === "horizontal" ? 174 - f * 107 : 197 - f * 165; line(161, y, main ? 174 : 169, y, scaleColor, main ? 2 : 1, parent); if (main) text(194, y, fmt(model.min + f * (model.max - model.min)), 9, scaleColor, parent); }
+      if (radial) { const a = point(87, start + sweep * f), b = point(main ? 77 : 82, start + sweep * f); line(a.x, a.y, b.x, b.y, scaleColor, main ? 2 : 1, parent); if (main) { const p = point(66, start + sweep * f); text(p.x, p.y, scaleFmt(model.min + f * (model.max - model.min)), 9, scaleColor, parent); } }
+      else { const y = kind === "thermometer" ? 172 - f * 134 : widget.tankShape === "horizontal" ? 174 - f * 107 : 197 - f * 165; line(161, y, main ? 174 : 169, y, scaleColor, main ? 2 : 1, parent); if (main) text(194, y, scaleFmt(model.min + f * (model.max - model.min)), 9, scaleColor, parent); }
     }
   };
   const from = widget.fromZero && model.valid ? Math.min(1, Math.max(0, -model.min / (model.max - model.min))) : 0;
@@ -88,8 +101,8 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
       else arc(94, start + sweep * Math.min(from, fraction), sweep * Math.abs(fraction - from), active);
     }
     if (widget.showTarget && targetFraction != null) { const a = point(83, start + sweep * targetFraction), b = point(106, start + sweep * targetFraction); line(a.x, a.y, b.x, b.y, widget.targetColor || "#ffca28", 3); }
-    if (widget.showValue !== false) text(120, kind === "radial" ? 163 : 166, reading, clamp(widget.valueSize, 22, 8, 48));
-    if (kind !== "radial" && widget.showMinMax !== false && model.valid) { text(34, 203, fmt(model.min), 11); text(206, 203, fmt(model.max), 11); }
+    if (widget.showValue !== false) readingText(120, kind === "radial" ? 163 : 166, reading, clamp(widget.valueSize, 22, 8, 48));
+    if (kind !== "radial" && widget.showMinMax !== false && model.valid) { text(34, 203, scaleFmt(model.min), 11); text(206, 203, scaleFmt(model.max), 11); }
   } else if (kind === "compass") {
     const heading = compassHeading(widget, model.value), dial = el("g", { transform: `rotate(${widget.rotateDial && heading != null ? -heading : 0} 120 120)` });
     el("circle", { cx: 120, cy: 120, r: 99, fill: track, stroke: scaleColor, "stroke-width": 2 }, dial);
@@ -113,7 +126,14 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
       arc(radius, start, sweep, track, ringWidth); if (ring.value != null && ring.valid) arc(radius, start, sweep * ring.fraction, c, ringWidth);
       if (widget.legend !== "none") { const row = doc.createElement("div"); row.className = "gauge-ring-reading"; row.style.color = c; row.textContent = `${widget[`ringLabel${n}`] || n}: ${ring.valid ? fmt(ring.value) : "—"}${widget[`ringUnit${n}`] ? ` ${widget[`ringUnit${n}`]}` : ""}`; root.append(row); }
     }
-    if (label) text(120, 120, label, 16);
+    if (label) {
+      const node = text(120, 120, label, 16, details ? widget.labelColor || textColor : textColor);
+      if (details && widget.multilineLabel) {
+        const lines = label.split(/\r?\n/).slice(0, 5), size = Math.min(16, 60 / lines.length);
+        node.textContent = "";
+        lines.forEach((value, i) => { const part = el("tspan", { x: 120, y: 120 + (i - (lines.length - 1) / 2) * size, "font-size": size }, node); part.textContent = value; });
+      }
+    }
     root.classList.toggle("gauge-legend-side", widget.legend === "side");
     svg.setAttribute("aria-label", readings.join(", ")); title.textContent = readings.join(", ");
   } else if (kind === "battery") {
@@ -124,7 +144,7 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
     if (available) for (let i = 0; i < cells; i++) { const filled = Math.min(1, Math.max(0, fraction * cells - i)); if (filled) el("rect", { x: 30 + i * cellWidth, y: 77, width: Math.max(0, cellWidth * filled - 2), height: 86, rx: 2, fill: active }, body); }
     const charging = widget.chargingEntityId ? ["on", "true", "charging", "1"].includes(String(states[widget.chargingEntityId]?.state).toLowerCase()) : widget.charging === true;
     if (charging) el("path", { d: "M127 86 L104 123 H119 L111 154 L139 116 H123 Z", fill: widget.chargingColor || "#ffca28", stroke: track, "stroke-width": 1 });
-    if (widget.showValue !== false) text(120, vertical ? 227 : 205, reading, clamp(widget.valueSize, 22, 8, 48));
+    if (widget.showValue !== false) readingText(120, vertical ? 227 : 205, reading, clamp(widget.valueSize, 22, 8, 48));
     root.dataset.charging = String(charging);
   } else if (kind === "linear") {
     const vertical = widget.orientation === "vertical", group = el("g", { transform: vertical ? "" : "rotate(90 120 120)" });
@@ -135,17 +155,17 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
     }
     if (widget.showScale !== false && model.valid) {
       const major = Math.trunc(clamp(widget.majorTicks, 5, 1, 20)), minor = Math.trunc(clamp(widget.minorTicks, 4, 0, 10)) + 1;
-      for (let n = 0; n <= major * minor; n++) { const f = n / (major * minor), y = 200 - 160 * f, main = n % minor === 0; line(135, y, main ? 146 : 141, y, scaleColor, 1, group); if (main) { const labelGroup = el("g", { transform: vertical ? "" : `rotate(-90 163 ${y})` }, group); text(163, y, fmt(model.min + f * (model.max - model.min)), 10, scaleColor, labelGroup); } }
+      for (let n = 0; n <= major * minor; n++) { const f = n / (major * minor), y = 200 - 160 * f, main = n % minor === 0; line(135, y, main ? 146 : 141, y, scaleColor, 1, group); if (main) { const labelGroup = el("g", { transform: vertical ? "" : `rotate(-90 163 ${y})` }, group); text(163, y, scaleFmt(model.min + f * (model.max - model.min)), 10, scaleColor, labelGroup); } }
     }
     if (widget.showTarget && targetFraction != null) { const y = 200 - 160 * targetFraction; line(86, y, 135, y, widget.targetColor || "#ffca28", 3, group); }
-    if (widget.showValue !== false) text(120, 223, reading, clamp(widget.valueSize, 22, 8, 48));
+    if (widget.showValue !== false) readingText(120, 223, reading, clamp(widget.valueSize, 22, 8, 48));
   } else if (kind === "thermometer") {
     el("rect", { x: 97, y: 27, width: 34, height: 154, rx: 17, fill: track, stroke: scaleColor, "stroke-width": 3 });
     el("circle", { cx: 114, cy: 184, r: 28, fill: track, stroke: scaleColor, "stroke-width": 3 });
     if (available) { el("rect", { x: 105, y: 172 - 134 * fraction, width: 18, height: 134 * fraction + 14, rx: 8, fill: active }); el("circle", { cx: 114, cy: 184, r: 20, fill: active }); }
     if (widget.scaleSide !== "left") ticks();
     if (["left", "both"].includes(widget.scaleSide)) { const left = el("g", { transform: "translate(-110 0)" }); ticks(false, left); }
-    if (widget.showValue !== false) text(120, 228, reading, clamp(widget.valueSize, 22, 8, 48));
+    if (widget.showValue !== false) readingText(120, 228, reading, clamp(widget.valueSize, 22, 8, 48));
   } else if (["water", "tank"].includes(kind)) {
     const id = `gauge-clip-${++serial}`, defs = el("defs"), clip = el("clipPath", { id }, defs), shape = widget.tankShape || "cylinder";
     const shapeAttrs = kind === "water" ? { cx: 120, cy: 116, r: 91 } : shape === "horizontal" ? { x: 28, y: 67, width: 183, height: 107, rx: 50 } : { x: 58, y: 32, width: 103, height: 165, rx: shape === "rect" ? 3 : 18 };
@@ -160,9 +180,9 @@ export function renderGauge(widget, doc, { states = {}, value, runtime = false }
       if (kind === "tank" && shape === "cylinder") el("ellipse", { cx: 109.5, cy: 39, rx: 50, ry: 10, fill: "none", stroke: scaleColor, "stroke-width": 2 });
     }
     if (kind === "tank") ticks();
-    if (widget.showValue !== false) text(kind === "water" ? 120 : 110, kind === "water" ? 116 : 218, widget.showPercent && kind === "tank" && available ? `${fmt(model.value)} ${widget.unit || ""} (${Math.round(fraction * 100)}%)` : reading, clamp(widget.valueSize, 22, 8, 48));
+    if (widget.showValue !== false) readingText(kind === "water" ? 120 : 110, kind === "water" ? 116 : 218, widget.showPercent && kind === "tank" && available ? `${fmt(model.value)} ${widget.unit || ""} (${Math.round(fraction * 100)}%)` : reading, clamp(widget.valueSize, 22, 8, 48));
   }
-  if (label && kind !== "rings") { const caption = doc.createElement("div"); caption.className = "gauge-instrument-label"; caption.textContent = label; caption.title = label; root.append(caption); }
+  if (label && kind !== "rings") { const caption = doc.createElement("div"); caption.className = "gauge-instrument-label"; caption.textContent = label; caption.title = label; if (details) { caption.style.color = widget.labelColor || textColor; caption.style.whiteSpace = widget.multilineLabel ? "pre-line" : "normal"; caption.style.overflowWrap = "anywhere"; } root.append(caption); }
   root.dataset.value = model.value == null ? "" : String(model.value);
   root.dataset.fraction = String(fraction);
   return root;

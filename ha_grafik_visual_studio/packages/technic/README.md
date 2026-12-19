@@ -1,4 +1,10 @@
-# Technic 1.6.1
+# Technic 1.6.2
+
+Statuszeilen in Raum und Statusliste unterstützen jetzt Text mit eigenem Präfix/Suffix. Ziffernfolgen bleiben unverändert; ON/OFF wird unabhängig von Großschreibung erkannt. Bestehende Zahlen-/Bool-Zeilen und CSS bleiben erhalten.
+
+EN: Room/status-list rows support literal text and prefixes/suffixes, preserving leading zeros. ON/OFF is case-insensitive; existing numeric/Boolean rows remain unchanged.
+
+FR : Les lignes de pièce/liste acceptent du texte avec préfixe/suffixe et conservent les zéros initiaux. ON/OFF ignore la casse ; les lignes numériques/booléennes existantes sont conservées.
 
 Inspiriert von den ioBroker-Technic-Widgets von Sefina-DS:
 https://github.com/Sefina-DS/ioBroker.vis-2-widgets-technic

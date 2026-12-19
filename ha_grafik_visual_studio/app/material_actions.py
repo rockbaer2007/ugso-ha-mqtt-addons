@@ -32,7 +32,9 @@ def material_action(request, entries):
     elif domain in ('input_text', 'text'):
         maximum = attrs.get('max', 255)
         maximum = min(255, maximum) if isinstance(maximum, (int, float)) and not isinstance(maximum, bool) else 255
-        if not isinstance(value, str) or len(value) > maximum:
+        minimum = attrs.get('min', 0)
+        minimum = max(0, minimum) if isinstance(minimum, (int, float)) and not isinstance(minimum, bool) else 0
+        if not isinstance(value, str) or not minimum <= len(value) <= maximum:
             raise ValueError('Der Text überschreitet die Entitätsgrenze.')
         service, data = 'set_value', {'value': value}
     elif domain in ('select', 'input_select'):
