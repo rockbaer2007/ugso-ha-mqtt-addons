@@ -1,4 +1,8 @@
 import { materialText } from './material-locales.js';
+import { FRENCH_UI } from './french-catalog.js';
+import {restText} from './rest-locales.js';
+import {deviceText} from './device-locales.js';
+import {UI_EXTRA} from './ui-extra-locales.js';
 const LANGUAGE_KEY = "ha_grafik_visual_studio_language";
 
 // German is the source language of the editor. Keep saved widget data and user text untouched.
@@ -727,6 +731,7 @@ Object.assign(ENGLISH, {
   "Zahlenwert / Teiler ergibt Zyklen pro Sekunde (0,05 bis 20). Ein aktiver SVG LineBox-Ausgang hat Vorrang vor der gewählten Richtungsquelle; Farbe und Linienart bleiben erhalten.": "Numeric value divided by divisor gives cycles per second (0.05 to 20). An active SVG LineBox output takes priority over the selected direction source; color and line style remain unchanged.",
 });
 
+Object.assign(ENGLISH, Object.fromEntries(Object.entries(UI_EXTRA).map(([source,row])=>[source,row.en])));
 const trackedText = new WeakMap();
 const trackedAttributes = new WeakMap();
 const ATTRIBUTES = ["title", "aria-label", "placeholder", "alt"];
@@ -745,84 +750,110 @@ function homeAssistantLanguage() {
 
 export function getLanguagePreference() {
   const saved = localStorage.getItem(LANGUAGE_KEY);
-  return ["auto", "de", "en"].includes(saved) ? saved : "auto";
+  return ["auto", "de", "en", "fr"].includes(saved) ? saved : "auto";
 }
 
 export function resolveLanguage(preference, homeAssistantLocale) {
-  return preference === "auto" ? (/^de(?:-|$)/i.test(homeAssistantLocale) ? "de" : "en") : preference === "de" ? "de" : "en";
+  if (["de", "en", "fr"].includes(preference)) return preference;
+  const locale = String(homeAssistantLocale || "").match(/^(de|en|fr)(?:-|$)/i)?.[1]?.toLowerCase();
+  return preference === "auto" ? locale || "en" : "en";
 }
 
 function resolvedLanguage() { return resolveLanguage(getLanguagePreference(), homeAssistantLanguage()); }
 
-function translate(source) {
-  if (activeLanguage !== "en") return source;
-  const trimmed = source.trim();
-  let translated = ENGLISH[trimmed];
-  if(!translated){const material=materialText(trimmed,activeLanguage);if(material!==trimmed)translated=material;}
+export const UI_SOURCE_TEXTS = Object.freeze(Object.keys(ENGLISH));
+const canonical = new Map();
+for (const [source, target] of Object.entries(ENGLISH)) if (source !== target && !Object.hasOwn(ENGLISH, target)) canonical.set(target, source);
+for (const [source, target] of Object.entries(FRENCH_UI)) if (source !== target && !Object.hasOwn(ENGLISH, target)) canonical.set(target, source);
+export function translateUI(source, language = "en") {
+  if (typeof source !== "string" || !source) return source;
+  const trimmed = source.trim(), key = Object.hasOwn(ENGLISH, trimmed) ? trimmed : canonical.get(trimmed) || trimmed;
+  const dictionary = language === "fr" ? FRENCH_UI : ENGLISH;
+  const translate = value => translateUI(value, language);
+  let translated = language === "de" ? key : dictionary[key];
+  const fr = language === "fr";
   if (!translated) {
-    const group = trimmed.match(/^(.+): Optionen im Projekt speichern$/);
-    if (group) translated = `${translate(group[1])}: Save options in project`;
+    const entities = key.match(/^(\d+) Entitäten geladen(.*)$/);
+    if (entities) translated = entities[1] + (fr ? " entités chargées" : " entities loaded") + translate(entities[2]);
   }
   if (!translated) {
-    const port = trimmed.match(/^(.+): (Rolle|Berechneten Wert weitergeben)$/);
-    if (port) translated = `${ENGLISH[port[1]] || port[1]}: ${ENGLISH[port[2]]}`;
+    const changes = key.match(/^· (\d+) neu, (\d+) entfernt, (\d+) geändert$/);
+    if (changes) translated = fr ? `· ${changes[1]} ajoutées, ${changes[2]} supprimées, ${changes[3]} modifiées` : `· ${changes[1]} added, ${changes[2]} removed, ${changes[3]} changed`;
+    if (key === "· keine Änderungen") translated = fr ? "· aucun changement" : "· no changes";
   }
   if (!translated) {
-    const item = trimmed.match(/^(Wert|HTML Wert|Stil für|Bild|frames|Tab|Kalender|Farbregel|Spalte|Standardsortierung|Zeilenbedingung|Option|Hintergrundbedingung|Daten) \[(\d+)\]$/);
-    if (item) translated = `${ENGLISH[item[1]] || item[1]} [${item[2]}]`;
+    const group = key.match(/^(.+): Optionen im Projekt speichern$/);
+    if (group) translated = translate(group[1]) + (fr ? ": Enregistrer les options dans le projet" : ": Save options in project");
   }
   if (!translated) {
-    const gauge = trimmed.match(/^(Ring|Farbstufe) (\d+)$/);
-    if (gauge) translated = `${gauge[1] === "Farbstufe" ? "Color level" : "Ring"} ${gauge[2]}`;
+    const group = key.match(/^(.+) vollständig aktivieren oder deaktivieren$/);
+    if (group) translated = translate(group[1]) + (fr ? ": Activer ou désactiver entièrement" : ": Enable or disable completely");
   }
   if (!translated) {
-    const selection = trimmed.match(/^(\d+) Widgets ausgewählt$/);
-    if (selection) translated = `${selection[1]} widgets selected`;
+    const port = key.match(/^(.+): (Rolle|Berechneten Wert weitergeben)$/);
+    if (port) translated = translate(port[1]) + ": " + translate(port[2]);
   }
   if (!translated) {
-    const heading = trimmed.match(/^(.*) — (.+) · (.+)$/);
-    if (heading && ENGLISH[heading[2]]) translated = `${heading[1]} — ${ENGLISH[heading[2]]} · ${heading[3]}`;
+    const item = key.match(/^(Wert|HTML Wert|Stil für|Bild|frames|Tab|Kalender|Farbregel|Spalte|Standardsortierung|Zeilenbedingung|Zellbedingung|Option|Hintergrundbedingung|Daten|Statuszeile) \[(\d+)\]$/);
+    if (item) translated = translate(item[1]) + " [" + item[2] + "]";
   }
   if (!translated) {
-    const lineName = trimmed.match(/^Liniennamen von (.+) bearbeiten$/);
-    if (lineName) translated = `Edit line name of ${lineName[1]}`;
+    const gauge = key.match(/^(Ring|Farbstufe) (\d+)$/);
+    if (gauge) translated = (gauge[1] === "Farbstufe" ? fr ? "Palier de couleur" : "Color level" : fr ? "Anneau" : "Ring") + " " + gauge[2];
   }
   if (!translated) {
-    const points = trimmed.match(/^(\d+) Punkte bearbeiten$/);
-    if (points) translated = `Edit ${points[1]} points`;
+    const selection = key.match(/^(\d+) Widgets ausgewählt$/);
+    if (selection) translated = selection[1] + (fr ? " widgets sélectionnés" : " widgets selected");
   }
   if (!translated) {
-    const files = trimmed.match(/^(\d+) Datei\(en\) ausgewählt$/);
-    if (files) translated = `${files[1]} file(s) selected`;
+    const heading = key.match(/^(.*) — (.+) · (.+)$/);
+    if (heading) translated = heading[1] + " — " + translate(heading[2]) + " · " + heading[3];
   }
   if (!translated) {
-    const copied = trimmed.match(/^(\d+) Widget\(s\) (ausgeschnitten|kopiert|eingefügt|importiert)$/);
-    if (copied) translated = `${copied[1]} widget(s) ${{ ausgeschnitten: "cut", kopiert: "copied", eingefügt: "pasted", importiert: "imported" }[copied[2]]}`;
+    const line = key.match(/^Liniennamen von (.+) bearbeiten$/);
+    if (line) translated = (fr ? "Modifier le nom de ligne de " : "Edit line name of ") + line[1];
   }
   if (!translated) {
-    const state = trimmed.match(/^Zustand: (.+)$/);
-    if (state) translated = `State: ${state[1]}`;
+    const points = key.match(/^(\d+) Punkte bearbeiten$/);
+    if (points) translated = fr ? "Modifier " + points[1] + " points" : "Edit " + points[1] + " points";
   }
   if (!translated) {
-    const entitiesError = trimmed.match(/^Entitäten konnten nicht geladen werden: (.+)$/);
-    if (entitiesError) translated = `Could not load entities: ${ENGLISH[entitiesError[1]] || entitiesError[1]}`;
+    const files = key.match(/^(\d+) Datei\(en\) ausgewählt$/);
+    if (files) translated = files[1] + (fr ? " fichier(s) sélectionné(s)" : " file(s) selected");
   }
   if (!translated) {
-    const filesError = trimmed.match(/^Der HA-www-Ordner ist nicht verfügbar\. Geprüfte Pfade: (.+)\. Prüfe die schreibgeschützte Konfigurationseinbindung\.$/);
-    if (filesError) translated = `The HA www folder is unavailable. Checked paths: ${filesError[1]}. Check the read-only configuration mount.`;
+    const copied = key.match(/^(\d+) Widget\(s\) (ausgeschnitten|kopiert|eingefügt|importiert)$/);
+    if (copied) translated = copied[1] + " widget(s) " + (fr ? {ausgeschnitten:"coupé(s)",kopiert:"copié(s)",eingefügt:"collé(s)",importiert:"importé(s)"} : {ausgeschnitten:"cut",kopiert:"copied",eingefügt:"pasted",importiert:"imported"})[copied[2]];
+  }
+  if (!translated) {
+    const state = key.match(/^Zustand: (.+)$/);
+    if (state) translated = (fr ? "État : " : "State: ") + state[1];
+  }
+  if (!translated) {
+    const error = key.match(/^Entitäten konnten nicht geladen werden: (.+)$/);
+    if (error) translated = (fr ? "Impossible de charger les entités : " : "Could not load entities: ") + translate(error[1]);
+  }
+  if (!translated) {
+    const files = key.match(/^Der HA-www-Ordner ist nicht verfügbar\. Geprüfte Pfade: (.+)\. Prüfe die schreibgeschützte Konfigurationseinbindung\.$/);
+    if (files) translated = fr ? "Dossier HA www indisponible. Chemins vérifiés : " + files[1] + ". Vérifiez le montage de configuration en lecture seule." : "The HA www folder is unavailable. Checked paths: " + files[1] + ". Check the read-only configuration mount.";
+  }
+  if (!translated && language !== "de") {
+    const widget = deviceText(key, language), fallback = restText(key, language);
+    if (widget !== key) translated = widget;
+    else if (fallback !== key) translated = fallback;
   }
   if (!translated) return source;
-  const leading = source.match(/^\s*/)?.[0] || "";
-  const trailing = source.match(/\s*$/)?.[0] || "";
-  return leading + translated + trailing;
+  return (source.match(/^\s*/)?.[0] || "") + translated + (source.match(/\s*$/)?.[0] || "");
 }
+function translate(source) { return translateUI(source, activeLanguage); }
 
 export function uiText(source, values = {}) {
   return translate(source).replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 }
 
 function excluded(element) {
-  if (element.closest("[data-basic-locale], [data-widget-locale]")) return true;
+  if (element.closest("[data-basic-locale], [data-widget-locale], [data-user-content], [data-basic-user-content], [data-studio-user-text]")) return true;
+  if (element.closest("#projects-list .project-row button")) return false;
   if (element.id === "entity-selected-id") return false;
   if (element.classList.contains("empty") && element.closest("#objects-browser, #entities-tree")) return false;
   if (element.closest(".widget-choice-label")) return true;
@@ -831,6 +862,8 @@ function excluded(element) {
 
 function localizeText(node) {
   if (!node.parentElement || excluded(node.parentElement)) return;
+  const option = node.parentElement.closest("option");
+  if (option && !option.hasAttribute("value")) option.setAttribute("value", option.value);
   let record = trackedText.get(node);
   if (!record || node.nodeValue !== record.applied) record = { source: node.nodeValue, applied: node.nodeValue };
   const next = translate(record.source);
@@ -872,8 +905,10 @@ function scheduleLocalization() {
 }
 
 export function setLanguagePreference(preference) {
-  if (!["auto", "de", "en"].includes(preference)) return;
+  if (!["auto", "de", "en", "fr"].includes(preference)) return;
   localStorage.setItem(LANGUAGE_KEY, preference);
+  activeLanguage = resolvedLanguage();
+  document.documentElement.lang = activeLanguage;
   scheduleLocalization();
 }
 

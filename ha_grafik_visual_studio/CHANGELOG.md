@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.321
+
+- Französische App-Oberfläche: Menüs, Dialoge, Palette, Eigenschaften, Hilfen und CSS-Werkzeugleisten; regionale HA-Spracherkennung mit EN-Fallback.
+- Getrennte App-/Widget-Sprache, wörtliche eigene Namen und Daten, stabile Auswahlwerte; alte Grundgerüst-/Object-ID-/Overflow-Texte bereinigt.
+- 551 Node-/225 Python-Tests, Chrome DE/EN/FR und .193 mit vier eigenen Widgets; frische Sicherungen, Projekte und Optionen erhalten, Browserpräferenz wiederhergestellt.
+- Doku DE/EN/FR auf aktuellem Stand; keine Geräteschaltung oder neue Berechtigungen.
+
 ## 0.1.320
 
 - Optionale Zellbedingungen im Interaktiv-Tabellenwidget: bis zu 20 Regeln, gleiche/andere Prüfspalte, Farben und Verläufe; spätere Farbeigenschaften vor früheren und Zellfarben vor Zeilenfarben.

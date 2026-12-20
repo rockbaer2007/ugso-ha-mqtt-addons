@@ -1,5 +1,12 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Abschluss Punkt 15 — 0.1.321
+
+Die französische Studio-Oberfläche ist vollständig ergänzt und mit automatischer DE/EN/FR-Erkennung, Sprachwechseln, Originaldaten und auf .193 geprüft. Alte Beschriftungen präzisiert. Damit sind die bisherigen Punkte 1–15 und die ausgewählten Widgetpack-Erweiterungen abgeschlossen. Externe Pakete/Anbietertexte brauchen eigene Übersetzungen. Historische Befunde unten bleiben als Verlauf erhalten.
+
+[Bedienung, Grenzen und Prüfstand DE/EN/FR](french-ui-0.1.321.md).
+
+
 ## Tabellen-Zellbedingungen 0.1.320 / Cell conditions / Conditions des cellules
 
 Aktueller Abgleich vom 20.12.2026: Inventwo main weiterhin 7b3ae20f9deb210c69d15854d3d4a57ceb5b42da, Release v3.4.2. Geprüft: docs/en/widgets/table-widget.md und src-widgets/src/InventwoWidgetTable.tsx. Alle passenden Zellregeln, spätere Eigenschaften vor früheren, Zellfarben vor Zeilenfarben; eigenständige HA-Implementierung mit Roh-/Formelwerten und sicheren Schwellen bei unknown/unavailable. Kein vollständiger vis-1-Import zugesagt.

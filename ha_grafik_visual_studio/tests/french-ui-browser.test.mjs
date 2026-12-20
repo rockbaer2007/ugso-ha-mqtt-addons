@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const url=process.env.FRENCH_UI_TEST_URL;
+test('French app language, dialogs, user text, values and DE FR EN round trips',{skip:!url},async()=>{
+ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const context=await browser.newContext({locale:'fr-FR',viewport:{width:1500,height:1000}});
+  const page=await context.newPage();page.setDefaultTimeout(15000);const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
+  const project=await(await page.request.get(url+'api/project')).json();let saved;
+  project.name='Speichern';project.settings={...project.settings,autoSave:false,widgetLocale:'auto'};
+  project.pages=project.pages.slice(0,1);project.currentPageId=project.pages[0].id;project.pages[0].name='Einstellungen';
+  project.pages[0].widgets=[{id:'literal',type:'text',name:'Speichern',title:'Einstellungen',captionInitialized:true,textContent:'Speichern',x:10,y:10,width:250,height:100,entityId:'sensor.user_own',textColor:'#ffffff',backgroundColor:'#26313d'}];
+  let originals;
+  await page.route('**/api/project*',r=>{const path=new URL(r.request().url()).pathname;if(r.request().method()==='PUT')saved=r.request().postDataJSON();return r.fulfill({headers:{'X-Project-Revision':'own-test'},json:path.endsWith('/projects')?[{id:'main',name:'Speichern'}]:path.endsWith('/project-library')?{project:saved||project,revision:'own-test',projects:[],versions:[]}:saved||project});});
+  await page.route('**/api/commands',r=>{writes.push(r.request().postDataJSON());return r.fulfill({status:403,json:{error:'No device operations'}});});
+  await page.goto(url);await page.locator('#literal').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),'fr');
+  assert.equal(await page.locator('#settings-menu').innerText(),'Paramètres');
+  assert.ok((await page.locator('#literal').innerText()).includes('Speichern'));
+  assert.equal(await page.locator('#editor-page-tabs').innerText(),'Einstellungen');
+  await page.evaluate(()=>{const select=document.createElement('select');select.id='own-ui-value';const option=document.createElement('option');option.textContent='Speichern';select.append(option);document.body.append(select);});
+  await page.waitForFunction(()=>document.querySelector('#own-ui-value option').textContent==='Enregistrer');
+  assert.equal(await page.locator('#own-ui-value').inputValue(),'Speichern');
+  await page.locator('#save').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('enregistré'));
+  originals=JSON.stringify(saved.pages);
+  await page.locator('#settings-menu').click();await page.locator('#settings-dialog').waitFor();
+  assert.equal(await page.locator('#settings-language option[value=fr]').count(),1);
+  assert.equal(await page.locator('#settings-language').inputValue(),'auto');
+  assert.equal(await page.locator('#settings-idle-page option').first().innerText(),'Einstellungen');
+  assert.equal(await page.locator('#settings-overflow').inputValue(),project.settings.bodyOverflow||'auto');
+  for(const [lang,menu,save]of [['de','Einstellungen','Speichern'],['fr','Paramètres','Enregistrer'],['en','Settings','Save'],['de','Einstellungen','Speichern']]){
+   await page.locator('#settings-language').selectOption(lang);
+   await page.locator('#settings-dialog').getByRole('button',{name:/^(Speichern|Enregistrer|Save)$/}).click();
+   await page.waitForFunction(expected=>document.documentElement.lang===expected,lang);
+   assert.equal(await page.locator('#settings-menu').innerText(),menu);
+   assert.equal(await page.locator('#save').innerText(),save);
+   assert.equal(JSON.stringify(saved.pages),originals);
+   assert.equal(saved.pages[0].widgets[0].entityId,'sensor.user_own');
+   await page.locator('#settings-menu').click();
+  }
+  await page.locator('#settings-language').selectOption('fr');
+  await page.locator('#settings-dialog').getByRole('button',{name:'Speichern',exact:true}).click();
+  await page.waitForFunction(()=>document.documentElement.lang==='fr'&&!document.querySelector('#settings-dialog').open);
+  await page.reload();await page.locator('#literal').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'fr');
+  await page.locator('#palette-search').fill('Valeur saisie');assert.ok(await page.locator('.widget-choice').count()>0);await page.locator('#palette-search').fill('');
+  await page.locator('#literal').click();assert.ok((await page.locator('#properties').innerText()).includes('Speichern'));
+  assert.equal(await page.locator('#widget-finder-toggle').evaluate(e=>e.firstChild.textContent.trim()),'Speichern');
+  assert.equal(await page.locator('#literal [role=separator]').first().getAttribute('aria-label'),'Redimensionner le widget literal sur le bord N');
+  assert.equal(await page.locator('#literal [role=separator]').first().getAttribute('title'),'Faire glisser pour redimensionner');
+  assert.equal(await page.locator('.widget-edit-actions').evaluate(e=>getComputedStyle(e,'::after').content),'"Modifier"');
+  assert.equal(await page.locator('.alignment-toolbar').evaluate(e=>getComputedStyle(e,'::after').content),'"Aligner"');
+  await page.locator('#entities-menu').click();await page.locator('#entities-dialog').waitFor();assert.ok((await page.locator('#entities-dialog').innerText()).includes('Entités'));
+  await page.locator('#entities-close').click();
+  if(process.env.FRENCH_UI_SCREENSHOT)await page.screenshot({path:process.env.FRENCH_UI_SCREENSHOT});
+  await page.setViewportSize({width:390,height:844});assert.equal(await page.locator('#settings-menu').isVisible(),true);
+  assert.equal(writes.length,0);assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});

@@ -81,7 +81,7 @@ import { materialText } from "./material-locales.js";
 import { createMeteoredController } from "./meteored.js";
 const meteored = createMeteoredController();
 const weatherForecastCache = new Map();
-import { getLanguagePreference, setLanguagePreference, startLocalization, uiText } from "./localization.js";
+import { getLanguagePreference, setLanguagePreference, startLocalization, uiText, translateUI } from "./localization.js";
 import { connectionAnimationEntityId, resolveConnectionAnimation, lineboxAnimationSettings, resolveConnectionValueAnimation } from "./connection-animation.js";
 import { dockPointKey, initializeDockPoints, setAllDockPoints, dockPointSelection, OUTPUT_SIDES, outputDockActive, inputDockActive, hasSimpleInput, setInputAnchor, dockPointActive, hasSimpleOutput, setOutputAnchor } from "./dock-points.js";
 import { MATH_ANCHORS, MATH_IDS, mathPortRole, mathBoxResults, mathCalculations, validateMathAssignments, mathLeadPoint, evaluateMathExpression } from "./linebox-math.js";
@@ -341,11 +341,11 @@ const connectionAnchorGroup = { id: "dock-points", label: "Andockpunkte", master
 const commonWidgetGroups = [
   { id: "general", label: "Generell", masterKey: "generalEnabled", defaultEnabled: false, hint: "Gemeinsame Angaben für Auswahl, Suche, Filterung und Darstellung dieses Widgets.", fields: [
     { label: "Name", key: "name" }, { label: "Kommentar", key: "comment" }, { label: "CSS-Klasse", key: "cssClass" },
-    { label: "Filterwort", key: "filterWord" }, { label: "multi-views", key: "multiViews" },
+    { label: "Filterwort", key: "filterWord" }, { label: "Mehrfachansichten (Bestandsdaten)", key: "multiViews" },
     { label: "Inaktiv (gesperrt)", key: "locked", type: "checkbox", default: false },
   ] },
   { id: "visibility", label: "Sichtbarkeit", masterKey: "visibilityEnabled", defaultEnabled: false, hint: "Steuert die Sichtbarkeit anhand eines Home-Assistant-Zustands und optionaler Benutzergruppen.", fields: [
-    { label: "Object ID", key: "visibilityEntityId" },
+    { label: "Home-Assistant-Entität", key: "visibilityEntityId" },
     { label: "Bedingung", key: "visibilityCondition", type: "select", options: ["==", "!=", ">", ">=", "<", "<="] },
     { label: "Wert für die Bedingung", key: "visibilityValue" },
     { label: "Nur für Gruppen", key: "visibilityGroups" },
@@ -1364,6 +1364,12 @@ if (!runtimeMode) setInterval(() => {
   if (settings.autoSave !== false && snapshot !== savedProjectSnapshot && Date.now() - projectChangedAt >= delay && Date.now() >= projectSaveRetryAt) void saveProject(true);
 }, 250);
 
+function paletteLabel(definition, locale = projectWidgetLanguage()) {
+  if (definition.deviceWidget) return deviceLabel(definition.label, locale);
+  if (isRestWidget(definition)) return restText(definition.label, locale);
+  return locale === "fr" ? translateUI(basicText(definition.label, locale), locale) : definition.label;
+}
+
 function renderPalette() {
   hidePaletteHelp();
   const palette = $("#palette");
@@ -1381,7 +1387,7 @@ function renderPalette() {
   for (const set of widgetSets) {
     const setColor = PALETTE_COLORS[set.id] || extraColors[set.id];
     const widgets = search ? set.widgets.filter(definition =>
-      [definition.label, definition.type, set.label, ...(isRestWidget(definition)?[restText(definition.label,projectWidgetLanguage()),restText(set.label,projectWidgetLanguage())]:[]), ...(definition.searchTerms || [])].some(value => String(value || "").toLocaleLowerCase().includes(search))) : set.widgets;
+      [definition.label, paletteLabel(definition), definition.type, set.label, ...(isRestWidget(definition)?[restText(definition.label,projectWidgetLanguage()),restText(set.label,projectWidgetLanguage())]:[]), ...(definition.searchTerms || [])].some(value => String(value || "").toLocaleLowerCase().includes(search))) : set.widgets;
     if (!widgets.length) continue;
     const group = document.createElement("details");
     group.className = "widget-group";
@@ -1412,7 +1418,7 @@ function renderPalette() {
       button.dataset.widgetType = definition.type;
       const label = document.createElement("span");
       label.className = "widget-choice-label";
-      label.textContent = definition.deviceWidget?deviceLabel(definition.label,projectWidgetLanguage()):isRestWidget(definition)?restText(definition.label,projectWidgetLanguage()):definition.label;
+      label.textContent = paletteLabel(definition);
       const preview = document.createElement("span");
       preview.className = "widget-choice-preview";
       preview.dataset.kind = definition.preview?.kind || "symbol";
@@ -1497,9 +1503,8 @@ function renderEditorPageTabs() {
   tabs.replaceChildren();
   tabs.hidden = runtimeMode;
   $("#page-transfer-actions").hidden = runtimeMode || inlineRuntime.busy || Boolean(state.tabEditor);
-  const french = document.documentElement.lang === "fr";
-  $("#page-export").textContent = french ? "Exporter la page" : uiText("Seite exportieren");
-  $("#page-import").textContent = french ? "Importer une page" : uiText("Seite importieren");
+  $("#page-export").textContent = uiText("Seite exportieren");
+  $("#page-import").textContent = uiText("Seite importieren");
   $("#page-layout").textContent=layoutText('title',document.documentElement.lang);
   if (runtimeMode) { stage.removeAttribute("role"); stage.removeAttribute("aria-labelledby"); return; }
   for (const [index, page] of state.project.pages.entries()) {
@@ -1584,6 +1589,7 @@ function renderWidgetFinder() {
   const selected = new Set(state.selectedIds.length ? state.selectedIds : state.selectedId ? [state.selectedId] : []);
   $("#widget-selection-count").textContent = String(page.widgets.length);
   const toggle = $("#widget-finder-toggle");
+  if (selected.size === 1) toggle.dataset.userContent = ""; else delete toggle.dataset.userContent;
   toggle.disabled = page.widgets.length === 0;
   toggle.firstChild.textContent = selected.size === 1 ? `${widgetDisplayName(page.widgets.find(widget => selected.has(widget.id)))} ` : selected.size ? `${selected.size} Widgets ausgewählt ` : page.widgets.length ? "Widgets auswählen " : "Keine Widgets ";
   const list = $("#widget-selector-list");
@@ -1792,7 +1798,7 @@ function renderEntities() {
   const matchingUnassigned = unassigned.filter((entity) => entitySearchMatches(query, entity, state.entityStates[entity.entity_id]));
   if (matchingUnassigned.length) {
     const group = document.createElement("section"); group.className = "entity-tree-group";
-    const heading = document.createElement("h3"); heading.textContent = `Ohne Gerät (${matchingUnassigned.length})`; group.append(heading);
+    const heading = document.createElement("h3"); heading.textContent = `${uiText("Ohne Gerät")} (${matchingUnassigned.length})`; group.append(heading);
     for (const entity of matchingUnassigned) group.append(createEntityRow(entity));
     tree.append(group);
   }
@@ -1914,15 +1920,15 @@ async function renderObjects() {
     const button = document.createElement("button"); button.type = "button"; button.className = "object-folder";
     const folderIcon = document.createElement("img"); folderIcon.src = "icons/folder.svg"; folderIcon.alt = "";
     const folderName = document.createElement("span"); folderName.textContent = folder.name; button.append(folderIcon, folderName);
-    button.title = `Ordner ${folder.name} öffnen`; button.addEventListener("click", () => openObjects(folder.path));
-    const count = document.createElement("span"); count.className = "object-size"; count.textContent = "Ordner";
+    button.title = uiText("Ordner {name} öffnen", {name:folder.name}); button.addEventListener("click", () => openObjects(folder.path));
+    const count = document.createElement("span"); count.className = "object-size"; count.textContent = uiText("Ordner");
     row.append(button, count, document.createElement("span")); browser.append(row);
   }
   const category = $("#files-type-filter").value;
   const visibleFiles = data.files.filter((file) => category === "all" || fileCategory(file.path) === category);
   for (const file of visibleFiles) {
     const row = document.createElement("div"); row.className = "object-row object-file-row";
-    const select = document.createElement("button"); select.type = "button"; select.className = "object-file"; select.title = `Datei ${file.name} auswählen`;
+    const select = document.createElement("button"); select.type = "button"; select.className = "object-file"; select.title = uiText("Datei {name} auswählen", {name:file.name});
     if (fileCategory(file.path) === "image") {
       const image = document.createElement("img"); image.src = file.url; image.alt = ""; image.loading = "lazy"; select.append(image);
     } else {
@@ -4607,8 +4613,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       for (const direction of ["n", "ne", "e", "se", "s", "sw", "w", "nw"]) {
         const handle = document.createElement("span"); handle.className = `resize-handle resize-${direction}`;
         handle.dataset.direction = direction; handle.setAttribute("role", "separator");
-        handle.setAttribute("aria-label", `Widget ${widget.id} an der ${direction.toUpperCase()}-Kante skalieren`);
-        handle.title = "Ziehen zum Ändern der Größe"; element.append(handle);
+        handle.setAttribute("aria-label", uiText("Widget {id} an der {edge}-Kante skalieren", {id:widget.id,edge:direction.toUpperCase()}));
+        handle.title = uiText("Ziehen zum Ändern der Größe"); element.append(handle);
         makeResizable(element, handle, widget);
       }
     }
@@ -4910,7 +4916,7 @@ function openPageSelector(input, multiple = true) {
   const options = [];
   for (const page of multiple ? state.project.pages : [{ id: "", name: "Keine Seite" }, ...state.project.pages]) {
     const label = document.createElement("label"); const check = document.createElement("input"); check.type = multiple ? "checkbox" : "radio"; check.name = "page-choice"; check.checked = selected.has(page.id) || selected.has(page.name);
-    label.append(check, document.createTextNode(page.name)); dialog.append(label); options.push([page.id, check]);
+    if(page.id)label.dataset.userContent="";label.append(check, document.createTextNode(page.id?page.name:uiText(page.name))); dialog.append(label); options.push([page.id, check]);
   }
   const actions = document.createElement("div"); actions.className = "dialog-actions";
   for (const [label, apply] of [["Übernehmen", true], ["Abbrechen", false]]) {
@@ -5255,7 +5261,9 @@ function field(descriptor, widget) {
       : descriptor.options || [];
     for (const item of choices) {
       const option = document.createElement("option"); option.value = typeof item === "string" ? item : item.value;
-      option.textContent = typeof item === "string" ? item : item.label; input.append(option);
+      option.textContent = typeof item === "string" ? item : item.label;
+      if (["page", "widget", "collector", "connection"].includes(descriptor.type) && option.value) { option.dataset.userContent = ""; option.dataset.basicUserContent = ""; }
+      input.append(option);
     }
   } else { input = document.createElement("input"); input.type = descriptor.type === "dashboard" ? "text" : descriptor.type || "text"; }
   input.dataset.propertyKey = descriptor.key;
@@ -6215,7 +6223,7 @@ function openSettingsDialog() {
   $("#settings-refresh-return").checked=settings.refreshOnReturn!==false;
   $("#settings-idle-seconds").value=settings.idleHomeSeconds||0;
   const idlePage=$("#settings-idle-page");idlePage.replaceChildren();
-  for(const page of state.project.pages.filter(page=>page.visible!==false)){const option=document.createElement('option');option.value=page.id;option.textContent=page.name;idlePage.append(option);}idlePage.value=settings.idleHomePageId||'';
+  for(const page of state.project.pages.filter(page=>page.visible!==false)){const option=document.createElement('option');option.value=page.id;option.textContent=page.name;option.dataset.userContent="";idlePage.append(option);}idlePage.value=settings.idleHomePageId||'';
   $("#settings-dark-reconnect").checked = Boolean(settings.darkReconnect);
   $("#settings-debounce").value = settings.debounceMs ?? 200;
   $("#settings-instance").value = settings.browserInstanceId || createRandomId().slice(0, 8);

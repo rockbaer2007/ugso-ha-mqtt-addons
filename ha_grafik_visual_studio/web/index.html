@@ -136,7 +136,7 @@
           <button id="page-import" type="button">Seite importieren</button>
           <button id="page-layout" type="button">Seiteneinstellungen</button>
         </div>
-        <div class="stage-meta-text"><strong id="active-page-name" hidden>main</strong><span id="status" role="status">Grundgerüst – Widgets sind eigene HA-Elemente</span><span id="ha-connection-status" class="ha-connection-status" role="status" data-widget-locale="de">HA …</span></div>
+        <div class="stage-meta-text"><strong id="active-page-name" hidden>main</strong><span id="status" role="status">Editor bereit</span><span id="ha-connection-status" class="ha-connection-status" role="status" data-widget-locale="de">HA …</span></div>
       </div>
       <div class="stage-surface"><div class="stage-scroll"><div class="stage-canvas" id="stage-canvas"><div class="stage" id="stage" aria-label="Visualisierungsfläche"></div></div></div><iframe id="inline-runtime-frame" title="Runtime" hidden></iframe></div>
     </section>
@@ -175,9 +175,9 @@
       </fieldset>
       <fieldset class="settings-group">
         <legend>Sprache</legend>
-        <label>App-Sprache <select id="settings-language"><option value="auto">Automatisch (Home Assistant)</option><option value="de">Deutsch</option><option value="en">English</option></select></label>
+        <label>App-Sprache <select id="settings-language"><option value="auto">Automatisch (Home Assistant)</option><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label>
         <label>Widget-Sprache <select id="settings-widget-locale"><option value="auto">Automatisch (App-Sprache)</option><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label>
-        <p class="property-hint">Bei Automatisch wird Deutsch nur bei deutscher Home-Assistant-Sprache angezeigt, sonst Englisch. Diese Auswahl gilt nur für diesen Browser.</p>
+        <p class="property-hint">Automatisch folgt Home Assistant: Deutsch, Englisch oder Französisch; andere Sprachen verwenden Englisch. Diese Auswahl gilt nur für diesen Browser.</p>
       </fieldset>
       <fieldset class="settings-group">
         <legend>Editor und Andockpunkte</legend>
@@ -199,7 +199,7 @@
       <label>Titel der Runtime <input id="project-title" maxlength="100"></label>
       <label>Favicon / Bildpfad <span class="settings-path-row"><input id="project-favicon" placeholder="/local/icons/dashboard.png"><button id="project-favicon-browse" type="button" title="Datei auswählen">📁</button></span></label>
       <label class="settings-check"><input id="settings-ignore-unloaded" type="checkbox"> Nicht geladene Widgets ignorieren</label>
-      <label>Body overflow <select id="settings-overflow"><option>auto</option><option>hidden</option><option>scroll</option><option>visible</option></select></label>
+      <label>Seitenüberlauf <select id="settings-overflow"><option>auto</option><option>hidden</option><option>scroll</option><option>visible</option></select></label>
       </section>
       <section id="settings-panel-widgets" class="settings-tab-panel" role="tabpanel" aria-labelledby="settings-tab-widgets" hidden>
         <p class="property-hint">Zusätzliche Widget-Pakete mit Schnittstelle 0.1 oder 0.2. Integrierte Widgets bleiben Teil der App.</p>
