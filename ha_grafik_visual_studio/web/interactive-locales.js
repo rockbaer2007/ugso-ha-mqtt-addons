@@ -1,5 +1,12 @@
 import { basicText } from './basic-locales.js';
 const rows=`
+Zellbedingungen|Cell conditions|Conditions des cellules
+Zellbedingung|Cell condition|Condition de cellule
+Anzahl Zellbedingungen|Number of cell conditions|Nombre de conditions de cellule
+Prüfspalte (Schlüssel oder Index ab 0)|Checked column (key or index from 0)|Colonne vérifiée (clé ou indice à partir de 0)
+Zielspalte (leer = Prüfspalte)|Target column (empty = checked column)|Colonne cible (vide = colonne vérifiée)
+Zelltextfarbe|Cell text colour|Couleur du texte de la cellule
+Zellhintergrund (Farbe oder Verlauf)|Cell background (colour or gradient)|Fond de cellule (couleur ou dégradé)
 HA Input|HA Input|Saisie HA
 Segment Clock|Segment clock|Horloge à segments
 Eingabe|Input|Saisie
@@ -255,6 +262,7 @@ export function interactiveLocale(widget,fallback='de'){return ['de','en','fr'].
 export function interactiveText(value,locale='de'){
   if(!value || locale==='de')return value;
   const direct=interactiveVocabulary.get(String(value));if(direct)return direct[locale];
+  const cellIndex=String(value).match(/^Zellbedingung \[(\d+)\]$/);if(cellIndex)return `${interactiveText('Zellbedingung',locale)} [${cellIndex[1]}]`;
   const indexed=String(value).match(/^Zustand \[(\d+)\](?:: (.+))?$/);if(indexed)return `${locale==='fr'?'État':'State'} [${indexed[1]}]${indexed[2]?': '+interactiveText(indexed[2],locale):''}`;
   for(const suffix of [' oben',' rechts',' unten',' links'])if(String(value).endsWith(suffix))return `${interactiveText(value.slice(0,-suffix.length),locale)} ${interactiveText(suffix.trim(),locale)}`;
   for(const suffix of [': Optionen im Projekt speichern',' aktivieren',' vollständig aktivieren oder deaktivieren'])if(String(value).endsWith(suffix))return `${interactiveText(value.slice(0,-suffix.length),locale)}: ${basicText(suffix.trim().replace(/^: /,''),locale)}`;

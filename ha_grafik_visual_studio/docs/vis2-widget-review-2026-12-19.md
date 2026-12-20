@@ -1,5 +1,12 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Tabellen-Zellbedingungen 0.1.320 / Cell conditions / Conditions des cellules
+
+Aktueller Abgleich vom 20.12.2026: Inventwo main weiterhin 7b3ae20f9deb210c69d15854d3d4a57ceb5b42da, Release v3.4.2. Geprüft: docs/en/widgets/table-widget.md und src-widgets/src/InventwoWidgetTable.tsx. Alle passenden Zellregeln, spätere Eigenschaften vor früheren, Zellfarben vor Zeilenfarben; eigenständige HA-Implementierung mit Roh-/Formelwerten und sicheren Schwellen bei unknown/unavailable. Kein vollständiger vis-1-Import zugesagt.
+
+[Bedienung, Grenzen und lokale/native Testergebnisse DE/EN/FR](table-cells-0.1.320.md). Die bisher vorgeschlagenen Widgetpack-Erweiterungen sind damit abgeschlossen. Vollständige FR-Studio-Oberfläche bleibt ein separates offenes Vorhaben. Die folgenden älteren Befunde sind historische Stände.
+
+
 ## Input und Segment-Uhr: erneuter Vergleich 20.12.2026
 
 [Umsetzung, Grenzen und Prüfstand DE/EN/FR](input-segment-0.1.319.md). Input und Segment-Uhr sind mit 0.1.319 umgesetzt. Tabellen-Zellbedingungen bleiben offen. Die folgenden älteren Befunde sind historische Vergleichsstände.

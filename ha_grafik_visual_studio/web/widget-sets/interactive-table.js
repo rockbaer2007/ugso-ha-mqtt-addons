@@ -6,6 +6,14 @@ const select = (label, key, options) => ({ label, key, type: "select", default: 
 const align = [["left", "Links"], ["center", "Mitte"], ["right", "Rechts"]], direction = [["asc", "Aufsteigend"], ["desc", "Absteigend"]];
 export function tableEntryGroups(widget) {
   return [
+    ...Array.from({ length: tableCount(widget.countCellConditions, 20) }, (_, i) => ({ id: `table-cell-condition-${i + 1}`, label: `Zellbedingung [${i + 1}]`, defaultEnabled: true, fields: [
+      {label: "Prüfspalte (Schlüssel oder Index ab 0)", key: `cellConditionKey${i + 1}`},
+      select("Vergleichsoperator", `cellConditionOperator${i + 1}`, [["===", "Gleich"], ["!=", "Ungleich"], [">", "Größer"], ["<", "Kleiner"], [">=", "Größer gleich"], ["<=", "Kleiner gleich"]]),
+      {label: "Vergleichswert", key: `cellConditionValue${i + 1}`},
+      {label: "Zielspalte (leer = Prüfspalte)", key: `cellConditionTarget${i + 1}`},
+      color("Zelltextfarbe", `cellConditionColor${i + 1}`),
+      {label: "Zellhintergrund (Farbe oder Verlauf)", key: `cellConditionBackground${i + 1}`},
+    ] })),
     ...Array.from({ length: tableCount(widget.countColumns) }, (_, i) => { const n = i + 1; return { id: `interactive-column-${n}`, label: `Spalte [${n}]`, defaultEnabled: true, fields: [
       check("Spalte ausblenden", `columnHidden${n}`), { label: "Schlüssel", key: `columnKey${n}` }, { label: "Formel", key: `columnFormula${n}` }, { label: "Titel", key: `columnTitle${n}` }, number("Spaltenbreite (px, 0 = automatisch)", `columnWidth${n}`, 2000), { label: "Präfix", key: `columnPrefix${n}` }, { label: "Suffix", key: `columnSuffix${n}` }, { label: "Platzhalter", key: `columnPlaceholder${n}` },
       select("Titel ausrichten", `columnTitleAlign${n}`, align), select("Inhalt ausrichten", `columnContentAlign${n}`, align), select("Format", `columnValueFormat${n}`, [["text", "Text"], ["number", "Zahl"], ["boolean", "Boolean"], ["datetime", "Datum/Uhrzeit"], ["image", "Bild"], ["url", "URL"], ["ip", "IP-Adresse"]]),
@@ -25,5 +33,6 @@ export const interactiveTableDefinition = {
     { label: "Sortierung", fields: [{ label: "Standard-Sortierspalte", key: "defaultSortColumn" }, select("Standard-Sortierreihenfolge", "defaultSortOrder", direction), check("Mehrspaltensortierung", "multiSort"), { ...number("Anzahl Standardsortierungen", "countDefaultSortColumns", 20), refreshProperties: true }] },
     { label: "Zeilenbedingungen", fields: [{ ...number("Anzahl der Bedingungen", "countRowConditions", 20), refreshProperties: true }] },
     ...TABLE_STYLE_GROUPS.map(([, reference, keys], i) => ({ label: `CSS Tabelle – ${["Darstellung", "Rahmenradius", "Rahmen", "Äußerer Schatten"][i]}`, css: true, defaultEnabled: true, fields: [{ label: "Vom Widget", key: reference, type: "widget", widgetType: "interactive-table" }, ...keys.map(key => key === "borderStyle" ? select("Rahmenstil", key, [["none", "Keiner"], ["solid", "Durchgezogen"], ["dashed", "Gestrichelt"], ["dotted", "Gepunktet"], ["double", "Doppelt"]]) : /Color|background/.test(key) ? color(styleLabels[key], key) : number(styleLabels[key], key, 200, /Shadow(X|Y|Size)$/.test(key) ? -100 : 0))] })),
+    { id: "table-cell-conditions", label: "Zellbedingungen", masterKey: "cellConditionsEnabled", defaultEnabled: false, fields: [{ ...number("Anzahl Zellbedingungen", "countCellConditions", 20), refreshProperties: true }] },
   ],
 };

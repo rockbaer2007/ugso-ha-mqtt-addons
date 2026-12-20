@@ -96,6 +96,41 @@ export function tableRowRule(widget, row, columns) {
   }
   return null;
 }
+// Cell rules are deliberately separate from legacy row comparisons.
+// Evaluate raw/formula values before display formatting; never execute conditions.
+export function tableCellMatches(value, operator, expected) {
+  const scalar = v => typeof v === "string" || typeof v === "number" && Number.isFinite(v) || typeof v === "boolean";
+  if (!scalar(value) || !scalar(expected)) return false;
+  const number = v => typeof v !== "boolean" && String(v).trim() !== "" && Number.isFinite(Number(v));
+  const numbers = number(value) && number(expected);
+  const left = numbers ? Number(value) : String(value), right = numbers ? Number(expected) : String(expected);
+  if (operator === "===" || operator === "==") return left === right;
+  if (operator === "!=") return left !== right;
+  if (!numbers) return false; // unknown/unavailable/empty never satisfy numeric thresholds.
+  return operator === ">" ? left > right : operator === "<" ? left < right : operator === ">=" ? left >= right : operator === "<=" ? left <= right : false;
+}
+export function tableCellRules(widget, row, columns) {
+  const result = new Map();
+  if (widget.cellConditionsEnabled !== true) return result;
+  const resolve = selector => {
+    if (selector === undefined || selector === null || String(selector).trim() === "") return null;
+    const key = String(selector).trim();
+    return columns.find(column => column.key === key) || (/^\d+$/.test(key) ? columns[Number(key)] : null);
+  };
+  const paint = value => typeof value === "string" && value.length <= 512 && !/(?:url\s*\(|image\s*\(|image-set\s*\(|expression\s*\(|var\s*\(|[;{}\\])/i.test(value) ? value.trim() : "";
+  for (let i = 1; i <= tableCount(widget.countCellConditions, 20); i++) {
+    const selector = widget[`cellConditionKey${i}`], source = resolve(selector);
+    const rawKey = typeof selector === "string" ? selector.trim() : String(selector ?? "");
+    if (!source && !Object.hasOwn(row, rawKey)) continue;
+    const value = source ? tableCellValue(widget, source, row) : row[rawKey];
+    if (!tableCellMatches(value, widget[`cellConditionOperator${i}`] || "===", widget[`cellConditionValue${i}`])) continue;
+    const targetValue = widget[`cellConditionTarget${i}`], target = targetValue === undefined || targetValue === null || String(targetValue).trim() === "" ? source : resolve(targetValue);
+    if (!target) continue;
+    const color = paint(widget[`cellConditionColor${i}`]), background = paint(widget[`cellConditionBackground${i}`]);
+    result.set(target.key, { ...result.get(target.key), ...(color ? {color} : {}), ...(background ? {background} : {}) });
+  }
+  return result;
+}
 export const TABLE_STYLE_GROUPS = [
   ["table", "tableStyleFromWidget", ["backgroundHeader", "backgroundOddRow", "backgroundEvenRow", "headerHeight", "columnHeight", "paginationHeight", "headerBorderWidth", "headerBorderColor", "rowBorderWidth", "rowBorderColor"]],
   ["radius", "borderRadiusStyleFromWidget", ["borderRadiusTopLeft", "borderRadiusTopRight", "borderRadiusBottomRight", "borderRadiusBottomLeft"]],
@@ -147,7 +182,7 @@ export function renderInteractiveTable(widget, document, context) {
   }
   const body = make("tbody");
   view.rows.forEach((row, rowIndex) => {
-    const tr = make("tr"), rule = tableRowRule(widget, row, columns);
+    const tr = make("tr"), rule = tableRowRule(widget, row, columns), cellRules = tableCellRules(widget, row, columns);
     tr.style.backgroundColor = rule?.background || styles[rowIndex % 2 === 0 ? "backgroundOddRow" : "backgroundEvenRow"] || "transparent";
     if (rule?.color) tr.style.color = rule.color;
     if (widget.showSumRow && row === view.last) tr.className = "sum-row";
@@ -156,9 +191,13 @@ export function renderInteractiveTable(widget, document, context) {
       cell.style.textAlign = widget[`columnContentAlign${index}`] || "left";
       if (Number(widget[`columnWidth${index}`]) > 0) cell.style.width = `${Number(widget[`columnWidth${index}`])}px`;
       if (rule?.key === column.key && rule.cellColor) cell.style.color = rule.cellColor;
+      const cellRule = cellRules.get(column.key);
+      if (cellRule?.color) cell.style.color = cellRule.color;
+      if (cellRule?.background) cell.style.background = cellRule.background;
       if (column.format === "boolean" && value != null && value !== "") { const checkbox = make("input"); checkbox.type = "checkbox"; checkbox.checked = [true, 1, "1", "true", "on"].includes(value); checkbox.disabled = true; checkbox.setAttribute("aria-label", column.title); checkbox.style.accentColor = widget[`columnBoolean${checkbox.checked ? "Checked" : "Unchecked"}Color${index}`] || "var(--accent)"; cell.append(checkbox); }
       else if (["image", "url"].includes(column.format) && context.safeUrl(text(value), column.format === "image")) { const element = make(column.format === "image" ? "img" : "a"); if (column.format === "image") { element.src = context.safeUrl(text(value), true); element.alt = column.title; element.loading = "lazy"; } else { element.href = context.safeUrl(text(value)); element.textContent = formatted; element.target = ["_blank", "_self", "_parent", "_top"].includes(widget[`columnUrlTarget${index}`]) ? widget[`columnUrlTarget${index}`] : "_blank"; element.rel = "noopener noreferrer"; if (!context.runtime) element.removeAttribute("href"); } cell.append(element); }
       else cell.textContent = formatted;
+      if (cellRule?.color) for (const link of cell.querySelectorAll("a")) link.style.color = "inherit";
       tr.append(cell);
     }
     body.append(tr);

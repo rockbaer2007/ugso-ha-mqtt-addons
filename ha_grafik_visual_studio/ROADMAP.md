@@ -25,4 +25,4 @@ keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
 ## Widgetpack-Vergleich: offene Folgeschritte
 
-- Tabellen-Zellbedingungen gegen den aktuellen Entwicklungsstand prüfen und passend für HA ergänzen.
+Keine weiteren offenen Punkte aus dem bisherigen Widgetpack-Vergleich. Neue Originaländerungen bei Bedarf erneut vergleichen.

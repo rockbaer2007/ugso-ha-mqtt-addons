@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.320
+
+- Optionale Zellbedingungen im Interaktiv-Tabellenwidget: bis zu 20 Regeln, gleiche/andere Prüfspalte, Farben und Verläufe; spätere Farbeigenschaften vor früheren und Zellfarben vor Zeilenfarben.
+- Roh-/Formelwerte statt formatierter Anzeige; nicht verfügbare Zustände erfüllen keine numerische Schwelle. Legacy-Zeilenregeln und Tabellen erhalten.
+- 546 Node-/225 Python-Tests, Chrome DE/EN/FR und .193 mit fünf eigenen Tabellen erfolgreich. Frische Sicherung, Originale erhalten, eigene Tests exportiert/bereinigt; keine Geräteschaltung.
+- Doku DE/EN/FR und aktueller Originalvergleich ergänzt.
+
 ## 0.1.319
 
 - HA Input für native Text-/Zahlen-/Datum-/Uhrzeit-Helfer, ausdrückliche Übernahme, Schreibschutz, Schritt-/Grenzprüfung und serverseitige Rechte.

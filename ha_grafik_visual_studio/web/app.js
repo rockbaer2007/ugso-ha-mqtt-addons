@@ -4221,7 +4221,8 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
       let cache = tableRuntimeCache.get(cacheKey);
       if (!cache || cache.signature !== signature) { cache = { signature, sort: tableDefaultSort(widget), filters: {}, page: 0 }; tableRuntimeCache.set(cacheKey, cache); }
       const source = runtimeMode && widget.entityId ? stringEntityValue(widget, state.entityStates[widget.entityId]) : widget.tableData;
-      const draw = () => content.replaceChildren(renderInteractiveTable(widget, document, { runtime: runtimeMode, source: source ?? [], state: cache, widgets: allProjectWidgets(state.project), t: uiText, locale: document.documentElement.lang || "de", safeUrl, redraw: draw }));
+      const locale = interactiveLocale(widget, projectWidgetLanguage());
+      const draw = () => content.replaceChildren(renderInteractiveTable(widget, document, { runtime: runtimeMode, source: source ?? [], state: cache, widgets: allProjectWidgets(state.project), t: value => interactiveText(value, locale), locale, safeUrl, redraw: draw }));
       draw();
     } else if (widget.type === "table") {
       const tableWrap = document.createElement("div"); tableWrap.className = `widget-table-wrap basic-table-${widget.tableStyle || "legacy"}`;
@@ -5377,7 +5378,7 @@ function field(descriptor, widget) {
   }
   const update = () => {
     if (widget.type === "slider" && descriptor.key === "scaleSteps") input.value = String(sliderScale({ ...widget, scaleSteps: input.value }).count);
-    if (["count", "dataCount", "decimalPlaces", "countEventColorRules", "countCalendarSources", "countColumns", "countDefaultSortColumns", "countRowConditions", "countCustomOptions", "countBgConditions"].includes(descriptor.key) && input.type === "number") { const value = Number(input.value); input.value = String(Math.max(Number(descriptor.min ?? 1), Math.min(Number(descriptor.max ?? 50), Number.isFinite(value) ? Math.trunc(value) : Number(descriptor.default ?? 1)))); }
+    if (["count", "dataCount", "decimalPlaces", "countEventColorRules", "countCalendarSources", "countColumns", "countDefaultSortColumns", "countRowConditions", "countCellConditions", "countCustomOptions", "countBgConditions"].includes(descriptor.key) && input.type === "number") { const value = Number(input.value); input.value = String(Math.max(Number(descriptor.min ?? 1), Math.min(Number(descriptor.max ?? 50), Number.isFinite(value) ? Math.trunc(value) : Number(descriptor.default ?? 1)))); }
     const previousClockMode=isIndustrialClock(widget)?clockMode(widget):null;
     const previousSectionCell=isIndustrialSection(widget)?(widget.height-2*Math.max(0,Math.min(64,Number(widget.housingSpace??1)||0))*(sectionRows(widget)-1))/sectionRows(widget):null;
     widget[descriptor.key] = input.type === "number" || input.type === "range" ? Number(input.value) : input.type === "checkbox" ? input.checked : input.value;
