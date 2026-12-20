@@ -25,5 +25,4 @@ keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
 ## Widgetpack-Vergleich: offene Folgeschritte
 
-- Wetter-/Heizungs-Raumauswahl mit HA-Bereichen.
 - Input, Segment-Uhr und Tabellen-Zellbedingungen zunächst gegen ihren aktuellen Entwicklungsstand prüfen.

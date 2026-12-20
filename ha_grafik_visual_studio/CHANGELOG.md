@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.318
+
+- HA-Bereichsauswahl an Wetter-/Heizungs-Entitätsfeldern, Entitätsbereich vor Gerätebereich, ausdrückliche Auswahl ohne automatische Runtime-Neuzuordnung.
+- DE/EN/FR, Suche, Ohne Bereich, Ladefehler/Neu lesen und fehlende Bereiche. Vorhandene Bindungen und Industrial erhalten.
+- 535 Node-/220 Python-Tests, separater Chrome-Test und .193-Test erfolgreich; Sicherung, Originale erhalten, eigene Tests bereinigt, keine Geräteschaltungen.
+
+
 ## 0.1.317
 
 - Zwei zunächst ausgeschaltete Mediaplayer-Gruppen: Shuffle/Repeat, optionaler Stopp und Titel/Interpret/Album sowie begrenzte Schrift-/Bediengrößen. Alte Widgets und Industrial bleiben erhalten.

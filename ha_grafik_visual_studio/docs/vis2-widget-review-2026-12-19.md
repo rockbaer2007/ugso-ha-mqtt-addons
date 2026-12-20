@@ -1,5 +1,14 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## HA-Bereiche 0.1.318 / HA areas / Zones HA
+
+**DE:** Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen. Siehe / See / Voir [DE/EN/FR](ha-areas-0.1.318.md).
+
+**EN:** Weather/heating selection by HA area. 535 Node/220 Python; Chrome DE/EN/FR; .193 / HA 2026.12.2. Read-only catalog, explicit entity selection; no automatic runtime reassignment. Original project/options preserved; no device switching.
+
+**FR:** Sélection météo/chauffage par zone HA. Siehe / See / Voir [DE/EN/FR](ha-areas-0.1.318.md).
+
+
 ## Mediaplayer-Nachtrag 0.1.317 / Update / Actualisation
 
 **DE:** Original am 20.12.2026 erneut geprüft: master 06b5e8d1e83aa182386fe8eae8011b7a1efe90c0, Release weiterhin v2.20.19. README und `packages/iobroker.vis-2/src-vis/src/Vis/Widgets/Standard/devices/mediaDevice.tsx`: Player-Änderungen #757 weiterhin WORK IN PROGRESS. Eigene HA-Umsetzung mit zunächst ausgeschalteten Gruppen für Shuffle/Repeat, Titel/Interpret/Album und Größen. HA-native Boolean-/Enum-Befehle, serverseitig erneute Fähigkeitsprüfung; keine automatische Migration oder übernommener VIS-2-Code. 531 Node-/220 Python-Tests und separater Chrome-Test erfolgreich. Live auf .193 / HA 2026.12.2 mit zehn eigenen Widgets und vier temporären Mediaplayer-Zuständen geprüft: Speichern/Neuladen, optionale Größen, unveränderte Altansicht, Grundriss-Popup sowie automatische Attributaktualisierung und Ausfall/Wiederverbindung erfolgreich. Alle Testwidgets nur lesend; ungültige Befehle serverseitig abgewiesen. Originalprojekt bytegenau, Optionen und Paketbestand erhalten; eigener Projekt-/Versionsverlauf exportiert und Testobjekte bereinigt. Keine Geräteschaltungen, kein Core-Neustart; .197 unverändert.
@@ -67,9 +76,9 @@ Paketversionen, IDs und Industrial-Gehäuse wurden für diesen Vergleich nicht m
 
 ### Verbleibende Vorschläge aus dem Widgetpack-Vergleich
 
-1. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
+Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen ist mit 0.1.318 abgeschlossen.
 
-Der verbleibende Punkt war beim festgehaltenen Originalvergleich ein Entwicklungsvorschlag. Material-Vorlagen sind mit 0.1.316 und Mediaplayer-Erweiterungen mit 0.1.317 lokal und auf .193 abgeschlossen. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
+Der letzte Vergleichspunkt ist mit 0.1.318 abgeschlossen. Material-Vorlagen sind mit 0.1.316 und Mediaplayer-Erweiterungen mit 0.1.317 lokal und auf .193 abgeschlossen. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
 
 ## English
 

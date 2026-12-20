@@ -19,6 +19,7 @@ import {openProjectStyles,openWidgetStyle,styleText} from './project-styles-edit
 import {materialPresetEligible} from './material-presets.js';
 import {openMaterialPresets,materialPresetText} from './material-presets-editor.js';
 import {openPageGenerator,generatorText} from './page-generator-editor.js';
+import {areaWidget,openAreaPicker,areaText} from './area-picker.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -5301,6 +5302,14 @@ function field(descriptor, widget) {
     picker.disabled = input.disabled;
     picker.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); openEntities(input); });
     row.append(input, picker); wrapper.append(row);
+    if(areaWidget(widget,renderKind)&&!['visibilityEntityId','headingEntityId'].includes(descriptor.key)){
+      const areaButton=document.createElement('button');areaButton.type='button';areaButton.className='property-icon-picker-button';areaButton.textContent='⌂';
+      areaButton.title=areaText('launch',projectWidgetLanguage());areaButton.setAttribute('aria-label',areaButton.title);
+      areaButton.onclick=()=>openAreaPicker({locale:projectWidgetLanguage(),area:widget.haAreaId||'',entity:input.value,
+        domains:widget.deviceKind==='thermostat'?['climate']:renderKind==='technic-temperature'&&descriptor.key==='targetEntityId'?['climate','input_number']:[],
+        apply:({area,entity})=>{if(!input.isConnected||input.disabled)return;recordHistorySnapshot();widget.haAreaId=area;input.value=entity;input.dispatchEvent(new Event('input',{bubbles:true}));void refreshEditorLiveStates();}});
+      row.append(areaButton);
+    }
   } else if (descriptor.previewImage || descriptor.key === "backgroundImage") {
     const row = document.createElement("span"); row.className = "property-input-row"; previewRow = row;
     preview = document.createElement("img"); preview.className = "property-image-preview"; preview.alt = ""; preview.loading = "lazy";
