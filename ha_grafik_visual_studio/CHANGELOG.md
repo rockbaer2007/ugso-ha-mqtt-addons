@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.323
+
+- Material-Anzeigen fordern das ausgewählte HA-Attribut jetzt gezielt bei der gemeinsamen Live-Abfrage an. Beispielsweise werden Sonnenhöhe und Azimut statt eines Platzhalters angezeigt. Änderungen am Attributfeld aktualisieren die Editor-Vorschau sofort.
+- Keine pauschale Übertragung aller Attribute, keine Migration von Projekten und keine Geräteschaltung. Einstellungen und Paketversionen bleiben erhalten.
+- Material displays now request the selected HA attribute during shared live reads and refresh after attribute edits. Les affichages Material demandent désormais l’attribut HA sélectionné et actualisent l’aperçu après sa modification.
+
 ## 0.1.322
 
 - Widget- und Tool-Katalog vergleichen Mindestversionen mit der laufenden App statt mit dem alten festen Wert 0.1.260. Die Version wird bei jedem Katalogladen frisch aus dem vorhandenen Health-Endpunkt gelesen.

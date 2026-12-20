@@ -75,7 +75,7 @@ const renderTechnicStatusList=(...args)=>renderDeferred(statusListRenderer,'rend
 const colorSchemesRenderer=createRendererLoader(()=>import('./material-color-schemes.js'),rendererReady);
 const renderMaterialColorSchemes=(...args)=>renderDeferred(colorSchemesRenderer,'renderMaterialColorSchemes',args);
 import { renderMaterialDialog, materialDialogGroups, syncMaterialDialogs, materialIframeUrl } from "./material-dialog.js";
-import { renderMaterialWidget, materialGroups, materialBindings } from "./material-widgets.js";
+import { renderMaterialWidget, materialGroups, materialBindings, materialAttributes } from "./material-widgets.js";
 import { cleanupMaterialNavigation } from "./material-navigation.js";
 import { materialText } from "./material-locales.js";
 import { createMeteoredController } from "./meteored.js";
@@ -923,6 +923,7 @@ async function fetchEntityStates(ids, extraAttributes = []) {
     const dropdownIds = new Set(widgets.filter(widget => widget.type === "dropdown" && ids.slice(offset, offset + 100).includes(widget.entityId)).map(widget => widget.entityId));
     for(const widget of widgets)if(isIndustrialWeather(widget) && ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ["temperature","temperature_unit","humidity","wind_speed","wind_speed_unit"])query.append("attribute",`${widget.entityId}|${name}`);
     for (const id of dropdownIds) query.append("attribute", `${id}|options`);
+    for (const widget of widgets) if (getWidgetDefinition(widget.type).render?.kind === "material-widget") for (const attribute of materialAttributes(widget)) if (ids.slice(offset, offset + 100).includes(widget.entityId)) query.append("attribute", attribute);
     for(const widget of widgets){
       if(widget.type==='interactive-input'&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['min','max','step','mode','has_date','has_time'])query.append('attribute',`${widget.entityId}|${name}`);
       if(widget.headingStatusEnabled&&ids.slice(offset,offset+100).includes(widget.headingEntityId))for(const name of [widget.headingAttribute||'unit_of_measurement'])query.append('attribute',`${widget.headingEntityId}|${name}`);
@@ -5470,7 +5471,7 @@ function field(descriptor, widget) {
     if (["material-dialog", "material-iframe-dialog"].includes(renderKind) && descriptor.key === "entityId") void refreshEditorLiveStates();
     if (["material-dialog", "material-iframe-dialog"].includes(renderKind) && ["showAdvanced", "showDialogMethod"].includes(descriptor.key)) renderProperties();
     if (renderKind === "material-widget") {
-      if (/EntityId\d*$/.test(descriptor.key)) void refreshEditorLiveStates();
+      if (/EntityId\d*$/.test(descriptor.key) || descriptor.key === "entityAttribute") void refreshEditorLiveStates();
       if (["showAdvanced", "countSelectItems", "listDataMethod", "rowCount", "dataMethod", "dataCount", "countViews", "countTargets", "multiStateMode", "materialLocale", "columns"].includes(descriptor.key)) renderProperties();
     }
     if (["technic-room", "technic-status-list"].includes(renderKind)) { if (/EntityId(s)?\d+$/.test(descriptor.key) || descriptor.key === "rowCount") void refreshEditorLiveStates(); if (descriptor.key === "rowCount") renderProperties(); }

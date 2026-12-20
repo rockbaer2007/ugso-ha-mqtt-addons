@@ -40,7 +40,7 @@ import access_rights
 from runtime_control import RuntimeControl, EVENT as RUNTIME_EVENT
 
 LOG = logging.getLogger("ha-grafik-visual-studio")
-APP_VERSION = "0.1.322"
+APP_VERSION = "0.1.323"
 PORT = int(os.environ.get("HA_GRAFIK_INGRESS_PORT", "8098"))
 DATA_DIR = Path(os.environ.get("HA_GRAFIK_DATA", "/data"))
 APP_DIR = Path(__file__).resolve().parent

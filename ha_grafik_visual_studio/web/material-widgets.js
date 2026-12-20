@@ -17,6 +17,12 @@ export function materialBindings(w) {
   if(['list','icon-list'].includes(w.materialKind))try{const rows=JSON.parse(w.dataJson || '[]');if(Array.isArray(rows))for(const row of rows.slice(0,500))if(row && typeof (row.entityId || row.objectId)==='string')ids.push(row.entityId || row.objectId);}catch { /* Malformed data gets a visible renderer error. */ }
   return [...new Set(ids)];
 }
+// Request only the explicitly configured display attribute; HA state payloads
+// intentionally omit unrequested attributes.
+export function materialAttributes(w) {
+  return /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(w.entityId || '') && typeof w.entityAttribute === 'string' && w.entityAttribute.length > 0 && w.entityAttribute.length <= 128 && !/[\x00-\x1f|]/.test(w.entityAttribute)
+    ? [`${w.entityId}|${w.entityAttribute}`] : [];
+}
 export function materialValue(w, states = {}) {
   const entry = states[w.entityId];
   if(!w.entityAttribute && (['slider','slider-round'].includes(w.materialKind) || w.actionKind==='slider')){
