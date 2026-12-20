@@ -1,5 +1,13 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Material-Nachtrag 0.1.316 / Update / Actualisation
+
+**DE:** Original am 20.12.2026 erneut geprüft: typhosj/Scrounger weiterhin b40dd70bc47b17c65d5bc3b9b4139e4513a01ec7; Presets im README weiterhin WORK IN PROGRESS. Eigene begrenzte HA-Umsetzung mit drei Profilen, schematischer Vorschau, aktiven Gruppen, Bestätigung, einem Undo-Schritt und unveränderten Farben/Entitäten/Aktionen. 523 Node-/216 Python-Tests plus separater Chrome-Test erfolgreich. Live auf .193 / HA 2026.12.2 mit 58 eigenen Widgets erfolgreich; Originalprojekt bytegenau, Optionen und Pakete erhalten, eigene Testobjekte exportiert/bereinigt. Keine Geräteschaltungen. Das bestehende Material-Paket 1.1.0 wird nicht ersetzt.
+
+**EN:** Original rechecked on 20 December 2026: same typhosj/Scrounger commit; README presets remain WORK IN PROGRESS. Original bounded HA implementation: three profiles, schematic preview, active groups, confirmation, one Undo step and preserved colours/entities/actions. 523 Node/216 Python tests plus separate Chrome test passed. Live .193 / HA 2026.12.2 test with 58 own widgets passed; original project bytes, options and packages retained, own test data exported/cleaned up. No device switching. Existing Material package 1.1.0 unchanged.
+
+**FR :** Original revérifié le 20 décembre 2026 : même commit typhosj/Scrounger ; préréglages toujours WORK IN PROGRESS. Réalisation HA originale limitée : trois profils, aperçu schématique, groupes actifs, confirmation, un retour arrière, couleurs/entités/actions conservées. 523 tests Node/216 Python et test Chrome séparé réussis. Test .193 / HA 2026.12.2 avec 58 widgets propres réussi ; projet initial, options et paquets conservés, tests exportés/nettoyés. Aucun appareil commandé. Paquet Material 1.1.0 inchangé.
+
 ## Fortschreibung bis 0.1.315 / Update / Actualisation
 
 **DE:** 0.1.313 erledigt Technic-Textzeilen, Material-Textwerte und optionale Gauge-Details. 0.1.314 ergänzt Interaktiv um acht Effekte, fünf Theme-Vorlagen, Digital-/Flip-Uhren und Rahmen (14 Interaktiv-Typen). Die Haltewert-Rücksetzung war bereits in 0.1.295 umgesetzt. 0.1.315: 72 lokale Gauge-/Energy-Größenfälle und Korrekturen für separate Einspeisung, unbekannte Exportquellen, Attribut-/Einheitenquellen und schmale Energy-Karten. Nach Bestätigung der Fehler in 0.1.314 sind Installation und Abschlusstest mit 39 eigenen Widgets in 0.1.315 auf .193 erfolgreich: Originalprojekte bytegenau, Optionen/Pakete erhalten und eigene Tests bereinigt. Bestandsprojekte, IDs und Statistiken werden nicht migriert.
@@ -51,11 +59,10 @@ Paketversionen, IDs und Industrial-Gehäuse wurden für diesen Vergleich nicht m
 
 ### Verbleibende Vorschläge aus dem Widgetpack-Vergleich
 
-1. Material-Vorlagen mit Vorschau und Schutz bestehender Werte.
-2. HA-Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
-3. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
+1. HA-Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
+2. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
 
-Diese drei Punkte waren beim festgehaltenen Originalvergleich Entwicklungsvorschläge. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
+Die beiden verbleibenden Punkte waren beim festgehaltenen Originalvergleich Entwicklungsvorschläge. Material-Vorlagen sind mit 0.1.316 lokal und auf .193 abgeschlossen. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
 
 ## English
 

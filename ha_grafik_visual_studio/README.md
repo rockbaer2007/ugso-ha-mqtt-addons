@@ -1,5 +1,8 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.316:** Material-Darstellungsvorlagen mit schematischer Vorschau, Bestätigung vorhandener Werte und einem Rückgängig-Schritt. [DE/EN/FR: Bedienung und Prüfstand](docs/material-presets-0.1.316.md). 523 Node-/216 Python-Tests, separater Chrome-Test und Live-Test auf .193 / HA 2026.12.2 mit 58 eigenen Widgets erfolgreich. Originalprojekt, Optionen und Pakete erhalten, eigene Tests exportiert/bereinigt; keine Geräteschaltungen.
+
+
 **Neu in 0.1.315:** Gauge-/Energy-Varianten, korrigierte separate Einspeisung und originale Attribut-/Verlaufsquellen. [DE/EN/FR: Bedienung und Prüfstand](docs/gauge-energy-variants-0.1.315.md). 517 Node-/216 Python-Tests und zwei Chrome-Tests erfolgreich, einschließlich 72 Größenfällen. Live auf .193 / HA 2026.12.2 mit 39 eigenen Widgets geprüft; Originalprojekte, Optionen und Pakete erhalten, Testobjekte bereinigt, keine Geräteschaltungen.
 
 

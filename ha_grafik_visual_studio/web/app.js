@@ -16,6 +16,8 @@ import {resolvePresentation,applyPresentation,resetPresentation,presentationEnti
 import {openPropertyBindings,propertyText} from './property-bindings-editor.js';
 import {STYLE_FIELDS,styleEligible,resolveProjectStyle,projectStyleResolver,validateStyleValues,applyProjectStyle} from './project-styles.js';
 import {openProjectStyles,openWidgetStyle,styleText} from './project-styles-editor.js';
+import {materialPresetEligible} from './material-presets.js';
+import {openMaterialPresets,materialPresetText} from './material-presets-editor.js';
 import {openPageGenerator,generatorText} from './page-generator-editor.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
@@ -5523,6 +5525,16 @@ function renderProperties() {
     button.onclick=()=>openWidgetStyle({project:state.project,widget,locale,apply:assignment=>{recordHistorySnapshot();widget.styleTemplate=assignment;render();}});panel.append(button);
   }
   if (!widget && !["view", "css"].includes(state.propertyTab)) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "Wähle ein Widget aus, um seine Eigenschaften zu bearbeiten."; panel.append(empty); return; }
+  if(widget&&state.propertyTab==='widget'&&materialPresetEligible(widget,getWidgetDefinition(widget.type))){
+    const locale=projectWidgetLanguage(),button=document.createElement('button');button.type='button';button.dataset.widgetLocale=locale;button.textContent=materialPresetText('title',locale);
+    button.onclick=()=>{const ids=new Set(state.selectedIds?.length?state.selectedIds:[widget.id]),selected=page.widgets.filter(item=>ids.has(item.id));
+      const fieldEnabled=(item,key)=>widgetPropertyGroups(item).every((group,index)=>!group.fields.some(field=>field.key===key)||propertyGroupEnabled(item,group,index));
+      openMaterialPresets({widgets:selected,definitionFor:getWidgetDefinition,fieldEnabled,locale,context:{projectStyle:state.project.settings?.materialDesignStyle||'material3',pageTheme:page.page.theme},apply:updated=>{
+        if(page!==currentPage())throw new Error('Page changed');
+        const current=page.widgets.filter(item=>ids.has(item.id));if(JSON.stringify(current)!==JSON.stringify(selected))throw new Error('Selection changed');
+        recordHistorySnapshot();const replacements=new Map(updated.map(item=>[item.id,item]));page.widgets=page.widgets.map(item=>replacements.get(item.id)||item);render();
+      }});};panel.append(button);
+  }
   if (state.propertyTab === "view") {
     const heading = document.createElement("div"); heading.className = "selected-widget-heading"; heading.textContent = "Ansicht / Hintergrund"; panel.append(heading);
     if(!state.tabEditor){const settings=document.createElement('button');settings.type='button';settings.textContent=layoutText('title',document.documentElement.lang);settings.onclick=editPageLayout;panel.append(settings);}

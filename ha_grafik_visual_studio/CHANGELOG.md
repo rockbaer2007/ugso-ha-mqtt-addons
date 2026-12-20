@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.316
+
+- Material: drei eigene Darstellungsprofile mit schematischer Vorschau in DE/EN/FR, Änderungstabelle und expliziter Ersetzungsbestätigung.
+- Nur aktive Gruppen und numerische Felder des installierten Pakets; Farben, Inhalte, Entitäten, Aktionen, Geometrie, Stilzuweisungen und Industrial bleiben erhalten.
+- Auswahlbezogene Entwurfsänderung, ein Undo-Schritt, Schutz vor zwischenzeitlichen Änderungen. Keine Runtime-/HA-Zugriffe durch die Vorschau.
+- Lokal: 523 Node-/216 Python-Tests und ein separater Chrome-Test einschließlich DE/EN/FR, Mobilansicht, Speichern/Neuladen und 49 Paketdefinitionen. Live .193 / HA 2026.12.2 mit 58 eigenen Widgets erfolgreich; Vollsicherung 733,52 MB. Originalprojekt bytegenau, Optionen/Pakete erhalten; eigene Tests exportiert und bereinigt, keine Geräteschaltungen.
+
+
 ## 0.1.315
 
 - Geprüft: 517 Node-/216 Python-Tests, zwei Chrome-Tests mit 72 Größenfällen und Live .193 / HA 2026.12.2 mit 39 eigenen Widgets, automatischen Werten, Einheiten und Recorder-Attributquelle. Vollsicherung 733,23 MB; Originalbestand erhalten, eigene Tests bereinigt, keine Geräteschaltungen.

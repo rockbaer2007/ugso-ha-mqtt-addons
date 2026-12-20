@@ -25,7 +25,6 @@ keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
 ## Widgetpack-Vergleich: offene Folgeschritte
 
-- Material-Vorlagen mit Vorschau und Schutz vorhandener Werte.
 - Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
 - Wetter-/Heizungs-Raumauswahl mit HA-Bereichen.
 - Input, Segment-Uhr und Tabellen-Zellbedingungen zunächst gegen ihren aktuellen Entwicklungsstand prüfen.
