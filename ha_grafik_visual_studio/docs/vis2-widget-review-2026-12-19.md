@@ -67,10 +67,9 @@ Paketversionen, IDs und Industrial-Gehäuse wurden für diesen Vergleich nicht m
 
 ### Verbleibende Vorschläge aus dem Widgetpack-Vergleich
 
-1. HA-Mediaplayer: Shuffle/Repeat, Albuminformationen und optionale Größen.
-2. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
+1. Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen.
 
-Die beiden verbleibenden Punkte waren beim festgehaltenen Originalvergleich Entwicklungsvorschläge. Material-Vorlagen sind mit 0.1.316 lokal und auf .193 abgeschlossen. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
+Der verbleibende Punkt war beim festgehaltenen Originalvergleich ein Entwicklungsvorschlag. Material-Vorlagen sind mit 0.1.316 und Mediaplayer-Erweiterungen mit 0.1.317 lokal und auf .193 abgeschlossen. Vor einer Umsetzung den aktuellen Originalstand erneut prüfen. Input, Segment-Uhr und Tabellen-Zellbedingungen bleiben getrennte Entwicklungsideen. Die ursprünglichen Befunde zu Technic, Material-Texteingaben, Interaktiv und Gauge-Details sind durch 0.1.313/0.1.314 erledigt; die Variantenprüfung und Korrekturen sind in 0.1.315 lokal und auf .193 abgeschlossen. Kein Anspruch auf vollständige Original-/Pixelgleichheit.
 
 ## English
 
