@@ -5,6 +5,7 @@
 - Widget- und Tool-Katalog vergleichen Mindestversionen mit der laufenden App statt mit dem alten festen Wert 0.1.260. Die Version wird bei jedem Katalogladen frisch aus dem vorhandenen Health-Endpunkt gelesen.
 - Pakete für neuere Studio-Versionen bleiben gesperrt. Fehlende, ungültige oder nicht erreichbare Versionsantworten zeigen einen Hinweis in DE/EN/FR; erneutes Laden kann den Fehler beheben.
 - Projekte, Optionen, Paketdefinitionen und Industrial-Gehäuse bleiben unverändert. Keine automatische Paketinstallation oder Geräteschaltung.
+- 551 Node-/226 Python-Tests und gesonderter Chrome-Test DE/EN/FR erfolgreich; auf Pi .179 / HA 2026.12.3 aktualisiert und beide Kataloge geprüft. Frische Vollsicherung, Originalprojekt, Optionen und acht Pakete erhalten.
 
 ## 0.1.321
 

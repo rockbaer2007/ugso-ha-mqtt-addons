@@ -1,5 +1,7 @@
 # Grafik Visual Studio 0.1.322
 
+**Geprüft / Verified / Vérifié:** 551 Node- und 226 Python-Tests sowie ein gesonderter Chrome-Test in DE/EN/FR für beide Kataloge, zukünftige Mindestversionen, Ausfall und Wiederholung. Live-Update 0.1.321 → 0.1.322 auf Pi .179 / HA 2026.12.3 nach Vollsicherung 960747fc (233,69 MB). Beide Kataloge und erneutes Laden erfolgreich, neue `GET /health`-Abfragen im App-Protokoll bestätigt. Originalprojekt und Optionen per Oberfläche verglichen; acht installierte Pakete und deren Versionen erhalten. Keine Geräteschaltung. App-Stichprobe: 0 % CPU, 32,31 MB RAM. English: native update, catalog refresh and preservation verified without device commands. Français : mise à jour, actualisation et conservation vérifiées sans commander d’appareil.
+
 ## DE – Mindestversionen im Paketkatalog
 
 Widget- und Tool-Katalog lesen die Version der laufenden App beim Öffnen und bei **Katalog aktualisieren** aus dem vorhandenen `health`-Endpunkt. Der alte feste Vergleichswert 0.1.260 entfällt. Dadurch werden etwa Kalender, Drucker und Solar bei ausreichend neuer Studio-Version wieder korrekt behandelt. Bereits installierte Pakete behalten ihren Status; Pakete für neuere Studio-Versionen bleiben gesperrt.
