@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.317
+
+- Zwei zunächst ausgeschaltete Mediaplayer-Gruppen: Shuffle/Repeat, optionaler Stopp und Titel/Interpret/Album sowie begrenzte Schrift-/Bediengrößen. Alte Widgets und Industrial bleiben erhalten.
+- Native HA-Dienste mit echten Boolean-/Enum-Werten und erneuter Fähigkeits-/Verfügbarkeitsprüfung auf dem Server. Kein automatischer Wiederholversuch oder optimistischer HA-Zustand.
+- Attributänderungen bei gleichem Wiedergabestatus anzeigen; Grundrissinformationen im Popup, kleine Ansichten mit erreichbarem Inhalt und lesbaren Theme-Bedienelementen.
+- 531 Node-/220 Python-Tests und separater Chrome-Test DE/EN/FR erfolgreich. Frische Vollsicherung .193 733,96 MB; Live auf .193 / HA 2026.12.2 mit zehn eigenen Widgets und vier temporären Mediaplayer-Zuständen geprüft: Speichern/Neuladen, optionale Größen, unveränderte Altansicht, Grundriss-Popup sowie automatische Attributaktualisierung und Ausfall/Wiederverbindung erfolgreich. Alle Testwidgets nur lesend; ungültige Befehle serverseitig abgewiesen. Originalprojekt bytegenau, Optionen und Paketbestand erhalten; eigener Projekt-/Versionsverlauf exportiert und Testobjekte bereinigt. Keine Geräteschaltungen, kein Core-Neustart; .197 unverändert.
+
+
 ## 0.1.316
 
 - Material: drei eigene Darstellungsprofile mit schematischer Vorschau in DE/EN/FR, Änderungstabelle und expliziter Ersetzungsbestätigung.

@@ -1,5 +1,8 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.317:** HA-Mediaplayer mit optionalem Shuffle/Repeat, Titel/Interpret/Album und eigenen Größen. [DE/EN/FR: Bedienung und Prüfstand](docs/media-player-0.1.317.md). Live auf .193 / HA 2026.12.2 mit zehn eigenen Widgets und vier temporären Mediaplayer-Zuständen geprüft: Speichern/Neuladen, optionale Größen, unveränderte Altansicht, Grundriss-Popup sowie automatische Attributaktualisierung und Ausfall/Wiederverbindung erfolgreich. Alle Testwidgets nur lesend; ungültige Befehle serverseitig abgewiesen. Originalprojekt bytegenau, Optionen und Paketbestand erhalten; eigener Projekt-/Versionsverlauf exportiert und Testobjekte bereinigt. Keine Geräteschaltungen, kein Core-Neustart; .197 unverändert.
+
+
 **Neu in 0.1.316:** Material-Darstellungsvorlagen mit schematischer Vorschau, Bestätigung vorhandener Werte und einem Rückgängig-Schritt. [DE/EN/FR: Bedienung und Prüfstand](docs/material-presets-0.1.316.md). 523 Node-/216 Python-Tests, separater Chrome-Test und Live-Test auf .193 / HA 2026.12.2 mit 58 eigenen Widgets erfolgreich. Originalprojekt, Optionen und Pakete erhalten, eigene Tests exportiert/bereinigt; keine Geräteschaltungen.
 
 

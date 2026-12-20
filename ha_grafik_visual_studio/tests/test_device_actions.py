@@ -20,6 +20,8 @@ class DeviceActionTests(unittest.TestCase):
                 with self.subTest(domain=domain, action=action):
                     request={'entity_id':domain+'.test','action':action}
                     if action in ('position','percentage','volume'):request['value']=50
+                    if action == 'shuffle':request['value']=True
+                    if action == 'repeat':request['value']='all'
                     if action=='unlock':request['confirmed']=True
                     command=device_command(request,[self.entry(domain)])
                     self.assertEqual(command['domain'],domain)

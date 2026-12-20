@@ -6,7 +6,8 @@ FEATURES = {
     'cover': {'open_cover': 1, 'close_cover': 2, 'stop_cover': 8, 'position': 4},
     'fan': {'turn_on': 32, 'turn_off': 16, 'percentage': 1},
     'media_player': {'media_play': 16384, 'media_pause': 1, 'media_stop': 4096,
-                     'media_next_track': 32, 'media_previous_track': 16, 'volume': 4},
+                     'media_next_track': 32, 'media_previous_track': 16, 'volume': 4,
+                     'shuffle': 32768, 'repeat': 262144},
     'vacuum': {'start': 8192, 'pause': 4, 'stop': 8, 'return_to_base': 16},
     'lock': {'lock': 0, 'unlock': 0},
 }
@@ -45,6 +46,16 @@ def device_command(request, entries):
             raise ValueError('Expected integer position')
         service, key = {'position': ('set_cover_position', 'position'), 'percentage': ('set_percentage', 'percentage'), 'volume': ('volume_set', 'volume_level')}[action]
         data[key] = value / 100 if action == 'volume' else value
+    elif action == 'shuffle':
+        value = request.get('value')
+        if type(value) is not bool:
+            raise ValueError('Expected boolean shuffle value')
+        service, data = 'shuffle_set', {'shuffle': value}
+    elif action == 'repeat':
+        value = request.get('value')
+        if not isinstance(value, str) or value not in ('off', 'one', 'all'):
+            raise ValueError('Expected repeat mode off, one or all')
+        service, data = 'repeat_set', {'repeat': value}
     else:
         if 'value' in request:
             raise ValueError('Unexpected device value')
