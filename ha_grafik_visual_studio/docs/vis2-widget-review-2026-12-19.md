@@ -1,5 +1,9 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Sieben Paketstände im Katalog abgeglichen — Pi .179
+
+[Paketversionen, additive Prüfung, 94 Widgets auf 15 Seiten und Testgrenzen DE/EN/FR](package-catalog-sync-2026-12-20.md). Die sieben neueren Originalpakete sind im Katalog veröffentlicht und auf .179 geprüft. Studio bleibt bei 0.1.322; Wetter und Heizung bei 1.7.1. Keine Geräte geschaltet; Originalprojekt und Optionen erhalten.
+
 ## Abschluss Punkt 15 — 0.1.321
 
 Die französische Studio-Oberfläche ist vollständig ergänzt und mit automatischer DE/EN/FR-Erkennung, Sprachwechseln, Originaldaten und auf .193 geprüft. Alte Beschriftungen präzisiert. Damit sind die bisherigen Punkte 1–15 und die ausgewählten Widgetpack-Erweiterungen abgeschlossen. Externe Pakete/Anbietertexte brauchen eigene Übersetzungen. Historische Befunde unten bleiben als Verlauf erhalten.
