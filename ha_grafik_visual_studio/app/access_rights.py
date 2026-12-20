@@ -12,7 +12,7 @@ ROLES = {"deny": 0, "view": 1, "operate": 2, "edit": 3}
 ACTION_PATHS = frozenset("/api/" + name for name in (
     "temperature", "widget-action", "device-control", "material-value", "climate-control",
     "universal-color", "light-dimmer", "cover-position", "switch", "helper-value",
-    "select-option", "industrial-value"))
+    "select-option", "industrial-value", "input-value"))
 READ_POSTS = frozenset("/api/" + name for name in (
     "ha-updates", "thermostat-history", "material-history", "energy-history", "energy-statistics"))
 

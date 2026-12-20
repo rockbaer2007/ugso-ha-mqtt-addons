@@ -16,6 +16,7 @@ from threading import Lock, BoundedSemaphore
 from widget_packages import MAX_ZIP_BYTES, list_packages, read_package_zip, validate_additive_update
 from technic_cover import cover_position_command, cover_entry_writable
 from device_actions import device_command
+from input_widgets import input_target, input_command, INPUT_ATTRIBUTES
 from widget_actions import action_command, action_catalog
 from technic_light import light_request, dimmer_commands
 from universal_color import universal_color_command
@@ -317,7 +318,7 @@ def access_checked(method):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HAGrafikVisualStudio/0.1.318"
+    server_version = "HAGrafikVisualStudio/0.1.319"
 
     def access_user(self):
         peer, user_id = self.client_address[0], self.headers.get("X-Remote-User-Id")
@@ -627,7 +628,7 @@ class Handler(BaseHTTPRequestHandler):
             self.color_favorites_request()
             return
         if path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.318"})
+            self.send_json(HTTPStatus.OK, {"status": "ok", "app": "ha_grafik_visual_studio", "version": "0.1.319"})
             return
         if path == '/api/action-targets':
             try:
@@ -1070,6 +1071,26 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(error)})
                 return
             self.send_json(HTTPStatus.OK, {"accepted": True})
+            return
+        if parsed.path == "/api/input-value":
+            if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
+                self.send_json(415, {"error": "JSON required"})
+                return
+            request = self.read_request_json()
+            if request is None:
+                return
+            try:
+                entity = input_target(request)
+                entries = load_home_assistant_states([entity], {entity: INPUT_ATTRIBUTES})
+                command = input_command(request, next((e for e in entries if e.get("entity_id") == entity), None))
+                home_assistant_commands([command])
+            except ValueError as error:
+                self.send_json(400, {"error": str(error)})
+                return
+            except HomeAssistantAPIError:
+                self.send_json(503, {"error": "Input helper request failed"})
+                return
+            self.send_json(200, {"accepted": True})
             return
         if parsed.path in {"/api/helper-value", "/api/select-option", "/api/industrial-value"}:
             if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":

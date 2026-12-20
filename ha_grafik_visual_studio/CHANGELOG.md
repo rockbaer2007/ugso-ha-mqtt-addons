@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.319
+
+- HA Input für native Text-/Zahlen-/Datum-/Uhrzeit-Helfer, ausdrückliche Übernahme, Schreibschutz, Schritt-/Grenzprüfung und serverseitige Rechte.
+- Segment-Uhr mit eigenem Renderer und gemeinsamem Takt; bestehende Digital-/Flip-/Industrial-Widgets erhalten.
+- Originalstand Inventwo 3.4.2 geprüft; 540 Node-/225 Python-Tests, Chrome DE/EN/FR und .193 mit zwölf eigenen Widgets erfolgreich. HA-Schreibaufrufe lokal simuliert; nativ keine Geräteschaltungen.
+- Sicherung, Originale erhalten, eigene Tests exportiert/bereinigt. Doku DE/EN/FR.
+
 ## 0.1.318
 
 - HA-Bereichsauswahl an Wetter-/Heizungs-Entitätsfeldern, Entitätsbereich vor Gerätebereich, ausdrückliche Auswahl ohne automatische Runtime-Neuzuordnung.

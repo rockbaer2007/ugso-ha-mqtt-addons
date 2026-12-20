@@ -20,6 +20,8 @@ import {materialPresetEligible} from './material-presets.js';
 import {openMaterialPresets,materialPresetText} from './material-presets-editor.js';
 import {openPageGenerator,generatorText} from './page-generator-editor.js';
 import {areaWidget,openAreaPicker,areaText} from './area-picker.js';
+import {renderHAInput} from './ha-input.js';
+import {renderSegmentClock,updateSegmentClocks} from './segment-clock.js';
 import {nameOnlyPalette,paletteDescription,deviceMiniature} from './palette-preview.js';
 import {createRecentWidgets,recentWidgetText} from './recent-widgets.js';
 const recentWidgets=createRecentWidgets({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
@@ -922,6 +924,7 @@ async function fetchEntityStates(ids, extraAttributes = []) {
     for(const widget of widgets)if(isIndustrialWeather(widget) && ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ["temperature","temperature_unit","humidity","wind_speed","wind_speed_unit"])query.append("attribute",`${widget.entityId}|${name}`);
     for (const id of dropdownIds) query.append("attribute", `${id}|options`);
     for(const widget of widgets){
+      if(widget.type==='interactive-input'&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['min','max','step','mode','has_date','has_time'])query.append('attribute',`${widget.entityId}|${name}`);
       if(widget.headingStatusEnabled&&ids.slice(offset,offset+100).includes(widget.headingEntityId))for(const name of [widget.headingAttribute||'unit_of_measurement'])query.append('attribute',`${widget.headingEntityId}|${name}`);
       if(getWidgetDefinition(widget.type).deviceWidget&&ids.slice(offset,offset+100).includes(widget.entityId))for(const name of ['friendly_name','unit_of_measurement','supported_features','supported_color_modes','brightness','rgb_color','min_temp','max_temp','target_temp_step','temperature','current_temperature',...deviceAttributes,...(widget.deviceKind==='media'&&widget.mediaExtrasEnabled===true?mediaAttributes:[])])query.append('attribute',`${widget.entityId}|${name}`);
     }
@@ -1192,6 +1195,7 @@ function scheduleLineboxHelperOutputs() {
 }
 
 function renderRuntimeStageWhenReady() {
+  if(document.querySelector('.ha-input[data-editing="true"],.ha-input[data-writing="true"]')){runtimeRenderDeferred=true;return;}
   for(const node of document.querySelectorAll('.device-card'))node.updateDevice?.();
   if(document.querySelector('.device-popup[open],.device-card[data-writing="true"]')||document.activeElement?.closest('.device-controls')){runtimeRenderDeferred=true;return;}
   if (helperWriteQueue.size || document.querySelector(".input-value-control[data-auto-pending='true'], .industrial-gauge[data-dragging='true'], .radial-slider[data-dragging='true'], .technic-light[data-dragging='true'], .technic-temperature[data-dragging='true'], .styled-dropdown.is-open, .material-widget[data-dragging='true'], .material-widget[data-material-editing='true'], .material-widget[data-material-menu-open='true'], .material-widget[data-material-writing='true'], .climate-controls[data-writing='true']") || document.activeElement?.matches(".input-value-control[data-editing='true'], .widget-input[data-editing='true'], .input-value-confirm, input[type='range'][data-dragging='true'], .climate-controls input, .climate-controls select")) {
@@ -1272,13 +1276,13 @@ function setRuntimeStateElement(widget, value) {
   } else if (WRITABLE_TEXT_HELPER.test(widget.entityId)) void writeRuntimeHelperValue(widget.entityId, String(value));
 }
 
-async function writeRuntimeHelperValue(entityId, value, endpoint = "api/helper-value") {
-  stageRuntimeEntityValue(entityId, value);
+async function writeRuntimeHelperValue(entityId, value, endpoint = "api/helper-value",extra={}) {
+  if(endpoint!=="api/input-value")stageRuntimeEntityValue(entityId, value);
   const previous = helperWriteQueue.get(entityId) || Promise.resolve();
   const request = previous.catch(() => {}).then(async () => {
     const response = await fetch(endpoint, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entity_id: entityId, value }),
+      body: JSON.stringify({ entity_id: entityId, value,...extra }),
     });
     if (!response.ok) {
       const payload = await response.json().catch(() => ({}));
@@ -3206,6 +3210,7 @@ function updateRuntimeClocks() {
   }
   updateClockNodes('.universal-clock',updateUniversalClocks);
   updateClockNodes('.interactive-digital-clock',updateDigitalClocks);
+  updateClockNodes('.interactive-segment-clock',updateSegmentClocks);
 }
 function updateClockNodes(selector,update){
   for(const node of document.querySelectorAll(selector)){
@@ -3687,7 +3692,11 @@ function renderStage(surface = null, target = null, surfaceChain = []) {
     const widgetBackgroundImage = safeUrl(widget.backgroundImage);
     content.style.backgroundImage = widgetBackgroundImage ? `url(${JSON.stringify(widgetBackgroundImage)})` : "";
     content.dataset.cardBackgroundImage=content.style.backgroundImage;
-    if (['interactive-clock-digital','interactive-clock-flip'].includes(widget.type)) {
+    if(widget.type==='interactive-input'){
+      content.append(renderHAInput(displayWidget,document,{runtime:runtimeMode,locale:interactiveLocale(widget,projectWidgetLanguage()),entry:()=>state.entityStates[widget.entityId],drafts:inputValueDrafts,key:`ha-input:${state.projectId}:${activePage.id}:${widget.id}`,write:request=>writeRuntimeHelperValue(request.entity_id,request.value,'api/input-value',{input_type:request.input_type})}));
+    } else if(widget.type==='interactive-clock-segment'){
+      content.append(renderSegmentClock(displayWidget,document,{runtime:runtimeMode,locale:interactiveLocale(widget,projectWidgetLanguage())}));
+    } else if (['interactive-clock-digital','interactive-clock-flip'].includes(widget.type)) {
       content.append(renderDigitalClock(displayWidget,document,{flip:widget.type==='interactive-clock-flip',runtime:runtimeMode}));
     } else if (widget.type==='interactive-effects') {
       content.append(renderEffect(displayWidget,document,{states:displayStates,runtime:runtimeMode,standalone:true}));

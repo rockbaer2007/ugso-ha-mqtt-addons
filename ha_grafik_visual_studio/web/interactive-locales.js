@@ -1,5 +1,39 @@
 import { basicText } from './basic-locales.js';
 const rows=`
+HA Input|HA Input|Saisie HA
+Segment Clock|Segment clock|Horloge à segments
+Eingabe|Input|Saisie
+Eingabetyp|Input type|Type de saisie
+Zahl|Number|Nombre
+Uhrzeit|Time|Heure
+Datum und Uhrzeit|Date and time|Date et heure
+Platzhalter|Placeholder|Texte indicatif
+Präfix|Prefix|Préfixe
+Suffix|Suffix|Suffixe
+Maximale Textlänge|Maximum text length|Longueur maximale du texte
+Plus/Minus-Anordnung|Plus/minus layout|Disposition plus/moins
+Getrennt|Separated|Séparé
+Beim Verlassen übernehmen|Apply on blur|Appliquer en quittant le champ
+Führende Null|Leading zero|Zéro initial
+AM/PM anzeigen|Show AM/PM|Afficher AM/PM
+Kleine Sekunden|Small seconds|Petites secondes
+Doppelpunkt blinkt|Blinking colon|Deux-points clignotants
+Datumszeile|Date line|Ligne de date
+Datumsposition|Date position|Position de la date
+Datumsschriftgröße|Date font size|Taille de la date
+Uhrgröße (%)|Clock size (%)|Taille de l’horloge (%)
+Inaktive Segmente|Unlit segments|Segments éteints
+Segmentform|Segment shape|Forme des segments
+Spitz|Pointed|Pointu
+Rechteckig|Rectangular|Rectangulaire
+Segmentdicke|Segment thickness|Épaisseur des segments
+Segmentabstand|Segment gap|Espacement des segments
+Segmentrundung (%)|Segment rounding (%)|Arrondi des segments (%)
+Segmentneigung (°)|Segment slant (°)|Inclinaison des segments (°)
+numeric|Numeric|Numérique
+short|Short|Court
+long|Long|Long
+weekday|Weekday and date|Jour et date
 Schnee|Snow|Neige
 Regen|Rain|Pluie
 Konfetti|Confetti|Confettis

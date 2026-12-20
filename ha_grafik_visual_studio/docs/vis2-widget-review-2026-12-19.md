@@ -1,5 +1,12 @@
 # Widget-Abgleich mit VIS-2 / Widget review / Revue des widgets
 
+## Input und Segment-Uhr: erneuter Vergleich 20.12.2026
+
+[Umsetzung, Grenzen und Prüfstand DE/EN/FR](input-segment-0.1.319.md). Input und Segment-Uhr sind mit 0.1.319 umgesetzt. Tabellen-Zellbedingungen bleiben offen. Die folgenden älteren Befunde sind historische Vergleichsstände.
+
+Referenz: [Inventwo](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/tree/7b3ae20f9deb210c69d15854d3d4a57ceb5b42da), Release v3.4.2. Geprüft: docs/en/widgets/input-widget.md, docs/en/widgets/universal/content-types.md, src-widgets/src/InventwoWidgetInput.tsx und InventwoWidgetUniversal.tsx. Neue Input-/Segment-Funktionen upstream WORK IN PROGRESS. Eigenständige HA-Implementierung, kein kopierter Widget-Code.
+
+
 ## HA-Bereiche 0.1.318 / HA areas / Zones HA
 
 **DE:** Wetter-/Heizungs-Raumauswahl anhand von HA-Bereichen. Siehe / See / Voir [DE/EN/FR](ha-areas-0.1.318.md).

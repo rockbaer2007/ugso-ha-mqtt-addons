@@ -25,4 +25,4 @@ keine pauschale Installationsfreigabe. Die Nummern entsprechen dem Vergleich.
 
 ## Widgetpack-Vergleich: offene Folgeschritte
 
-- Input, Segment-Uhr und Tabellen-Zellbedingungen zunächst gegen ihren aktuellen Entwicklungsstand prüfen.
+- Tabellen-Zellbedingungen gegen den aktuellen Entwicklungsstand prüfen und passend für HA ergänzen.

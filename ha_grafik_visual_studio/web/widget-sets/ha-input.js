@@ -1,0 +1,7 @@
+export const haInputDefinition={type:'interactive-input',label:'HA Input',icon:'⌨',defaults:{width:300,height:150,entityId:'',readOnly:true,inputType:'text',inputStepButtons:'none',inputCommitOnBlur:false,inputPreview:'',backgroundColor:'#202b38',textColor:'#e7ecee'},propertyGroups:[{label:'Eingabe',fields:[
+ {key:'entityId',label:'Home-Assistant-Entität'},{key:'inputType',label:'Eingabetyp',type:'select',refreshProperties:true,options:[{value:'text',label:'Text'},{value:'number',label:'Zahl'},{value:'time',label:'Uhrzeit'},{value:'date',label:'Datum'},{value:'datetime',label:'Datum und Uhrzeit'}]},
+ {key:'readOnly',label:'Schreibgeschützt',type:'checkbox'},{key:'inputLabel',label:'Beschriftung (optional)'},{key:'inputPlaceholder',label:'Platzhalter'},{key:'inputPrefix',label:'Präfix'},{key:'inputSuffix',label:'Suffix'},
+ {key:'inputMaxLength',label:'Maximale Textlänge',type:'number',min:0,max:255},
+ ...[['inputMin','Mindestwert'],['inputMax','Maximalwert'],['inputStep','Schritt'],['inputDecimals','Nachkommastellen']].map(([key,label])=>({key,label,type:'number',showWhen:{key:'inputType',value:'number'}})),
+ {key:'inputStepButtons',label:'Plus/Minus-Anordnung',type:'select',options:[{value:'none',label:'Keine'},{value:'split',label:'Getrennt'},{value:'left',label:'Links'},{value:'right',label:'Rechts'}],showWhen:{key:'inputType',value:'number'}},
+ {key:'inputCommitOnBlur',label:'Beim Verlassen übernehmen',type:'checkbox'},{key:'inputPreview',label:'Vorschau-/Testzustand'}]}]};

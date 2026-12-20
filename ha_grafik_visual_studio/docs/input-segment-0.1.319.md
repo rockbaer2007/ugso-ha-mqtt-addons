@@ -1,0 +1,41 @@
+# Grafik Visual Studio 0.1.319
+
+## HA Input und Segment-Uhr {#input-segment-319}
+
+Neu in **0.1.319** im Set **Interaktiv**: **HA Input** für Text, Zahl, Uhrzeit, Datum sowie Datum und Uhrzeit. Entität auswählen und Schreibschutz bewusst aufheben: Text verwendet `input_text`, Zahlen `input_number`, Kalenderwerte `input_datetime` mit passenden `has_date`/`has_time`-Fähigkeiten. Neue Widgets sind zunächst schreibgeschützt. Ohne Entität bleiben Eingaben lokale Runtime-Testwerte.
+
+**Übernehmen** oder Enter sendet einmal; Escape/**Verwerfen** stellt den letzten Wert wieder her. Optionales Übernehmen beim Verlassen ist standardmäßig aus. Ausstehende Eingaben bleiben beim Hintergrundaktualisieren erhalten; während des Sendens werden doppelte Aufträge blockiert. Fehler erhalten den Entwurf zur ausdrücklichen Wiederholung. Zahlen akzeptieren Dezimalkomma oder Punkt, Grenzen und Helfer-Schrittweite; Plus/Minus kann getrennt, links oder rechts angeordnet werden. Beschriftung, Platzhalter, Präfix/Suffix und maximale Textlänge sind einstellbar. Texte werden wörtlich angezeigt. Fehlende oder nicht verfügbare Helfer sind gesperrt. Der Server prüft Domäne, Fähigkeiten, Werte, Grenzen und Schritt erneut; bestehende Projekt-/Seiten-/Aktionsrechte gelten auch für die neue Eingabe-API. Kalenderwerte sind lokale ISO-Werte, keine Unix-Zeitstempel und keine automatische UTC-Umrechnung.
+
+**Segment Clock** ist eine zusätzliche Uhr mit 12/24 Stunden, Zeitzone, führender Null, optionalen kleineren Sekunden, blinkenden Doppelpunkten, Datum sowie spitzen/rechteckigen Segmenten. Segmentdicke, Abstand, Rundung, Neigung, Größe und aktive/inaktive Farbe sind einstellbar. Ungültige Zeitzonen ergeben Striche. Die Uhr nutzt den vorhandenen gemeinsamen Takt; vorhandene Digital-/Flip-Uhren und Industrial-Gehäuse bleiben erhalten. Die fünf CSS-Gruppen bleiben verfügbar; zusätzliche Effekte sind zunächst aus.
+
+**Originalvergleich:** Inventwo v3.4.2, Quellstand `7b3ae20f9deb210c69d15854d3d4a57ceb5b42da`; Input und Segment-Anzeige werden upstream als WORK IN PROGRESS geführt. Eigenständige HA-Anpassung statt Zusage vollständiger Originalgleichheit: native Helfer und Browser-Kalender statt beliebiger ioBroker-Zeitstempelformate oder eigener Drehregler.
+
+**Geprüft:** 540 Node- und 225 Python-Tests erfolgreich (55/1 übersprungen). Separater Chrome-Test in DE/EN/FR mit Fehler/Wiederholung, Dezimalkomma, Schrittweite, Escape, Kalenderwerten, Schreibschutz, Uhrdarstellung, hellem/dunklem Theme und 390 × 844. Native Prüfung auf .193 / HA 2026.12.2 mit zwölf eigenen Widgets: ungebundene lokale Eingaben, vorhandener Helfer nur lesend, drei ungültige API-Aufträge abgelehnt. Erfolgreiche HA-Schreibaufrufe wurden lokal mit Mocks geprüft, nicht an realen Geräten. Vollsicherung 734,36 MB plus App-/Projektsicherung; Originalprojekt, Optionen und Helferwert erhalten. Eigene Tests exportiert/bereinigt; keine Geräteschaltung. .197 unverändert.
+
+---
+
+## HA Input and segment clock {#input-segment-319}
+
+New in **0.1.319**, **Interactive** set: **HA Input** supports text, number, time, date and date/time. Select an entity and deliberately disable read-only: text uses `input_text`, numbers `input_number`, calendar values `input_datetime` with matching `has_date`/`has_time` capabilities. New widgets default to read-only. Without an entity, values remain local runtime test values.
+
+**Apply** or Enter sends once; Escape/**Discard** restores the latest value. Optional commit on blur defaults off. Background refresh preserves drafts; pending writes block duplicate submissions. Failures retain the draft for explicit retry. Numbers accept decimal comma or point, bounds and helper step; plus/minus buttons can be split, left or right. Label, placeholder, prefix/suffix and maximum text length are configurable. Text is rendered literally. Missing or unavailable helpers are locked. The server rechecks domain, capabilities, values, bounds and step; existing project/page/action permissions cover the new input API. Calendar values use local ISO, without Unix timestamps or automatic UTC conversion.
+
+**Segment Clock** adds a clock with 12/24 hours, time zone, leading zero, optional smaller seconds, blinking colons, date and pointed/rectangular segments. Thickness, gap, rounding, slant, scale and active/inactive colours are configurable. Invalid zones show dashes. Uses the existing shared ticker; existing digital/flip clocks and Industrial housings remain unchanged. Five CSS groups remain available; additional effects default off.
+
+**Original comparison:** Inventwo v3.4.2, source `7b3ae20f9deb210c69d15854d3d4a57ceb5b42da`; Input and segment display are upstream WORK IN PROGRESS. Independent HA adaptation, without claiming full original parity: native helpers/browser calendars instead of arbitrary ioBroker timestamp formats or custom dials.
+
+**Verified:** 540 Node and 225 Python tests passed (55/1 skipped). Separate Chrome test in DE/EN/FR covers failure/retry, decimal comma, step, Escape, calendar values, read-only, clock rendering, light/dark theme and 390 × 844. Native .193 / HA 2026.12.2 test used twelve own widgets: unbound local inputs, an existing helper read-only and three rejected invalid API requests. Successful HA writes were tested locally with mocks, not real devices. Full backup 734.36 MB plus app/project backup; original project, options and helper value preserved. Own tests exported/cleaned up; no device switching. .197 unchanged.
+
+---
+
+## HA Input et horloge à segments {#input-segment-319}
+
+Nouveau dans **0.1.319**, ensemble **Interactif** : **HA Input** accepte texte, nombre, heure, date et date/heure. Choisir une entité puis désactiver volontairement la lecture seule : `input_text` pour le texte, `input_number` pour les nombres et `input_datetime` avec capacités `has_date`/`has_time` adaptées. Les nouveaux widgets sont en lecture seule par défaut. Sans entité, les valeurs restent des essais locaux du runtime.
+
+**Appliquer** ou Entrée envoie une fois ; Échap/**Abandonner** restaure la dernière valeur. La validation à la perte de focus est désactivée par défaut. Le rafraîchissement préserve les brouillons ; un envoi en cours bloque les doublons. Une erreur conserve le brouillon pour un nouvel essai explicite. Nombres avec virgule ou point, limites et pas de l’assistant ; boutons plus/moins séparés, à gauche ou à droite. Libellé, espace réservé, préfixe/suffixe et longueur maximale sont configurables. Texte affiché littéralement. Assistants absents ou indisponibles bloqués. Le serveur vérifie de nouveau domaine, capacités, valeurs, limites et pas ; droits projet/page/action existants applicables. Dates/heures ISO locales, sans horodatage Unix ni conversion UTC automatique.
+
+**Segment Clock** ajoute une horloge 12/24 heures, fuseau, zéro initial, petites secondes optionnelles, deux-points clignotants, date et segments pointus/rectangulaires. Épaisseur, espacement, arrondi, inclinaison, taille et couleurs active/inactive réglables. Fuseau invalide : tirets. Utilise le rythme partagé existant ; horloges numériques/Flip et boîtiers Industrial conservés. Cinq groupes CSS disponibles ; effets supplémentaires désactivés au départ.
+
+**Comparaison originale :** Inventwo v3.4.2, source `7b3ae20f9deb210c69d15854d3d4a57ceb5b42da` ; Input et affichage à segments sont en WORK IN PROGRESS upstream. Adaptation HA indépendante sans prétendre à une équivalence complète : assistants natifs et calendriers du navigateur, sans formats d’horodatage ioBroker arbitraires ni cadrans personnalisés.
+
+**Vérifié :** 540 tests Node et 225 Python réussis (55/1 ignorés). Test Chrome séparé DE/EN/FR : erreur/nouvel essai, virgule, pas, Échap, dates/heures, lecture seule, affichage des horloges, thèmes clair/sombre et 390 × 844. Test natif .193 / HA 2026.12.2 avec douze widgets propres : saisies locales sans entité, assistant existant en lecture seule et trois requêtes API invalides rejetées. Écritures HA réussies testées localement avec des mocks, sans appareils réels. Sauvegarde complète 734,36 Mo plus application/projets ; projet initial, options et valeur de l’assistant conservés. Essais exportés/nettoyés ; aucun appareil commandé. .197 inchangé.

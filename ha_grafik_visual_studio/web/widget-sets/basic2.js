@@ -13,6 +13,7 @@ import { radialSliderDefinition } from "./radial-slider.js";
 import { dropdownDefinition } from "./dropdown.js";
 import {withInteractiveDesign} from '../interactive-design.js';
 import {interactiveClockDefinitions,effectsDefinition} from './interactive-design.js';
+import {haInputDefinition} from './ha-input.js';
 registerWidgetSet({
   id: "ha-grafik-basic2", label: "HA Grafik – Interaktiv",
   widgets: [{
@@ -47,5 +48,5 @@ registerWidgetSet({
       { label: "Zustände und Inhalte", universalStates: true, fields: [{ label: "Anzahl der Zustände", key: "stateCount", type: "select", refreshProperties: true, options: Array.from({ length: 20 }, (_, i) => String(i + 1)) }] },
       ...UNIVERSAL_STYLE_GROUPS,
     ],
-  }, calendarDefinition, eventCalendarDefinition, checkboxDefinition, styledSliderDefinition, interactiveTableDefinition, marqueeDefinition, valueListDefinition, switchDefinition, radialSliderDefinition, dropdownDefinition,...interactiveClockDefinitions].map(withInteractiveDesign).concat([{...effectsDefinition,interactiveWidget:true}]),
+  }, calendarDefinition, eventCalendarDefinition, checkboxDefinition, styledSliderDefinition, interactiveTableDefinition, marqueeDefinition, valueListDefinition, switchDefinition, radialSliderDefinition, dropdownDefinition,haInputDefinition,...interactiveClockDefinitions].map(withInteractiveDesign).concat([{...effectsDefinition,interactiveWidget:true}]),
 });

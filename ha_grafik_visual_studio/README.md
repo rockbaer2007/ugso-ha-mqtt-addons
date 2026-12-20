@@ -1,5 +1,7 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.319:** HA Input und Segment-Uhr im Interaktiv-Set. [DE/EN/FR und Prüfstand](docs/input-segment-0.1.319.md).
+
 **Neu in 0.1.318:** Wetter-/Heizungsentitäten über HA-Bereiche auswählen, ohne bestehende Bindungen automatisch zu ändern. [DE/EN/FR und Prüfstand](docs/ha-areas-0.1.318.md).
 
 

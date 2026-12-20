@@ -12,8 +12,8 @@ test('existing interactive widgets keep their defaults; only explicit groups ena
  const original={type:'old',defaults:{state:0},propertyGroups:[{label:'Original',fields:[]}]},before=structuredClone(original);
  const adapted=withInteractiveDesign(original);assert.deepEqual(original,before);assert.equal(adapted.defaults,original.defaults);
  assert.deepEqual(adapted.propertyGroups.slice(-2).map(g=>g.defaultEnabled),[false,false]);
- const set=getWidgetSets().find(s=>s.id==='ha-grafik-basic2');assert.equal(set.widgets.length,14);
- for(const type of ['interactive-clock-digital','interactive-clock-flip','interactive-effects'])assert.equal(getWidgetDefinition(type).interactiveWidget,true);
+ const set=getWidgetSets().find(s=>s.id==='ha-grafik-basic2');assert.equal(set.widgets.length,16);
+ for(const type of ['interactive-clock-digital','interactive-clock-flip','interactive-clock-segment','interactive-input','interactive-effects'])assert.equal(getWidgetDefinition(type).interactiveWidget,true);
 });
 test('effect gates accept true/on/1 and never treat off/unknown as true',()=>{
  for(const value of [true,1,'ON','true','1'])assert.equal(effectEnabled({effectEntityId:'sensor.test'},{'sensor.test':{state:value}}),true);
