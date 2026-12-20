@@ -331,6 +331,7 @@ const catalogue = {
   "Installation abgebrochen.": "Installation annulée.",
   "Paket konnte nicht installiert werden.": "Impossible d’installer le paquet.",
   "Katalog oder Download ist derzeit nicht erreichbar.": "Catalogue ou téléchargement indisponible pour le moment.",
+  "Die installierte Studio-Version konnte nicht ermittelt werden.": "Impossible de déterminer la version de Studio installée.",
   "Dies sind reine Testpakete, um die Funktionen kennenzulernen.": "Ces paquets servent uniquement à découvrir les fonctions.",
   "Werte-Spalten-Versatz (px)": "Décalage de colonne de valeurs (px)",
   "Container-Abstand links (px)": "Marge gauche du conteneur (px)",

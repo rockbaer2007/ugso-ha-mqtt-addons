@@ -1,5 +1,7 @@
 # HA Grafik Visual Studio
 
+**Neu in 0.1.322:** Widget- und Tool-Katalog verwenden die tatsächliche Version der laufenden App. Passende Pakete werden nicht mehr durch den alten Wert 0.1.260 gesperrt; Mindestversionen gelten weiterhin. [DE/EN/FR](docs/package-version-0.1.322.md).
+
 **Neu in 0.1.321:** Vollständige französische Studio-Oberfläche, automatische DE/EN/FR-Erkennung und bereinigte Alttexte. Eigene Inhalte und technische Werte bleiben erhalten. [DE/EN/FR und Prüfstand](docs/french-ui-0.1.321.md).
 
 **Neu in 0.1.320:** Tabellen-Zellbedingungen mit unabhängigen Text-/Hintergrundfarben, Prüf- und Zielspalte. [DE/EN/FR und Prüfstand](docs/table-cells-0.1.320.md).

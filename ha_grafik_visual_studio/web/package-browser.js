@@ -31,7 +31,7 @@ async function responseJson(url) {
   return result;
 }
 
-export function mountPackageBrowser(kind, { installedPackages, install, version }) {
+export function mountPackageBrowser(kind, { installedPackages, install }) {
   const prefix = kind === "widget" ? "widget" : "tool";
   const panel = document.querySelector(`#settings-panel-${kind === "widget" ? "widgets" : "tools"}`);
   const local = panel.querySelector(".settings-package-install");
@@ -75,8 +75,10 @@ export function mountPackageBrowser(kind, { installedPackages, install, version 
     const list = element("div", "", "package-catalog-list"); remote.append(list);
     message.textContent = uiText("Katalog wird geladen …");
     try {
-      const [catalog, installed] = await Promise.all([responseJson("api/package-catalog"), installedPackages()]);
+      const [catalog, installed, runningApp] = await Promise.all([responseJson("api/package-catalog"), installedPackages(), responseJson("health")]);
       if (generation !== requestId) return;
+      const version = runningApp.version;
+      if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error(uiText("Die installierte Studio-Version konnte nicht ermittelt werden."));
       const entries = catalog.packages.filter(item => item.kind === kind);
       for (const item of entries) {
         const row = element("article", "", "package-catalog-entry");

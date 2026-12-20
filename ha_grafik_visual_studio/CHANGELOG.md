@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.322
+
+- Widget- und Tool-Katalog vergleichen Mindestversionen mit der laufenden App statt mit dem alten festen Wert 0.1.260. Die Version wird bei jedem Katalogladen frisch aus dem vorhandenen Health-Endpunkt gelesen.
+- Pakete für neuere Studio-Versionen bleiben gesperrt. Fehlende, ungültige oder nicht erreichbare Versionsantworten zeigen einen Hinweis in DE/EN/FR; erneutes Laden kann den Fehler beheben.
+- Projekte, Optionen, Paketdefinitionen und Industrial-Gehäuse bleiben unverändert. Keine automatische Paketinstallation oder Geräteschaltung.
+
 ## 0.1.321
 
 - Französische App-Oberfläche: Menüs, Dialoge, Palette, Eigenschaften, Hilfen und CSS-Werkzeugleisten; regionale HA-Spracherkennung mit EN-Fallback.

@@ -141,6 +141,7 @@ const ENGLISH = {
   "Installation abgebrochen.": "Installation cancelled.",
   "Paket konnte nicht installiert werden.": "Package could not be installed.",
   "Katalog oder Download ist derzeit nicht erreichbar.": "Catalog or download is currently unavailable.",
+  "Die installierte Studio-Version konnte nicht ermittelt werden.": "The installed Studio version could not be determined.",
   "Dies sind reine Testpakete, um die Funktionen kennenzulernen.": "These are test packages only, for learning how the features work.",
   "Werte-Spalten-Versatz (px)": "Value column offset (px)", "Container-Abstand links (px)": "Container left padding (px)",
   "Soll-Temperatur: Entität": "Target temperature: entity", "Ist-Temperatur: Entität": "Actual temperature: entity", "Feuchtigkeit: Entität (%)": "Humidity: entity (%)", "Stellmotor: Entität": "Actuator: entity", "Kühlmodus: Entität": "Cooling mode: entity", "Regler": "Dial", "Min.-Temperatur": "Minimum temperature", "Max.-Temperatur": "Maximum temperature", "Farbe Kühlen": "Cooling color", "Verlauf (HA-Recorder)": "History (HA Recorder)", "Verlaufslinie Farbe (Soll)": "Target history color", "Verlaufslinie Farbe (Ist)": "Actual history color", "Verlauf Stellmotor-Farbe": "Actuator history color",

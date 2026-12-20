@@ -18,6 +18,19 @@ from test_tool_packages import manifest, package_bytes
 
 
 class CatalogTests(unittest.TestCase):
+    def test_running_health_version_matches_package_and_server(self):
+        config = (Path(__file__).resolve().parents[1] / 'config.yaml').read_text(encoding='utf-8')
+        self.assertIn(f'version: "{main.APP_VERSION}"', config)
+        with tempfile.TemporaryDirectory() as directory, patch.object(main, 'DATA_DIR', Path(directory)):
+            server = ThreadingHTTPServer(('127.0.0.1', 0), main.Handler)
+            worker = Thread(target=server.serve_forever, daemon=True); worker.start()
+            try:
+                with urlopen(f'http://127.0.0.1:{server.server_port}/health') as response:
+                    self.assertEqual(json.load(response)['version'], main.APP_VERSION)
+                    self.assertIn(main.APP_VERSION, response.headers['Server'])
+            finally:
+                server.shutdown(); server.server_close(); worker.join(timeout=2)
+
     def setUp(self):
         self.payload = package_bytes(manifest())
         self.entry = dict(id="demo.tools", kind="tool", name="Demo", description="Test", version="1.0.0", license="MIT", download_url="/downloads/tools/demo.tools-1.0.0.tp", sha256=hashlib.sha256(self.payload).hexdigest())
