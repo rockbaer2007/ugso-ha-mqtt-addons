@@ -23,3 +23,9 @@ Alle Punkte 1–15 des bisherigen Vergleichs sind umgesetzt. Die vollständige f
 ## Widgetpack-Vergleich: offene Folgeschritte
 
 Keine weiteren offenen Punkte aus dem bisherigen Widgetpack-Vergleich. Neue Originaländerungen bei Bedarf erneut vergleichen.
+
+## Weitere Praxisprüfung
+
+- Echte Android-/iPadOS-Tablets: physisches Schlafen/Aufwecken, WLAN-Rückkehr und Betriebssystem-Energiesparen prüfen.
+- Auf .179 mit geeigneten echten Quellen eine positive Recorder-Diagrammkurve, native Energiestatistik und getrennte Tarife prüfen; mangels Quellen bisher zurückgestellt.
+- Die externen Dokumentationsseiten DE/EN/FR auf beiden Domains um den Material-Attributfix 0.1.323 und die neueren Tablet-/Stabilitätsberichte ergänzen.
