@@ -26,6 +26,5 @@ Keine weiteren offenen Punkte aus dem bisherigen Widgetpack-Vergleich. Neue Orig
 
 ## Weitere Praxisprüfung
 
-- Echte Android-/iPadOS-Tablets: physisches Schlafen/Aufwecken, WLAN-Rückkehr und Betriebssystem-Energiesparen prüfen.
+- Weitere Tablet-Abdeckung: genaues Modell/Android-/Browser-Version des erfolgreichen Android-Praxistests ergänzen, falls verfügbar; iPadOS, andere Geräte sowie längere Doze-, Roaming- und Anmeldungsablauffälle bei Bedarf prüfen. Der einzelne Android-Browser-Test ist dokumentiert in `docs/android-tablet-pi179-20261221.md`.
 - Auf .179 mit geeigneten echten Quellen eine positive Recorder-Diagrammkurve, native Energiestatistik und getrennte Tarife prüfen; mangels Quellen bisher zurückgestellt.
-- Die externen Dokumentationsseiten DE/EN/FR auf beiden Domains um den Material-Attributfix 0.1.323 und die neueren Tablet-/Stabilitätsberichte ergänzen.

@@ -2,6 +2,7 @@
 
 ## 0.1.323
 
+- Dokumentationsnachtrag: echter Android-Tablet-Praxistest auf .179 mit Bildschirm aus/an, WLAN-Rückkehr und Energiesparen laut Nutzerrückmeldungen erfolgreich. Projekte/Einstellungen erhalten, eigene Testkopie bereinigt, nichts geschaltet. Testgrenzen und Server-Stichproben in `docs/android-tablet-pi179-20261221.md`; kein neuer App-Code oder Versionssprung. Android tablet verification / vérification tablette Android, DE/EN/FR.
 - Material-Anzeigen fordern das ausgewählte HA-Attribut jetzt gezielt bei der gemeinsamen Live-Abfrage an. Beispielsweise werden Sonnenhöhe und Azimut statt eines Platzhalters angezeigt. Änderungen am Attributfeld aktualisieren die Editor-Vorschau sofort.
 - Keine pauschale Übertragung aller Attribute, keine Migration von Projekten und keine Geräteschaltung. Einstellungen und Paketversionen bleiben erhalten.
 - Material displays now request the selected HA attribute during shared live reads and refresh after attribute edits. Les affichages Material demandent désormais l’attribut HA sélectionné et actualisent l’aperçu après sa modification.
