@@ -27,4 +27,4 @@ Keine weiteren offenen Punkte aus dem bisherigen Widgetpack-Vergleich. Neue Orig
 ## Weitere Praxisprüfung
 
 - Weitere Tablet-Abdeckung: genaues Modell/Android-/Browser-Version des erfolgreichen Android-Praxistests ergänzen, falls verfügbar; iPadOS, andere Geräte sowie längere Doze-, Roaming- und Anmeldungsablauffälle bei Bedarf prüfen. Der einzelne Android-Browser-Test ist dokumentiert in `docs/android-tablet-pi179-20261221.md`.
-- Auf .179 mit geeigneten echten Quellen eine positive Recorder-Diagrammkurve, native Energiestatistik und getrennte Tarife prüfen; mangels Quellen bisher zurückgestellt.
+- Getrennte Tageskosten mit den vorhandenen echten MQTT-Zählern nach mindestens einer abgeschlossenen Statistikstunde eines vollständig ab Mitternacht erfassten Tages prüfen. Recorder-Fortschreibung, erste native Zählerstatistik und Tarifzuordnungen sind geprüft; der Anlagetag hat erwartete Morgenlücken. Siehe `docs/meter-recorder-tariffs-20261222.md`.
