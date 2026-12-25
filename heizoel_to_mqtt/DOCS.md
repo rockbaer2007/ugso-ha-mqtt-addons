@@ -15,6 +15,7 @@ hose: 40m
 short_vehicle: mit Anhänger möglich
 hoDe: true
 hoAt: false
+hoApplyOptions: false
 log_response_details: false
 ```
 
@@ -32,11 +33,26 @@ The app is intended for Germany and Austria only. Use German or Austrian postal 
 
 `hose` offers the values `40m`, `60m` and `80m`. Existing saved values with a space, such as `40 m`, are accepted so Home Assistant can save older configurations. `short_vehicle` is shown as `Tankwagen` and accepts `mit Anhänger möglich` or `ohne Anhänger`.
 
-In the German Home Assistant UI, `esyActive` is shown as `EasyOil aktivieren`. `hoDe` and `hoAt` are shown as `Heizöl24 Deutschland aktivieren (Nur PLZ und Menge wird übernommen)` and `Heizöl24 Österreich aktivieren (Nur PLZ und Menge wird übernommen)`.
+In the German Home Assistant UI, `esyActive` is shown as `EasyOil aktivieren`. `hoDe` and `hoAt` are shown as `Heizöl24 Deutschland aktivieren` and `Heizöl24 Österreich aktivieren`.
 
 The visible configuration keys follow the original ioBroker adapter masks. Older `0.1.0` names for postal code, amount, product and delivery time are still accepted as fallback, but provider toggles use `esyActive`, `hoDe` and `hoAt`.
 
-Heizöl24 uses postal code and amount like the original adapter note says. The detailed delivery, payment, product, hose and vehicle options are used for Esyoil.
+By default Heizöl24 uses postal code, amount and unloading points only, like the original adapter note says, and returns its standard search (all payment methods, truck with trailer, 40m hose, maximum delivery period). Enable `hoApplyOptions` (shown as `Filter auch für Heizöl24 übernehmen`) to send the delivery, payment, product, hose and vehicle options to Heizöl24 as well. The app then reads Heizöl24's filter IDs from its calculator setup, so the same options also work for Heizöl24 Austria.
+
+Mapping used for Heizöl24 when `hoApplyOptions` is enabled:
+
+| App option | Heizöl24 filter |
+|---|---|
+| `deliveryTimes: ohne` | maximum delivery period, all day |
+| `7:00 - 12:00 Uhr` / `12:00 - 17:00 Uhr` | mornings (7-12) / afternoons (12-16) |
+| `2 Wochentage (Express)` | Express 48 h |
+| `3 - 5` / `6 - 10 Wochentage` | short delivery (3-10 working days) |
+| `payment_type` | same payment method; `Ratenkauf` = monthly payment |
+| `short_vehicle` | `mit Anhänger möglich` = with trailer, `ohne Anhänger` = without trailer |
+| `hose` | 40m / 60m / 80m |
+| `prod` | Normal = Standard, Premium = Super, Bio 10/15/10 Premium = Bio 10, Klimaneutral = CO2 compensation |
+
+Heizöl24 does not combine every filter (for example Express with prepayment); such combinations can return no offers.
 
 `log_response_details` writes raw provider responses to the app log. Enable it only for troubleshooting because responses may contain regional offer details.
 

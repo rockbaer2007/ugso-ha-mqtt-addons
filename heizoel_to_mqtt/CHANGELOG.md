@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.16
+
+- Added `hoApplyOptions` (`Filter auch für Heizöl24 übernehmen`): forwards delivery time, payment method, product, hose length and tank truck to Heizöl24 instead of always using its standard search. Off by default, so existing setups keep their current values.
+- Heizöl24 filter IDs are read from Heizöl24's calculator setup at runtime, so the filters also use the correct IDs for Heizöl24 Austria.
+
 ## 0.1.15
 
 - Added app icon and logo assets for the Home Assistant app store and repository documentation.
