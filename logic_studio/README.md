@@ -1,6 +1,9 @@
-# UGSo Logic Studio
+# UGSo Logic Studio (Archiv)
 
-**0.1.12 · DE/EN/FR interface / public experimental update.**
+**Archived / deprecated · App status package 0.1.13 · Editor 0.1.12 · DE/EN/FR.**
+
+This original version is no longer developed. Its successor is [HA Logic Studio Pro](../ha_logic_studio_pro/).
+Existing projects remain usable; this status update does not change the editor, exports, stored settings or data and does not migrate or stop an installation.
 
 Choose German, English or French in the header. Menus, block descriptions,
 entity picker, import/export dialogs and documentation help switch without

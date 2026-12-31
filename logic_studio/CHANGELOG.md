@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.13 – Archiv / deprecated
+
+- The original UGSo Logic Studio is archived and no longer developed. Its successor is HA Logic Studio Pro.
+- Mark the app as `deprecated` and label its app-store and sidebar names as archived.
+- This is a lifecycle-metadata package only. The working editor/runtime remains 0.1.12: no changes to project formats, exports, entity IDs, preferences, data paths or startup settings.
+- Existing installations and projects remain usable. No automatic migration, deletion, shutdown or changes to Logic Studio Pro.
+
 ## 0.1.12
 
 - German, English and French interface with a persisted live language selector.
