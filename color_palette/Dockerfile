@@ -1,0 +1,8 @@
+FROM python:3.13-alpine
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY server.py ./
+COPY web/ ./web/
+USER 1000:1000
+EXPOSE 8099
+CMD ["python", "server.py"]

@@ -1,0 +1,39 @@
+name: Color Palette checks
+on:
+  push:
+    paths: [color_palette/**, .github/workflows/color-palette.yml]
+  pull_request:
+    paths: [color_palette/**, .github/workflows/color-palette.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: color_palette
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: color_palette/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install PyYAML==6.0.2
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./color_palette
+          platforms: linux/amd64,linux/arm64
+          push: false
