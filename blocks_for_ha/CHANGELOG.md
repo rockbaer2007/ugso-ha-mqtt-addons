@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.67 – Archiv / deprecated
+
+- Blocks for HA wird als archiviert und ohne weitere Entwicklung gekennzeichnet (`stage: deprecated`). App-Store und Seitenleiste zeigen den Archivstatus.
+- Reines Statuspaket: Editor und Laufzeit bleiben auf 0.1.66. Projektformat, Entitäts-IDs, gespeicherte Einstellungen, Exporte, Datenpfade und Startverhalten bleiben unverändert.
+- Bestehende Installationen und Projekte bleiben nutzbar. Keine automatische Migration, Löschung oder Abschaltung.
+
 ## 0.1.66
 
 - Audited text defaults across all categories: MQTT, objects, lists, conversions, conditional values and fallbacks now use empty text shadows instead of example content.

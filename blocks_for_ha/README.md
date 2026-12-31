@@ -1,4 +1,8 @@
-# Blocks for HA
+# Blocks for HA (Archiv)
+
+**Archiviert / deprecated · App-Statuspaket 0.1.67 · Editor 0.1.66.**
+
+Diese Ausgabe wird nicht mehr weiterentwickelt. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. Das Statuspaket verändert keine Editorfunktionen und migriert, löscht oder stoppt keine Installation.
 
 Neu in **0.1.66**: Kategorienweit unnötige Beispieltexte entfernt, auch MQTT, Objekte, Listen, Umwandlungen und Ersatzwerte. Assist-Antwort und Jinja-Text sind leer und einzeilig. Technische Einstellungen und gespeicherte Inhalte bleiben erhalten. DE/EN/FR geprüft.
 

@@ -1,8 +1,8 @@
-name: Blocks for HA
-version: "0.1.66"
+name: Blocks for HA (Archiv)
+version: "0.1.67"
 slug: blocks_for_ha
-description: Native Home-Assistant-Automationen mit visuellen Blocks erstellen
-stage: experimental
+description: Archivierte Ausgabe ohne Weiterentwicklung. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar.
+stage: deprecated
 url: https://opensource.ugso-software.de/projects/blocks-for-ha/
 arch:
   - amd64
@@ -15,6 +15,6 @@ ingress_port: 8099
 homeassistant_api: true
 hassio_api: true
 panel_icon: mdi:toy-brick-outline
-panel_title: Blocks for HA
+panel_title: Blocks for HA (Archiv)
 options: {}
 schema: {}
