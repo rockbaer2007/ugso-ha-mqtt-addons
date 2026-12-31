@@ -4,12 +4,18 @@ Gemeinsames Repository für alle Home-Assistant-App-Veröffentlichungen von UGSo
 
 Dieses Repository kann in Home Assistant einmal als Add-on-Repository eingetragen werden. Danach erscheinen die installierbaren Apps einzeln in der Add-on-Übersicht. Lokale Prototypen erscheinen dort erst, wenn ihre HA-App-Paketierung fertig ist.
 
+**Projektstatus / Project status / Statut des projets**
+
+- **DE:** UGSo Logic Studio (ursprüngliche Ausgabe) und Blocks for HA sind **archiviert / deprecated**, ohne weitere Entwicklung. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. **HA Logic Studio Pro bleibt aktuell.**
+- **EN:** The original UGSo Logic Studio and Blocks for HA are **archived / deprecated**, with no further development. Existing projects, settings and exports remain usable. **HA Logic Studio Pro remains current.**
+- **FR :** UGSo Logic Studio original et Blocks for HA sont **archivés / deprecated**, sans développement futur. Les projets, réglages et exports existants restent utilisables. **HA Logic Studio Pro reste actuel.**
+
 ## Enthaltene Add-ons
 
 - [UGSo MariaDB Hygiene Manager](ugso_mariadb_hygiene/README.md) **0.1.15**: **Grundlegende Konzeption und Entwicklung: Andreas Felsch / Raketenschnecke, [RS DB Hygiene Manager](https://github.com/Raketenschnecke/rs-db-hygiene-manager). UGSo hat erweitert und angepasst.** Paketweise MariaDB-Hauptanalyse mit automatischer Fortsetzung nach Entlastungspausen, korrekter Abschlussmeldung und DE/EN/FR; übersichtliche Originalansichten erhalten. SQLite-Verbindung, Hauptanalyse und Oberfläche auf HA geprüft, keine SQLite-Löschung. [Doku DE](https://opensource.ugso-software.de/projects/mariadb-hygiene-manager/) / [EN](https://opensource.ugso-software.de/en/projects/mariadb-hygiene-manager/) / [FR](https://opensource.ugso-software.de/fr/projects/mariadb-hygiene-manager/). Lokale App und Repo-App sind getrennte Installationen; keine automatische Einstellungsübernahme.
 
 - [Festtags-Card-Editor](festtags_card_editor/README.md): Weihnachtssteuerung mit Region-/Länderauswahl, fünf Zeitplänen, Festtagssensoren und einer Anzeige-Card. Eigene Bilder je Land und Festtag zuordnen; keine Bilder im Paket. [English](festtags_card_editor/docs/README.en.md).
-- [HA Logic Studio Pro](ha_logic_studio_pro/README.md) verbindet Funktionsplan, Rules, Blocks A, Blocks JS, JavaScript, TypeScript und HA-YAML mit einer serverseitigen Runtime für Home Assistant.
+- [HA Logic Studio Pro](ha_logic_studio_pro/README.md): **aktuell / current / actuel**, `stage: stable`. Verbindet Funktionsplan, Rules, Blocks A, Blocks JS, JavaScript, TypeScript und HA-YAML mit einer serverseitigen Runtime für Home Assistant.
 
 - [Dashboard-Benutzerverwaltung](dashboard_user_manager/README.md): **0.1.12**, Benutzer als Checkbox-Spalten für alle Ansichten oder einzeln zuordnen. Automatische DE/EN/FR-Oberfläche, Vorschau-freies Speichern mit Dashboard-Backup und Konflikterkennung. [DE](https://opensource.ugso-software.de/projects/dashboard-user-manager/) / [EN](https://opensource.ugso-software.de/en/projects/dashboard-user-manager/) / [FR](https://opensource.ugso-software.de/fr/projects/dashboard-user-manager/). Bestehende lokale Apps bleiben separate Installationen.
 
@@ -21,12 +27,12 @@ Dieses Repository kann in Home Assistant einmal als Add-on-Repository eingetrage
 - [Parcel to MQTT](parcel_to_mqtt/README.md): Entwicklung eingestellt, da [Parcel Tracker von SoerenKaiser99](https://github.com/SoerenKaiser99/parcel_tracker) bereits deutlich weiter entwickelt ist. / Development discontinued because Parcel Tracker is already much further along.
 - [MQTT-Client](mqtt_client/README.md): ausgewählte HA-Zustände an einen externen Broker (z. B. ioBroker) senden, optional mit Ein/Aus-Befehlen zurück an HA.
 - [HA Grafik Visual Studio](ha_grafik_visual_studio/README.md): Grafische HA-Visualisierung mit Widgets sowie getrenntem Editor- und Runtime-Modus.
-- [Blocks for HA](blocks_for_ha/DOCS.md): **experimentelle** HA-App für native Automationen aus visuellen Blocks, mit YAML-Import/-Export und HA-Ingress.
-- [UGSo Logic Studio](logic_studio/README.md): **0.1.12 – öffentliches Testupdate mit Oberfläche und Doku DE/EN/FR.** Gespeicherte Sprachwahl, Dokumentation mit Tastenkürzeln und Bausteinhilfe, Entitätsauswahl per Icon und geordnete Werkzeugleiste. React Flow mit typgeprüften Verbindungen und MiniMap; HA-Import sowie YAML-/JavaScript-Ausgabe. Auf .193 mit App-Neustart geprüft: Plan, Werte und Verknüpfungen erhalten, Export sprachunabhängig identisch. [Dokumentation](https://opensource.ugso-software.de/projects/logic-studio/).
+- [Blocks for HA (Archiv)](blocks_for_ha/DOCS.md): **archiviert / archived / archivé · deprecated**. Statuspaket **0.1.67**, Editor **0.1.66**. Historische HA-App für native Automationen aus visuellen Blocks, mit YAML-Import/-Export und HA-Ingress. Keine Weiterentwicklung; bestehende Projekte und Exporte bleiben nutzbar.
+- [UGSo Logic Studio (Archiv)](logic_studio/README.md): **archiviert / archived / archivé · deprecated**. Statuspaket **0.1.13**, Editor **0.1.12**, Oberfläche und Doku DE/EN/FR. Keine Weiterentwicklung; bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. [Archivierte Dokumentation](https://opensource.ugso-software.de/projects/logic-studio/#ugso-logic-studio-archive). Nachfolger: **HA Logic Studio Pro**.
 
 ## Weitere Projekte
 
-- [Blocks-Entwicklung](blocks_for_ha/README.md): alternativ lokal mit `npm install` und `npm run dev` im Unterverzeichnis auf Port 4180 starten.
+- [Blocks-Quellcode (Archiv / deprecated)](blocks_for_ha/README.md): Historische Anleitung für den lokalen Start mit `npm install` und `npm run dev` im Unterverzeichnis auf Port 4180. Keine Weiterentwicklung.
 
 ## Add-on-Installation
 

@@ -2,7 +2,13 @@
 
 **Archiviert / deprecated · App-Statuspaket 0.1.67 · Editor 0.1.66.**
 
-Diese Ausgabe wird nicht mehr weiterentwickelt. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. Das Statuspaket verändert keine Editorfunktionen und migriert, löscht oder stoppt keine Installation.
+**DE:** Diese Ausgabe wird nicht mehr weiterentwickelt. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. Das Statuspaket verändert keine Editorfunktionen und migriert, löscht oder stoppt keine Installation.
+
+**[HA Logic Studio Pro](../ha_logic_studio_pro/README.md) bleibt aktuell.** Die folgenden Versionshinweise und Testberichte beschreiben historische Entwicklungsstände.
+
+**EN:** Archived / deprecated, no further development. Status package **0.1.67**, editor **0.1.66**. Existing projects, settings and exports remain usable. The version notes and test reports below are historical. **HA Logic Studio Pro remains current.**
+
+**FR :** Archivé / deprecated, développement arrêté. Paquet de statut **0.1.67**, éditeur **0.1.66**. Les projets, réglages et exports restent utilisables. Les mentions de version et rapports ci-dessous sont historiques. **HA Logic Studio Pro reste actuel.**
 
 Neu in **0.1.66**: Kategorienweit unnötige Beispieltexte entfernt, auch MQTT, Objekte, Listen, Umwandlungen und Ersatzwerte. Assist-Antwort und Jinja-Text sind leer und einzeilig. Technische Einstellungen und gespeicherte Inhalte bleiben erhalten. DE/EN/FR geprüft.
 

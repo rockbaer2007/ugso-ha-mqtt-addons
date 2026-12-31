@@ -1,5 +1,15 @@
-UGSo Logic Studio 0.1.12 – DE/EN/FR / öffentliche Testversion
+UGSo Logic Studio – Archiv / deprecated
 ============================================
+
+DE: Ursprüngliche Ausgabe archiviert, keine Weiterentwicklung. Statuspaket
+0.1.13, Editor 0.1.12. Bestehende Projekte, Einstellungen und Exporte bleiben
+nutzbar. HA Logic Studio Pro bleibt aktuell. Folgende Versionshinweise sind historisch.
+EN: Original edition archived / deprecated, no further development. Status
+package 0.1.13, editor 0.1.12. Existing projects, settings and exports remain
+usable. HA Logic Studio Pro remains current. The following version notes are historical.
+FR : Édition originale archivée / deprecated, développement arrêté. Paquet
+de statut 0.1.13, éditeur 0.1.12. Projets, réglages et exports restent utilisables.
+HA Logic Studio Pro reste actuel. Les mentions de version ci-dessous sont historiques.
 
 DE: Sprache oben wählen: Deutsch, English oder Français. Die Auswahl bleibt
 nach Neuladen und App-Neustart erhalten. Dokumentation zeigt Tastenkürzel

@@ -1,4 +1,10 @@
-# Blocks for HA installieren
+# Blocks for HA installieren (Archiv / deprecated)
+
+**DE:** Archiviert, keine Weiterentwicklung. Statuspaket **0.1.67**, Editor **0.1.66**. Die folgenden Installations- und Versionshinweise sind historisch. Bestehende Projekte, Einstellungen und Exporte bleiben nutzbar. **[HA Logic Studio Pro](../ha_logic_studio_pro/README.md) bleibt aktuell.**
+
+**EN:** Archived / deprecated, no further development. Status package **0.1.67**, editor **0.1.66**. The installation and version notes below are historical. Existing projects, settings and exports remain usable. **HA Logic Studio Pro remains current.**
+
+**FR :** Archivé / deprecated, développement arrêté. Paquet de statut **0.1.67**, éditeur **0.1.66**. Les instructions et mentions de version ci-dessous sont historiques. Les projets, réglages et exports existants restent utilisables. **HA Logic Studio Pro reste actuel.**
 
 1. Das Repository `https://github.com/rockbaer2007/ugso-ha-mqtt-addons` im HA-App-Store hinzufügen beziehungsweise aktualisieren.
 2. **Blocks for HA** auswählen und installieren. Beim ersten Installieren wird die Weboberfläche lokal gebaut.
